@@ -684,13 +684,9 @@ export class MyBookingsComponent implements OnInit {
     }
   }
 
+  // Accept / Reject — opens the finalize screen in accept/reject mode under the affiliate-driver portal
   previewRate(bookingId) {
-    if (this.currentUser.roleName == 'sub_affiliate') {
-      this.router.navigate(['/sub_affiliate/finalize-booking'], { queryParams: { bookingId: bookingId, editRate: true } });
-    }
-    else {
-      this.router.navigate(['/affiliate/finalize-booking'], { queryParams: { bookingId: bookingId, editRate: true } });
-    }
+    this.router.navigate(['/affiliate_driver/finalize-booking'], { queryParams: { bookingId: bookingId, editRate: true } });
   }
   returnRepeatAction(actionType, bookingId, serviceType) {
     console.log(actionType, bookingId, serviceType);

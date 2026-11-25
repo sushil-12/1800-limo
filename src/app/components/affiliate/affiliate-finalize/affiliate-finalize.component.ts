@@ -265,7 +265,9 @@ export class AffiliateFinalizeComponent implements OnInit {
 						return throwError(err);
 					})
 				)
-				.subscribe(({ data, success, message }: any) => {
+				.subscribe(({ status, success: successFlag, message }: any) => {
+					// cancel-booking answers with status: 'success' | 'error' instead of a success flag
+					const success = successFlag === true || status === 'success';
 					this.spinner.hide();//hide spinner
 					this.$errors.openDialog({
 						errors: {

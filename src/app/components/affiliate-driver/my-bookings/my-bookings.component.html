@@ -64,6 +64,11 @@
                                                     <div class="dropdown-item-icon"></div>
                                                     Finalize
                                                 </a>
+                                                <a class="dropdown-item" (click)="previewRate(booking?.booking_id)"
+                                                    *ngIf="booking?.booking_status == 'pending'">
+                                                    <div class="dropdown-item-icon"></div>
+                                                    Accept / Reject
+                                                </a>
                                                 <span class="dropdown-item text-muted"
                                                     *ngIf="(booking?.booking_status == 'paid' || booking?.booking_status == 'paid_cash')">
                                                     No actions available

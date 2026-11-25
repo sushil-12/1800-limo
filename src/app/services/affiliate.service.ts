@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { environment } from '../../environments/environment';
 import { HttpClient, HttpHeaders, HttpParams } from '@angular/common/http';
 import * as moment from 'moment';
+import { SILENT_ERRORS_HEADER } from '../interceptors/http-config.interceptor';
 import { AffiliateLookupParams, buildAffiliateLookupParams } from '../utils/affiliate-lookup';
 
 @Injectable({
@@ -259,6 +260,24 @@ export class AffiliateService {
 	}
 	editDriver(data) {
 		return this.httpClient.put(this.serverUrl + 'edit-driver', data);
+	}
+	inviteDriver(data: { email: string; phone_number?: string; country_code?: string; phone_country?: string }) {
+		// Silent: the invite popup shows its own errors inline.
+		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
+		return this.httpClient.post<any>(this.serverUrl + 'driver-invites', data, { headers });
+	}
+	getDriverInvites(page = 1, perPage = 10) {
+		// Silent: the invite list shows its own error inline.
+		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
+		return this.httpClient.get<any>(this.serverUrl + 'driver-invites', { headers, params: { page, per_page: perPage } });
+	}
+	resendDriverInvite(id: number) {
+		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
+		return this.httpClient.post<any>(this.serverUrl + `driver-invites/${id}/resend`, {}, { headers });
+	}
+	deleteDriverInvite(id: number) {
+		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
+		return this.httpClient.delete<any>(this.serverUrl + `driver-invites/${id}`, { headers });
 	}
 	driverStatus(id, status) {
 		return this.httpClient.put(this.serverUrl + 'change-affiliate-driver-status', { 'id': id, 'status': status });

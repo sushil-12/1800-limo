@@ -1,11 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AffiliateService } from '../../../services/affiliate.service';
 import { Router, ActivatedRoute } from '@angular/router';
 import { NgxSpinnerService } from "ngx-spinner";
 import { StateManagementService } from '../../../services/statemanagement.service';
 import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+import { Subscription, throwError } from 'rxjs';
 import { ThemePalette } from '@angular/material/core';
+import { CommonService } from '../../../services/common.service';
+import { ToastrService } from 'ngx-toastr';
+import * as intlTelInput from 'intl-tel-input';
 declare var $: any;
 
 @Component({
@@ -13,7 +17,7 @@ declare var $: any;
 	templateUrl: './step4.component.html',
 	styleUrls: ['../affiliate-registration-style.css', './step4.component.scss']
 })
-export class Step4Component implements OnInit {
+export class Step4Component implements OnInit, OnDestroy {
 
 	public paramResponse: any;
 	public accountId: string;
@@ -42,12 +46,39 @@ export class Step4Component implements OnInit {
 	message: any;
 	eventId: any;
 
+	// Invite driver popup
+	@ViewChild('invitePhoneInput') invitePhoneInput: ElementRef<HTMLInputElement>;
+	public inviteForm: FormGroup = this.fb.group({
+		email: ['', [Validators.required, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)]],
+		phone_number: ['']
+	});
+	public inviteSubmitted = false;
+	public inviteSending = false;
+	public invitePhoneError = '';
+	public inviteError = '';
+	private inviteTelInput: any;
+	private inviteRequest: Subscription;
+
+	// Invited drivers list
+	public invites: any[] = [];
+	public invitePage = 1;
+	public inviteLastPage = 1;
+	public inviteListLoading = false;
+	public inviteListError = '';
+	private inviteListRequest: Subscription;
+	public inviteBusyId: number | null = null;
+	private inviteToDelete: number | null = null;
+	private inviteActionRequest: Subscription;
+
 	constructor(
 		private affiliateService: AffiliateService,
 		private router: Router,
 		private spinner: NgxSpinnerService,
 		private stateManagementService: StateManagementService,
-		private activatedroute: ActivatedRoute) { }
+		private activatedroute: ActivatedRoute,
+		private fb: FormBuilder,
+		private commonService: CommonService,
+		private toastr: ToastrService) { }
 
 	public tutorialVideoUrl = "https://1800limo.s3.us-east-2.amazonaws.com/tutorials/How+to+complete+step+4+to+register+as+affiliate.mp4";
 
@@ -61,6 +92,7 @@ export class Step4Component implements OnInit {
 		this.affiliateId = currentUser.account_id;
 		this.affiliateType = currentUser.affiliate_type;
 		this.loadDriver();//load driver
+		this.loadInvites();
 	}
 
 	// Suspend or continue driver
@@ -104,11 +136,193 @@ export class Step4Component implements OnInit {
 		this.router.navigate(['/affiliate/step4/add-driver']);
 	}
 
+	loadInvites(page = 1) {
+		// Drop any older request so a slow response cannot replace a newer one.
+		this.inviteListRequest?.unsubscribe();
+		this.inviteListLoading = true;
+		this.inviteListError = '';
+		this.inviteListRequest = this.affiliateService.getDriverInvites(page).subscribe({
+			next: res => {
+				this.inviteListLoading = false;
+				this.invites = res?.data?.data || [];
+				this.invitePage = res?.data?.current_page || 1;
+				this.inviteLastPage = res?.data?.last_page || 1;
+			},
+			error: err => {
+				this.inviteListLoading = false;
+				this.inviteListError = this.inviteErrorMessage(err, {
+					429: 'Too many requests. Please wait a minute.',
+					default: 'Invitations could not be loaded.'
+				});
+			}
+		});
+	}
+
+	private showInviteResult(res: any) {
+		const emailSent = res?.data?.email_sent;
+		const smsSent = res?.data?.sms_sent;
+		// false = attempted but failed, null = not requested
+		if (emailSent === false) {
+			this.toastr.warning('Invitation sent by SMS, but the email could not be delivered.');
+		} else if (smsSent === false) {
+			this.toastr.warning('Invitation sent by email, but the SMS could not be delivered.');
+		} else {
+			const channels = [emailSent && 'email', smsSent && 'SMS'].filter(Boolean).join(' and ');
+			this.toastr.success(channels ? `Invitation sent by ${channels}.` : 'Invitation sent.');
+		}
+	}
+
+	resendInvite(invite: any) {
+		if (this.inviteBusyId !== null) {
+			return;
+		}
+		this.inviteBusyId = invite.id;
+		this.inviteActionRequest = this.affiliateService.resendDriverInvite(invite.id).subscribe({
+			next: res => {
+				this.inviteBusyId = null;
+				this.showInviteResult(res);
+				this.loadInvites(this.invitePage);
+			},
+			error: err => this.inviteActionFailed(err, 'Invitation could not be resent. Please try again.')
+		});
+	}
+
+	deleteInviteClicked(id: number) {
+		this.inviteToDelete = id;
+		this.alertMessage = 'Are you sure you want to delete this invitation?';
+	}
+
+	private deleteInvite(id: number) {
+		$('#deleteConfirmationModal').modal('hide');
+		if (this.inviteBusyId !== null) {
+			return;
+		}
+		this.inviteToDelete = null;
+		this.inviteBusyId = id;
+		this.inviteActionRequest = this.affiliateService.deleteDriverInvite(id).subscribe({
+			next: () => {
+				this.inviteBusyId = null;
+				this.toastr.success('Invitation deleted.');
+				this.loadInvites(this.invitePage);
+			},
+			error: err => this.inviteActionFailed(err, 'Invitation could not be deleted. Please try again.')
+		});
+	}
+
+	private inviteActionFailed(err: any, message: string) {
+		this.inviteBusyId = null;
+		this.toastr.error(this.inviteErrorMessage(err, {
+			429: 'Too many requests. Please wait a minute and try again.',
+			default: message
+		}));
+		// The invite may have been accepted or cancelled since the list loaded.
+		this.loadInvites(this.invitePage);
+	}
+
+	get inviteEmail() {
+		return this.inviteForm.get('email');
+	}
+
+	openInviteDriver() {
+		this.inviteError = '';
+		this.resetInviteForm();
+		if (!this.inviteTelInput) {
+			const input = this.invitePhoneInput.nativeElement;
+			this.inviteTelInput = intlTelInput(input, this.commonService.getTelInputOptions() as any);
+			input.addEventListener('countrychange', () => this.invitePhoneError = '');
+		}
+		$('#inviteDriverModal').modal('show');
+	}
+
+	private resetInviteForm() {
+		this.inviteForm.reset({ email: '', phone_number: '' });
+		this.inviteSubmitted = false;
+		this.invitePhoneError = '';
+	}
+
+	sendDriverInvite() {
+		if (this.inviteSending) {
+			return;
+		}
+		this.inviteSubmitted = true;
+		this.invitePhoneError = '';
+		this.inviteError = '';
+
+		const payload: { email: string; phone_number?: string; country_code?: string; phone_country?: string } = {
+			email: (this.inviteEmail.value || '').trim()
+		};
+		const phone = (this.inviteForm.value.phone_number || '').trim();
+		if (phone) {
+			const country = this.inviteTelInput.getSelectedCountryData();
+			if (!country?.dialCode) {
+				this.invitePhoneError = 'Please select a country code';
+			} else if (!/^[\d\s\-+()]+$/.test(phone) || this.inviteTelInput.isValidNumber() === false) {
+				this.invitePhoneError = 'Please enter a valid phone number';
+			} else {
+				// E.164 from the plugin, minus the dial code, which is sent separately.
+				const dialCode = '+' + country.dialCode;
+				const fullNumber: string = this.inviteTelInput.getNumber() || '';
+				payload.phone_number = fullNumber.startsWith(dialCode)
+					? fullNumber.slice(dialCode.length)
+					: phone.replace(/\D/g, '');
+				payload.country_code = dialCode;
+				payload.phone_country = country.iso2;
+			}
+		}
+		if (this.inviteForm.invalid || this.invitePhoneError) {
+			return;
+		}
+
+		this.inviteSending = true;
+		this.inviteRequest = this.affiliateService.inviteDriver(payload).subscribe({
+			next: res => {
+				this.inviteSending = false;
+				this.showInviteResult(res);
+				this.resetInviteForm();
+				$('#inviteDriverModal').modal('hide');
+				this.loadInvites();
+			},
+			error: err => {
+				this.inviteSending = false;
+				this.inviteError = this.inviteErrorMessage(err, {
+					429: 'Too many invitations sent. Please wait a minute and try again.',
+					default: 'Invitation could not be sent. Please try again.'
+				});
+				// The backend saves the invite even when delivery fails.
+				if (err?.error?.data?.otherParams?.id) {
+					this.loadInvites();
+				}
+			}
+		});
+	}
+
+	private inviteErrorMessage(err: any, messages: { 429: string; default: string }): string {
+		if (err?.status === 401 || err?.status === 440) {
+			return 'Session expired. Please log in again.';
+		}
+		if (err?.status === 429) {
+			return messages[429];
+		}
+		// `reason` is a machine code, so it is not shown.
+		const { reason, ...errors } = err?.error?.data?.errors || {} as any;
+		return Object.values(errors).join(' ') || messages.default;
+	}
+
+	ngOnDestroy(): void {
+		this.inviteRequest?.unsubscribe();
+		this.inviteActionRequest?.unsubscribe();
+		this.inviteListRequest?.unsubscribe();
+		this.inviteTelInput?.destroy();
+		// Leaving the page with the popup open would otherwise strand its backdrop.
+		$('#inviteDriverModal').removeClass('fade').modal('hide');
+	}
+
 	clickEditDriver(driverId) {
 		this.router.navigate(['/affiliate/step4/add-driver'], { queryParams: { driverId: driverId } });
 	}
 
 	enableDisableClicked(id) {
+		this.inviteToDelete = null;
 		this.driverToDelete = id;
 		this.alertMessage = "Are you sure you want to delete this Driver?"
 	}
@@ -120,6 +334,11 @@ export class Step4Component implements OnInit {
 
 	//Delete Driver
 	delete() {
+		// The confirmation popup is shared with the invited drivers list.
+		if (this.inviteToDelete !== null) {
+			this.deleteInvite(this.inviteToDelete);
+			return;
+		}
 		this.stateManagementService.setprogressBar(true);
 		var status = 'disable';
 		$('#deleteConfirmationModal').modal('hide');

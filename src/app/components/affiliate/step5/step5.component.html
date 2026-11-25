@@ -6,16 +6,16 @@
 		<div>
 			<span class="step-section__eyebrow">Vehicles</span>
 			<h2 class="step-section__title">Add vehicle(s)</h2>
-			<p class="field-group__hint">
+			<p class="field-group__hint" *ngIf="!isDriver">
 				Good photos sell. Add one vehicle now — you can add the rest after approval.
 			</p>
 		</div>
-		<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+		<button type="button" *ngIf="!isDriver" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
 			<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
 		</button>
 	</div>
 
-	<div class="step-notice step-notice--warn">
+	<div class="step-notice step-notice--warn" *ngIf="!isDriver">
 		<ol class="mb-0 pl-3">
 			<li>After Admin review and activation. You will be notified ASAP.</li>
 			<li *ngIf="is_account_accepted">Click + Add vehicle, if a different Make and Model.</li>
@@ -43,26 +43,26 @@
 					aria-describedby="dataTable_info" style="width: 100%;" width="100%" cellspacing="0">
 					<thead>
 						<tr role="row">
-							<th style="width: 48px;"></th>
+							<th style="width: 48px;" *ngIf="!isDriver"></th>
 							<th>Actions</th>
 							<th>Image</th>
 							<th>Vehicle Type</th>
-							<th># of Vehicles</th>
-							<th>Seats</th>
+							<th *ngIf="!isDriver"># of Vehicles</th>
+							<th *ngIf="!isDriver">Seats</th>
 							<th>Year</th>
 							<th>Make</th>
 							<th>Model</th>
 							<th>Color</th>
 							<th>Amenities</th>
 							<th>Plate #</th>
-							<th>Delete</th>
+							<th *ngIf="!isDriver">Delete</th>
 						</tr>
 					</thead>
 					<tbody cdkDropList (cdkDropListDropped)="drop($event)">
 						<tr *ngFor="let vehicle of vehicles;index as vehicle_index"
 							[attr.id]="'vehicle_' + vehicle.ID" role="row" class="odd affiliate-step5-row" cdkDrag
-							cdkDragLockAxis="y">
-							<td cdkDragHandle class="affiliate-step5-drag-handle-cell">
+							cdkDragLockAxis="y" [cdkDragDisabled]="isDriver">
+							<td cdkDragHandle *ngIf="!isDriver" class="affiliate-step5-drag-handle-cell">
 								<span class="affiliate-step5-drag-grip-icon"><svg width="24" height="24"
 										viewBox="0 0 24 24" fill="black" xmlns="http://www.w3.org/2000/svg">
 										<circle cx="5" cy="5" r="1.5" />
@@ -80,7 +80,7 @@
 							</td>
 							<td>
 								<a class="user-profileded btn btn-icon btn-transparent-dark dropdown-toggle"
-									data-toggle="dropdown" [ngClass]="!vehicle?.isRatesCompleted ? 'notCompleted' : ''"
+									data-toggle="dropdown" [ngClass]="!isDriver && !vehicle?.isRatesCompleted ? 'notCompleted' : ''"
 									id="navbarDropdownUserImage" href="javascript:void(0);" role="button"
 									aria-haspopup="true" aria-expanded="false" tabindex="1">
 									<span>View</span>
@@ -94,12 +94,12 @@
 									</a>
 									<a class="dropdown-item"
 										style="padding: 0.65rem 1.5rem !important;font-size: 18px !important;"
-										[ngClass]="{notCompleted: !vehicle?.isRatesCompleted}"
+										[ngClass]="{notCompleted: !isDriver && !vehicle?.isRatesCompleted}"
 										(click)="clickEditVehicleRates(vehicle?.ID)">
 										<div class="dropdown-item-icon"></div>
-										{{ vehicle?.isRatesCompleted ? 'Edit' : 'Add'}} Rates
+										{{ isDriver ? 'Vehicle' : vehicle?.isRatesCompleted ? 'Edit' : 'Add'}} Rates
 									</a>
-									<a *ngIf="canAddVehicle" class="dropdown-item"
+									<a *ngIf="canAddVehicle && !isDriver" class="dropdown-item"
 										style="padding: 0.65rem 1.5rem !important;font-size: 18px !important;"
 										(click)="clickDuplicateVehicle(vehicle?.ID)">
 										<div class="dropdown-item-icon"></div>
@@ -109,8 +109,8 @@
 							</td>
 							<td><img src="{{vehicle?.vehicleImage}}"></td>
 							<td class="vehicleFontDesign">{{vehicle?.vehicleType}}</td>
-							<td class="vehicleFontDesign">{{vehicle?.numberOfVehicles}}</td>
-							<td class="vehicleFontDesign">{{vehicle?.seats}}</td>
+							<td class="vehicleFontDesign" *ngIf="!isDriver">{{vehicle?.numberOfVehicles}}</td>
+							<td class="vehicleFontDesign" *ngIf="!isDriver">{{vehicle?.seats}}</td>
 							<td class="vehicleFontDesign">{{vehicle?.year}}</td>
 							<td class="vehicleFontDesign">{{vehicle?.make}}</td>
 							<td class="vehicleFontDesign">{{vehicle?.model}}</td>
@@ -122,7 +122,7 @@
 								</button>
 							</td>
 							<td class="vehicleFontDesign">{{vehicle?.licensePlate}}</td>
-							<td>
+							<td *ngIf="!isDriver">
 								<i class="fa fa-trash" style="font-size: x-large; color:#d64646"
 									(click)="enableDisableClicked(vehicle?.id)" data-toggle="modal"
 									data-target="#deleteConfirmationModal"></i>

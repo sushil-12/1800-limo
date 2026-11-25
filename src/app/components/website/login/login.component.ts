@@ -6,6 +6,7 @@ import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import { CustomvalidationService } from 'src/app/services/customvalidation.service';
 import { ErrorDialogService } from 'src/app/services/error-dialog/errordialog.service';
+import { clearDriverInviteSession, saveDriverInviteSession } from '../../../utils/driver-invite-session';
 import { ReCaptchaService } from '../../../services/re-captcha.service';
 
 import { environment } from 'src/environments/environment';
@@ -40,6 +41,8 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	associatedAccounts: any[] = [];
 	loggingInAccount: any = null;
 	private baseLoginPayload: any = null;
+	// invite code from /login/driver/<inviteCode>
+	private inviteCode: string = null;
 	private readonly existRoles = ['admin', 'driver', 'sub_admin', 'travel_agent', 'master_user', 'sub_travel_agent', 'individual', 'sub_affiliate', 'subscriber'];
 
 	constructor(private formBuilder: FormBuilder,
@@ -144,6 +147,10 @@ export class LoginComponent implements OnInit, AfterViewInit {
 			this.changeDetectorRef.detectChanges();
 			this.validatePhone(); // Check validation on initial load
 		}
+
+		if (this.inviteCode) {
+			this.loadDriverInvite();
+		}
 	}
 
 	ngOnInit(): void {
@@ -195,13 +202,54 @@ export class LoginComponent implements OnInit, AfterViewInit {
 			if (this.existRoles.includes(urlRole)) {
 				sessionStorage.setItem('clicked_login_role', urlRole);
 			}
-			this.location.replaceState('/login', window.location.search.replace('?', ''));
+			// Keep invite links intact so the code survives a page refresh.
+			this.inviteCode = urlRole === 'driver' ? this.route.snapshot.params['inviteCode'] || null : null;
+			if (!this.inviteCode) {
+				this.location.replaceState('/login', window.location.search.replace('?', ''));
+			}
 		}
 
 		const storedRole = sessionStorage.getItem('clicked_login_role') || '';
 		this.setRole(this.existRoles.includes(storedRole) ? storedRole : 'driver');
 
 		console.log('LOGIN fORM VALUE->:', this.loginForm.value);
+	}
+
+	// Prefill the phone the invite was sent to (an email-only invite has none).
+	private loadDriverInvite() {
+		this.showProgressBar = true;
+		this.changeDetectorRef.detectChanges();
+		this.authService.getDriverInvite(this.inviteCode).subscribe({
+			next: (response: any) => {
+				this.showProgressBar = false;
+				const invite = response?.data ?? response;
+				if (!invite?.phone) {
+					return;
+				}
+				// setNumber also selects the flag; phone_country settles shared dial codes (+1)
+				this.countryChangeObject.setNumber(`${invite.phone_isd || ''}${invite.phone}`);
+				if (invite.phone_country) {
+					this.countryChangeObject.setCountry(invite.phone_country);
+				}
+				this.loginForm.patchValue({ phone: String(invite.phone) });
+				this.countryCode = invite.phone_isd || this.countryCode;
+				this.phoneCountry = invite.phone_country || this.phoneCountry;
+				this.validatePhone();
+			},
+			error: (err) => {
+				// The interceptor shows the message.
+				this.showProgressBar = false;
+				this.leaveAcceptedInvite(err);
+			}
+		});
+	}
+
+	// Already accepted: the next Sign In is a normal login.
+	private leaveAcceptedInvite(err: any) {
+		if (err?.reason === 'accepted') {
+			this.inviteCode = null;
+			this.location.replaceState('/login');
+		}
 	}
 
 	// referral codes arrive base64-encoded; tolerate '+' turned into spaces by url parsing,
@@ -318,6 +366,11 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
 		// keep the base payload so the selected account can be sent with the same phone/role data
 		this.baseLoginPayload = { ...this.loginForm.value };
+		// Invites only apply to the Driver role.
+		if (this.inviteCode && this.Role === 'driver') {
+			this.baseLoginPayload.role = 'driver';
+			this.baseLoginPayload.invite_token = this.inviteCode;
+		}
 		this.sendLoginOtp(this.baseLoginPayload);
 	}
 
@@ -332,6 +385,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
 					this.disableSubmit = false; //enable submit button
 					this.showProgressBar = false; //hide progressbar
 					this.loggingInAccount = null;
+					if (payload.invite_token) {
+						this.leaveAcceptedInvite(err);
+					}
 					return throwError(err);
 				})
 			)
@@ -344,6 +400,21 @@ export class LoginComponent implements OnInit, AfterViewInit {
 					this.showProgressBar = false;
 					return;
 				}
+				// The driver account is created only after the OTP is verified, so there is no user id yet.
+				if (result?.data?.is_invite) {
+					saveDriverInviteSession({ inviteToken: payload.invite_token, loginPayload: payload });
+					sessionStorage.setItem('isDriver', 'Driver');
+					sessionStorage.removeItem('userId');
+					sessionStorage.removeItem('family_id');
+					const otp = result.data.user?.otp;
+					const queryParams: any = { role: this.Role };
+					if (otp && environment['environmentName'] !== 'Production') {
+						queryParams.otp = otp;
+					}
+					this.router.navigate(['/otp'], { queryParams });
+					return;
+				}
+				clearDriverInviteSession();
 				this.response = result;
 				var userId;
 				var email;

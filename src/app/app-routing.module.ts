@@ -30,6 +30,7 @@ import { UserTemplateComponent } from './components/user/user-template/user-temp
 import { LoginComponent } from './components/website/login/login.component';
 import { OtpComponent } from './components/website/otp/otp.component';
 import { AdminTemplateComponent } from './components/admin/admin-template/admin-template.component';
+import { affiliateDriverOnboardingGuard } from './guards/affiliate-driver-onboarding.guard';
 import { AffiliateGuard } from '../app/guards/affiliate.guard';
 import { AffiliateTemplateComponent } from './components/affiliate/affiliate-template/affiliate-template.component';
 import { AffiliateEmailConfirmationComponent } from './components/email-pages/affiliate-email-confirmation/affiliate-email-confirmation.component';
@@ -258,6 +259,11 @@ const routes: Routes = [
 		path: 'sub-admin-login',
 		component: LoginComponent
 	},
+	// Invite links, e.g. /login/driver/<inviteCode>. Without a code, 'login/:role' below matches.
+	{
+		path: 'login/:role/:inviteCode',
+		component: LoginComponent,
+	},
 	{
 		path: 'login/:role',
 		component: LoginComponent,
@@ -370,6 +376,7 @@ const routes: Routes = [
 	{
 		path: 'affiliate_driver',
 		component: AffiliateDriverTemplateComponent,
+		canActivateChild: [affiliateDriverOnboardingGuard],
 		data: {
 			title: 'affiliatedriver'
 		},

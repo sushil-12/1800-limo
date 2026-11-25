@@ -7,6 +7,7 @@ import { throwError } from 'rxjs';
 import { NgxSpinnerService } from 'ngx-spinner';
 import { CdkDragDrop, moveItemInArray } from '@angular/cdk/drag-drop';
 import { AdminService } from 'src/app/services/admin.service';
+import { isAffiliateDriver, vehicleSettingsUrl } from '../../../utils/affiliate-driver';
 declare var $: any;
 
 @Component({
@@ -30,6 +31,9 @@ export class Step5Component implements OnInit, AfterViewChecked {
 	public showInstructionIfStepNotCompleted: boolean = false;
 	affiliate_type: any;
 	is_account_accepted: boolean = false
+	// Company drivers can list, add and edit vehicles, but not delete, duplicate or reorder them
+	public isDriver: boolean = isAffiliateDriver();
+	private baseUrl: string = vehicleSettingsUrl();
 
 	constructor(
 		private affiliateService: AffiliateService,
@@ -64,6 +68,11 @@ export class Step5Component implements OnInit, AfterViewChecked {
 		this.currentUser = JSON.parse(localStorage.getItem("currentUser"));
 		this.affiliateId = this.currentUser?.account_id;
 
+		if (this.isDriver) {
+			this.loadDriverVehicles();
+			return;
+		}
+
 		this.stepCompleted = this.affiliateService?.getLocalStepCompleted();
 		if (!this.stepCompleted.includes('5') && this.currentUser?.affiliate_type == 'fleet_operator') {
 			this.showInstructionIfStepNotCompleted = true;
@@ -91,6 +100,19 @@ export class Step5Component implements OnInit, AfterViewChecked {
 				$('[data-toggle="dropdown"]').tooltip();//Bootstrap tooltip
 			}, 500);
 		});
+	}
+
+	private loadDriverVehicles() {
+		// The vehicle limit of the company is enforced by the API
+		this.canAddVehicle = true;
+		this.affiliateService.affiliateGetVehicleData().then((result: any) => {
+			// get-all-vehicles returns amenities as "A | B"; the table expects a list
+			this.vehicles = (result?.data || []).map((vehicle: any) => ({
+				...vehicle,
+				amenities: (vehicle.amenities || '').split(' | ').filter(Boolean).map((name: string) => ({ name: { name } }))
+			}));
+			this.spinner.hide();
+		}).catch(() => this.spinner.hide());
 	}
 
 	checkCanAddVehicle(numOfVehicles) {
@@ -145,11 +167,11 @@ export class Step5Component implements OnInit, AfterViewChecked {
 	}
 
 	addVehicleClick(vehicleTypeId) {
-		this.router.navigate(['/affiliate/step5/add-vehicle'], { queryParams: { vehicleTypeId: vehicleTypeId } });
+		this.router.navigate([this.baseUrl + '/add-vehicle'], { queryParams: { vehicleTypeId: vehicleTypeId } });
 	}
 
 	clickEditVehicle(vehicleId) {
-		this.router.navigate(['/affiliate/step5/edit-vehicle'], { queryParams: { vehicleId: vehicleId, vehicleTypeId: this.vehicleTypeId } });
+		this.router.navigate([this.baseUrl + '/edit-vehicle'], { queryParams: { vehicleId: vehicleId, vehicleTypeId: this.vehicleTypeId } });
 	}
 
 	clickDuplicateVehicle(vehicleId) {
@@ -157,7 +179,7 @@ export class Step5Component implements OnInit, AfterViewChecked {
 	}
 
 	clickEditVehicleRates(vehicleId) {
-		this.router.navigate(['/affiliate/step5/edit-vehicle-rates'], { queryParams: { vehicleId: vehicleId, vehicleTypeId: this.vehicleTypeId } });
+		this.router.navigate([this.baseUrl + '/edit-vehicle-rates'], { queryParams: { vehicleId: vehicleId, vehicleTypeId: this.vehicleTypeId } });
 	}
 
 	enableDisableClicked(id) {

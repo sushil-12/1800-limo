@@ -20,6 +20,332 @@
 	margin     : 0 0 18px;
 }
 
+.table-toolbar .add-button {
+	margin: 0;
+}
+
+/* ---- Invited drivers list ---- */
+.invite-list {
+	margin-top: 32px;
+}
+
+.invite-list__title {
+	margin     : 0 0 14px;
+	font-size  : 18px;
+	font-weight: 600;
+	color      : var(--afr-ink);
+}
+
+.invite-list__empty {
+	margin   : 0;
+	font-size: 14px;
+	color    : var(--afr-ink-soft);
+}
+
+.invite-list__retry {
+	padding        : 0;
+	border         : 0;
+	background     : none;
+	color          : inherit;
+	font-weight    : 600;
+	text-decoration: underline;
+}
+
+.invite-list__pager {
+	display        : flex;
+	flex-wrap      : wrap;
+	align-items    : center;
+	justify-content: flex-end;
+	gap            : 12px;
+	margin-top     : 14px;
+	font-size      : 14px;
+	color          : var(--afr-ink-mid);
+}
+
+.invite-status {
+	display      : inline-block;
+	padding      : 4px 12px;
+	border-radius: 999px;
+	font-size    : 13px;
+	font-weight  : 500;
+	white-space  : nowrap;
+	background   : var(--afr-line);
+	color        : var(--afr-ink-mid);
+}
+
+.invite-status--pending {
+	background: var(--afr-accent-wash);
+	color     : var(--afr-accent-ink);
+}
+
+.invite-status--accepted {
+	background: var(--afr-ok-wash);
+	color     : var(--afr-ok-ink);
+}
+
+.invite-status--expired {
+	background: var(--afr-danger-wash);
+	color     : var(--afr-danger-ink);
+}
+
+.invite-actions {
+	display: flex;
+	gap    : 6px;
+}
+
+.invite-action {
+	display        : flex;
+	align-items    : center;
+	justify-content: center;
+	width          : 36px;
+	height         : 36px;
+	padding        : 0;
+	border         : 0;
+	border-radius  : 50%;
+	background     : transparent;
+	color          : var(--afr-accent-deep);
+	font-size      : 20px;
+	transition     : background-color .15s;
+
+	&:hover:not(:disabled) {
+		background: var(--afr-accent-wash);
+	}
+
+	&:focus-visible {
+		box-shadow: var(--afr-ring);
+	}
+
+	&:disabled {
+		opacity: .5;
+		cursor : not-allowed;
+	}
+}
+
+.invite-action--delete {
+	color: #d64646;
+
+	&:hover:not(:disabled) {
+		background: var(--afr-danger-wash);
+	}
+}
+
+/* ---- Invite driver popup ---- */
+.invite-dialog {
+	max-width: 480px;
+}
+
+@media (max-width: 520px) {
+	.invite-dialog {
+		margin: 16px;
+	}
+}
+
+.invite-modal {
+	padding      : 0 !important;
+	border       : 0;
+	border-radius: var(--afr-r-lg) !important;
+	box-shadow   : var(--afr-shadow-lg);
+	text-align   : left;
+}
+
+.invite-modal__head {
+	display      : flex;
+	align-items  : center;
+	gap          : 14px;
+	padding      : 20px 24px;
+	border-bottom: 1px solid var(--afr-line);
+}
+
+.invite-modal__icon {
+	display        : flex;
+	align-items    : center;
+	justify-content: center;
+	flex           : 0 0 44px;
+	height         : 44px;
+	border-radius  : 12px;
+	background     : var(--afr-accent-wash);
+	color          : var(--afr-accent-deep);
+	font-size      : 20px;
+}
+
+.invite-modal__heading {
+	flex     : 1;
+	min-width: 0;
+}
+
+.invite-modal__title {
+	margin     : 0;
+	font-size  : 18px;
+	font-weight: 600;
+	line-height: 1.3;
+	color      : var(--afr-ink);
+}
+
+.invite-modal__sub {
+	margin     : 2px 0 0;
+	font-size  : 13px;
+	line-height: 1.45;
+	color      : var(--afr-ink-soft);
+}
+
+.invite-modal__close {
+	display        : flex;
+	align-items    : center;
+	justify-content: center;
+	align-self     : flex-start;
+	flex           : 0 0 32px;
+	height         : 32px;
+	padding        : 0;
+	border         : 0;
+	border-radius  : 50%;
+	background     : transparent;
+	color          : var(--afr-ink-soft);
+	font-size      : 14px;
+	transition     : background-color .15s;
+
+	&:hover {
+		background: var(--afr-line);
+		color     : var(--afr-ink);
+	}
+}
+
+.invite-modal__body {
+	display       : flex;
+	flex-direction: column;
+	gap           : 18px;
+	padding       : 22px 24px;
+}
+
+.invite-field {
+	label {
+		display    : block;
+		margin     : 0 0 6px;
+		font-size  : 14px;
+		font-weight: 500;
+		color      : var(--afr-ink);
+	}
+}
+
+.invite-field__required {
+	color: var(--afr-danger-ink);
+}
+
+.invite-field__optional {
+	font-weight: 400;
+	color      : var(--afr-ink-soft);
+}
+
+.invite-field__input {
+	width        : 100%;
+	height       : 46px;
+	padding      : 0 14px;
+	border       : 1px solid var(--afr-line-strong);
+	border-radius: var(--afr-r-sm);
+	background   : var(--afr-surface);
+	color        : var(--afr-ink);
+	font-size    : 15px;
+	font-weight  : 400;
+	transition   : border-color .15s, box-shadow .15s;
+
+	/* The global placeholder rule is bold and letter-spaced. */
+	&::placeholder {
+		font-size     : 15px !important;
+		font-weight   : 400 !important;
+		letter-spacing: normal;
+		color         : #a1a1aa;
+	}
+
+	&:focus {
+		outline     : none;
+		border-color: var(--afr-accent);
+		box-shadow  : var(--afr-ring);
+	}
+
+	&.has-error {
+		border-color: var(--afr-danger-ink);
+	}
+}
+
+.invite-field__error {
+	margin-top: 5px;
+	font-size : 13px;
+	color     : var(--afr-danger-ink);
+}
+
+/* Country picker markup is injected by intl-tel-input, outside Angular's scoping. */
+:host ::ng-deep .invite-field .iti__selected-flag {
+	border-radius: 9px 0 0 9px;
+	background   : var(--afr-surface-sunk);
+	font-size    : 15px;
+}
+
+.invite-alert {
+	padding      : 10px 14px;
+	border       : 1px solid;
+	border-radius: var(--afr-r-sm);
+	font-size    : 14px;
+	line-height  : 1.45;
+}
+
+.invite-alert--error {
+	color           : var(--afr-danger-ink);
+	background-color: var(--afr-danger-wash);
+	border-color    : var(--afr-danger-line);
+}
+
+.invite-modal__foot {
+	display        : flex;
+	justify-content: flex-end;
+	gap            : 12px;
+	padding        : 16px 24px 20px;
+	border-top     : 1px solid var(--afr-line);
+}
+
+.invite-btn {
+	min-width    : 110px;
+	height       : 44px;
+	padding      : 0 22px;
+	border       : 1px solid transparent;
+	border-radius: var(--afr-r-sm);
+	font-size    : 15px;
+	font-weight  : 600;
+	transition   : background-color .15s;
+
+	&:focus-visible {
+		box-shadow: var(--afr-ring);
+	}
+
+	&:disabled {
+		opacity: .6;
+		cursor : not-allowed;
+	}
+}
+
+.invite-btn--ghost {
+	background  : var(--afr-surface);
+	border-color: var(--afr-line-strong);
+	color       : var(--afr-ink-mid);
+
+	&:hover {
+		background: var(--afr-surface-sunk);
+	}
+}
+
+.invite-btn--primary {
+	background: var(--green-color);
+	color     : #fff;
+
+	&:hover:not(:disabled) {
+		background: #28b24b;
+	}
+}
+
+@media (max-width: 420px) {
+	.invite-btn {
+		flex: 1;
+	}
+}
+
 .status-toggle {
 	display  : flex;
 	flex-wrap: wrap;

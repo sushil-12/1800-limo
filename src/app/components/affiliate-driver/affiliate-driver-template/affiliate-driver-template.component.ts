@@ -1,4 +1,5 @@
-import { Component, OnInit, AfterViewInit, ElementRef, SimpleChanges, Input } from '@angular/core';
+import { driverOnboardingStep } from '../../../utils/affiliate-driver';
+import { Component, OnInit, OnDestroy, AfterViewInit, ElementRef, SimpleChanges, Input } from '@angular/core';
 import { AuthService } from '../../../services/auth.service';
 import { AffiliateService } from '../../../services/affiliate.service';
 import { StateManagementService } from '../../../services/statemanagement.service';
@@ -6,7 +7,7 @@ import { ErrorDialogService } from '../../../services/error-dialog/errordialog.s
 import { NgxSpinnerService } from "ngx-spinner";
 import { Router, Event, NavigationEnd } from '@angular/router';
 import { catchError } from 'rxjs/operators';
-import { Observable, throwError } from 'rxjs';
+import { Observable, Subscription, throwError } from 'rxjs';
 import { state } from '@angular/animations';
 import { SharedModule } from 'src/app/components/shared/shared.module';
 
@@ -16,7 +17,7 @@ declare var $: any;
   templateUrl: './affiliate-driver-template.component.html',
   styleUrls: ['./affiliate-driver-template.component.scss']
 })
-export class AffiliateDriverTemplateComponent implements OnInit {
+export class AffiliateDriverTemplateComponent implements OnInit, OnDestroy {
 
   public userImage: string = 'assets/images/user.png';
 	public showSidebar: boolean = true;
@@ -45,6 +46,8 @@ export class AffiliateDriverTemplateComponent implements OnInit {
 	is_bank_verified: boolean = true
 	is_show_verification_icon: boolean = false
 	profile_pic_url: any;
+	private userUpdates: Subscription;
+	onboardingStep: 'account' | 'vehicle' | null = null;
 
 	constructor(
 		private router: Router,
@@ -71,6 +74,11 @@ export class AffiliateDriverTemplateComponent implements OnInit {
 		this.screenWidth = window.innerWidth;
 		//Get logged in user name
 		this.currentUser = this.stateManagementService.getUser()
+		this.onboardingStep = driverOnboardingStep();
+		this.userUpdates = this.stateManagementService.getUserUpdates().subscribe(user => {
+			this.currentUser = user;
+			this.onboardingStep = driverOnboardingStep(user);
+		});
 
 		//Get ProgressBar
 		this.stateManagementService.getprogressBar().subscribe(commonProgressBar => {
@@ -84,6 +92,9 @@ export class AffiliateDriverTemplateComponent implements OnInit {
 
 		this.googleTranslateInitFunction();
 		this.profile_pic_url = JSON.parse(localStorage.getItem('userData'))?.profile_picture
+	}
+	ngOnDestroy(): void {
+		this.userUpdates?.unsubscribe();
 	}
 	ngOnChanges(changes: SimpleChanges): void {
 		console.log('------->>>>>>>>>>>>>>', changes)

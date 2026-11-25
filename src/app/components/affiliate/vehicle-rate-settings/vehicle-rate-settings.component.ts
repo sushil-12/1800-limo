@@ -9,6 +9,7 @@ import { throwError } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { AiRateScoreService } from '../../../services/ai-rate-score.service';
 
+import { driverOnboardingStep, isAffiliateDriver, vehicleSettingsUrl } from '../../../utils/affiliate-driver';
 declare var $: any;
 
 
@@ -32,6 +33,8 @@ export class VehicleRateSettingsComponent implements OnInit {
 	currency_options: any
 	rate_range_object: any = {}
 	thumb_value: number = 0
+	isDriver: boolean = isAffiliateDriver()
+	vehicleListUrl: string = vehicleSettingsUrl()
 	duplicateVehicleId: any;
 	vehcileId: any;
 	public ratesArrayValues = [0, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100]
@@ -46,7 +49,8 @@ export class VehicleRateSettingsComponent implements OnInit {
 		private $route: ActivatedRoute,
 		private $spinner: NgxSpinnerService,
 		private dialog: MatDialog,
-		private aiRateScoreService: AiRateScoreService
+		private aiRateScoreService: AiRateScoreService,
+		private stateManagementService: StateManagementService
 	) { }
 
 	ngOnInit(): void {
@@ -72,7 +76,7 @@ export class VehicleRateSettingsComponent implements OnInit {
 				this.currency_options = data
 				for (let key in this.currency_options) {
 					const currentUser = JSON.parse(localStorage.getItem('currentUser'))
-					if (key.toLowerCase() == currentUser.phoneCountry.toLowerCase()) {
+					if (key.toLowerCase() == currentUser?.phoneCountry?.toLowerCase()) {
 						this.SetFormValue('currency', this.currency_options[key]['currencyCountry'])
 						this.currency_symbol = this.currency_options[key]['symbol']
 					}
@@ -550,7 +554,8 @@ export class VehicleRateSettingsComponent implements OnInit {
 				}
 			}
 			this.VehicleRateSettingsForm.patchValue({
-				id: response.data.id,
+				// A master (default) rate is not this vehicle's own rate yet, so it must be added, not edited
+				id: response.data.isMasterVehicleRate === 'yes' ? '' : response.data.id,
 				// vehicle_id: response.data.vehicle_id,
 				hourly_rate: response.data.hourly_rate ?? 0,
 				minimum_charter_hours: Number(response.data?.minimum_charter_hours),
@@ -643,7 +648,7 @@ export class VehicleRateSettingsComponent implements OnInit {
 		console.info('Fetching Vehicle Info ....')
 		if (vehicle_id == 0 || vehicle_id == null) {
 			console.log('Vehicle Not selected. ')
-			this.$router.navigate(['/affiliate/step5'])
+			this.$router.navigate([this.vehicleListUrl])
 			return false
 		}
 		this.$spinner.show()
@@ -705,9 +710,13 @@ export class VehicleRateSettingsComponent implements OnInit {
 	submitForm() {
 		this.form.km_mile.value == 'mile' ? this.SetFormValue('kilometer_rate', 0) : this.SetFormValue('milage_rate', 0)
 		let currentUser = JSON.parse(localStorage.getItem('currentUser'))
-		this.VehicleRateSettingsForm.patchValue({
-			acc_id:currentUser.account_id
-		})
+		// With acc_id + stepCompleted the API overwrites the company's registration steps,
+		// so they are never sent for a driver.
+		if (!this.isDriver) {
+			this.VehicleRateSettingsForm.patchValue({
+				acc_id:currentUser.account_id
+			})
+		}
 
 
 		let tree = this.$router.parseUrl(this.$router.url);
@@ -726,7 +735,9 @@ export class VehicleRateSettingsComponent implements OnInit {
 				}
 			}
 		}
-		this.VehicleRateSettingsForm.value['stepCompleted'] = this.$api.getUpdatedStepsLocal('5');
+		if (!this.isDriver) {
+			this.VehicleRateSettingsForm.value['stepCompleted'] = this.$api.getUpdatedStepsLocal('5');
+		}
 
 		this.is_form_submitted = true;
 
@@ -761,6 +772,16 @@ export class VehicleRateSettingsComponent implements OnInit {
 			.subscribe((response: any) => {
 				this.$spinner.hide();//hide spinner
 				this.is_form_submitted = true; //disable submit button
+
+				if (this.isDriver) {
+					if (driverOnboardingStep() === 'vehicle') {
+						this.stateManagementService.updateUser({ onboarding_step: null });
+						this.$router.navigate(['/affiliate_driver/my-bookings'])
+						return
+					}
+					this.$router.navigate([this.vehicleListUrl])
+					return
+				}
 
 				this.$api.updateStepsLocal('5');
 				let obj = this.$api.getLocalStepCompletedObject()

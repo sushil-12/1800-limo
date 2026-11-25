@@ -302,7 +302,7 @@
 						</div>
 					</div> -->
 				</div>
-				<div class="col-md-6">
+				<div class="col-md-6" *ngIf="!isDriver">
 					<mat-form-field appearance="outline">
 						<mat-label>Assign Driver </mat-label>
 						<mat-select formControlName="associatedDriver" [compareWith]="compareOptionValue" tabindex="1">
@@ -1496,7 +1496,7 @@
 		<div class="row py-4">
 			<div class="col-md-12">
 				<div class="d-flex justify-content-center flex-wrap">
-					<button class="custom-filled-back-button m-2" routerLink="/affiliate/step5" tabIndex="2">
+					<button class="custom-filled-back-button m-2" [routerLink]="vehicleListUrl" tabIndex="2">
 						<svg width="41" height="16" viewBox="0 0 41 16" fill="#fff" xmlns="http://www.w3.org/2000/svg">
 							<path
 								d="M37.963 0.500001H0.5L0.5 2H19.7407H36.963C37.7914 2 38.463 2.67157 38.463 3.5V9C38.463 9.82843 37.7914 10.5 36.963 10.5H19.7407H19.2407V10V6.59305L14.4313 10.75L19.2407 14.907V13V12.5H19.7407H37.963C38.6378 12.5 39.2838 12.2351 39.7591 11.7656C40.2342 11.2963 40.5 10.661 40.5 10V2.5C40.5 1.82723 40.2315 1.35011 39.8074 1.0275C39.3675 0.692862 38.7244 0.500001 37.963 0.500001Z"

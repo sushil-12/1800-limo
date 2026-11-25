@@ -30,6 +30,10 @@
 			</svg>
 			Add Driver
 		</button>
+		<button type="button" class="custom-btn add-button" (click)="openInviteDriver()" tabindex="1">
+			<i class="bi bi-envelope mr-2" aria-hidden="true"></i>
+			Invite Driver
+		</button>
 	</div>
 
 	<div class="driverside_table" *ngIf="driverList?.length > 0">
@@ -93,7 +97,140 @@
 	<div class="step-notice step-notice--info" *ngIf="driverList && !driverList.length">
 		No drivers yet. Use <strong>Add Driver</strong> above to add your first one.
 	</div>
+
+	<!-- Invited drivers -->
+	<div class="invite-list">
+		<h3 class="invite-list__title">Invited Drivers</h3>
+
+		<div class="step-notice step-notice--danger" role="alert" *ngIf="inviteListError">
+			{{ inviteListError }}
+			<button type="button" class="invite-list__retry" (click)="loadInvites(invitePage)">Try again</button>
+		</div>
+		<p class="invite-list__empty" *ngIf="inviteListLoading && !invites.length">Loading invitations...</p>
+		<p class="invite-list__empty" *ngIf="!inviteListLoading && !inviteListError && !invites.length">
+			No invitations sent yet.
+		</p>
+
+		<div class="driverside_table" *ngIf="invites.length">
+			<div class="custom_table table-responsive">
+				<table class="table dataTable dt-responsive" style="width: 100%;">
+					<thead>
+						<tr>
+							<th>Email</th>
+							<th>Phone</th>
+							<th>Status</th>
+							<th>Last Sent</th>
+							<th>Expires</th>
+							<th>Actions</th>
+						</tr>
+					</thead>
+					<tbody>
+						<tr *ngFor="let invite of invites">
+							<td class="pointer vehicleFontDesign">
+								<a *ngIf="invite.email; else noValue" href="mailto:{{invite.email}}">{{ invite.email }}</a>
+							</td>
+							<td class="pointer vehicleFontDesign">
+								<a *ngIf="invite.phone_number; else noValue"
+									href="tel:{{invite.country_code}}{{invite.phone_number}}">{{ invite.country_code }}
+									{{ invite.phone_number }}</a>
+							</td>
+							<td>
+								<span class="invite-status" [ngClass]="'invite-status--' + invite.status">
+									{{ invite.status | titlecase }}</span>
+							</td>
+							<td class="vehicleFontDesign">
+								{{ invite.last_sent_at ? (invite.last_sent_at | date:'MMM d, y, h:mm a') : 'Not sent' }}
+							</td>
+							<td class="vehicleFontDesign">
+								{{ invite.status === 'pending' || invite.status === 'expired'
+								? (invite.expires_at | date:'MMM d, y, h:mm a') : '-' }}
+							</td>
+							<td>
+								<!-- The API only resends or deletes invites that are not accepted or cancelled. -->
+								<div class="invite-actions"
+									*ngIf="invite.status === 'pending' || invite.status === 'expired'; else noValue">
+									<button type="button" class="invite-action" title="Resend invitation"
+										aria-label="Resend invitation" [disabled]="inviteBusyId !== null"
+										(click)="resendInvite(invite)">
+										<i class="fa"
+											[ngClass]="inviteBusyId === invite.id ? 'fa-spinner fa-spin' : 'fa-paper-plane'"
+											aria-hidden="true"></i>
+									</button>
+									<button type="button" class="invite-action invite-action--delete"
+										title="Delete invitation" aria-label="Delete invitation"
+										[disabled]="inviteBusyId !== null" (click)="deleteInviteClicked(invite.id)"
+										data-toggle="modal" data-target="#deleteConfirmationModal">
+										<i class="fa fa-trash" aria-hidden="true"></i>
+									</button>
+								</div>
+							</td>
+						</tr>
+					</tbody>
+				</table>
+				<ng-template #noValue>-</ng-template>
+			</div>
+		</div>
+
+		<div class="invite-list__pager" *ngIf="inviteLastPage > 1">
+			<button type="button" class="invite-btn invite-btn--ghost" (click)="loadInvites(invitePage - 1)"
+				[disabled]="inviteListLoading || invitePage <= 1">Previous</button>
+			<span>Page {{ invitePage }} of {{ inviteLastPage }}</span>
+			<button type="button" class="invite-btn invite-btn--ghost" (click)="loadInvites(invitePage + 1)"
+				[disabled]="inviteListLoading || invitePage >= inviteLastPage">Next</button>
+		</div>
+	</div>
 </section>
+
+<!-- Invite driver modal -->
+<div class="modal fade" id="inviteDriverModal" tabindex="-1" role="dialog" aria-labelledby="inviteDriverTitle"
+	aria-hidden="true" data-backdrop="static">
+	<div class="modal-dialog modal-dialog-centered invite-dialog" role="document">
+		<div class="modal-content invite-modal">
+			<form [formGroup]="inviteForm" (ngSubmit)="sendDriverInvite()" novalidate>
+				<div class="invite-modal__head">
+					<span class="invite-modal__icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
+					<div class="invite-modal__heading">
+						<h5 class="invite-modal__title" id="inviteDriverTitle">Invite Driver</h5>
+						<p class="invite-modal__sub">We'll send the driver a link to join your company.</p>
+					</div>
+					<button type="button" class="invite-modal__close" data-dismiss="modal" aria-label="Close">
+						<i class="bi bi-x-lg" aria-hidden="true"></i>
+					</button>
+				</div>
+
+				<div class="invite-modal__body">
+					<div class="invite-field">
+						<label for="inviteEmail">Email <span class="invite-field__required">*</span></label>
+						<input type="email" id="inviteEmail" class="invite-field__input" formControlName="email"
+							maxlength="100" placeholder="driver@example.com" autocomplete="off"
+							[class.has-error]="inviteEmail.invalid && (inviteEmail.touched || inviteSubmitted)">
+						<div class="invite-field__error"
+							*ngIf="inviteEmail.invalid && (inviteEmail.touched || inviteSubmitted)">
+							{{ inviteEmail.hasError('required') ? 'Email is required' : 'Please enter a valid email' }}
+						</div>
+					</div>
+
+					<div class="invite-field">
+						<label for="invitePhone">Phone Number <span class="invite-field__optional">(Optional)</span></label>
+						<input type="tel" id="invitePhone" #invitePhoneInput class="invite-field__input"
+							formControlName="phone_number" maxlength="20" autocomplete="off"
+							(input)="invitePhoneError = ''" [class.has-error]="invitePhoneError">
+						<div class="invite-field__error" *ngIf="invitePhoneError">{{ invitePhoneError }}</div>
+					</div>
+
+					<div class="invite-alert invite-alert--error" role="alert" *ngIf="inviteError">{{ inviteError }}</div>
+				</div>
+
+				<div class="invite-modal__foot">
+					<button type="button" class="invite-btn invite-btn--ghost" data-dismiss="modal">Cancel</button>
+					<button type="submit" class="invite-btn invite-btn--primary" [disabled]="inviteSending">
+						{{ inviteSending ? 'Sending...' : 'Send' }}
+					</button>
+				</div>
+			</form>
+		</div>
+	</div>
+</div>
 
 <!-- Delete confirmation modal -->
 <app-delete-confirmation (deleteRecord)="delete()" [alertMessage]="alertMessage"></app-delete-confirmation>

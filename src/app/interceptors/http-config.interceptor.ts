@@ -111,7 +111,13 @@ export class HttpConfigInterceptor implements HttpInterceptor {
 					}
 				}
 				else {
-					this.errors = { errors: { error: Object.values(errorData.error.data.errors).join('\n') } };
+					const { ...errors } = errorData.error.data.errors;
+					// Sent next to `error`, `reason` is a machine code for the caller, not text to show.
+					const reason = errors.error ? errors.reason : undefined;
+					if (reason) {
+						delete errors.reason;
+					}
+					this.errors = { errors: { error: Object.values(errors).join('\n') }, reason };
 					if (this.errors.errors.error.includes('account not found')) {
 						localStorage.clear()
 						sessionStorage.clear()

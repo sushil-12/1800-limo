@@ -14,6 +14,8 @@ import { CommonService } from 'src/app/services/common.service';
 import { PHOTO_GUIDES, PhotoGuide } from './photo-guide.config';
 declare var $: any;
 
+import { isAffiliateDriver, vehicleSettingsUrl } from '../../../utils/affiliate-driver';
+
 @Component({
 	selector: 'app-add-vehicle-from-affiliate',
 	templateUrl: './add-vehicle-from-affiliate.component.html',
@@ -123,6 +125,9 @@ export class AddVehicleFromAffiliateComponent implements OnInit, AfterViewChecke
 
 	public driverRes: any;
     public driverList: any[] = [];
+	// Company drivers add their own vehicles; the API assigns the driver and enforces the vehicle limit
+	public isDriver: boolean = isAffiliateDriver();
+	public vehicleListUrl: string = vehicleSettingsUrl();
 
 	constructor(
 		private affiliateService: AffiliateService,
@@ -257,7 +262,7 @@ export class AddVehicleFromAffiliateComponent implements OnInit, AfterViewChecke
 			let numberOfVehiclesCanBeAdded;
 			console.log("IN BLACK CAR LIMO", this.affiliateType, numberOfVehicles)
 
-			if (this.affiliateType == 'fleet_operator') {
+			if (this.isDriver || this.affiliateType == 'fleet_operator') {
 				this.addVehicleForm.controls['numberOfVehicles'].setValidators([Validators.required, Validators.pattern("^[0-9]*$")]);
 			}
 			else if (this.affiliateType == 'black_limo_operator' || this.affiliateType == 'Black Car/Limo Owner Operator') {
@@ -370,7 +375,9 @@ export class AddVehicleFromAffiliateComponent implements OnInit, AfterViewChecke
 				this.spinner.hide() //hide spinner
 			});
 		this.pushValuesTypeOfService(['local'])
-		this.loadDriver();
+		if (!this.isDriver) {
+			this.loadDriver();
+		}
 	}
 
 	loadDriver() {
@@ -1231,15 +1238,15 @@ export class AddVehicleFromAffiliateComponent implements OnInit, AfterViewChecke
 
   if (this.isDuplicateMode) {
     this.stateManagementService.addNumberOfVehicles(this.addVehicleForm.value.numberOfVehicles);
-    this.router.navigate(['/affiliate/step5/duplicate-vehicle-rates'], {
+    this.router.navigate([this.vehicleListUrl + '/duplicate-vehicle-rates'], {
       queryParams: { vehicleId: this.response.data.id, duplicateVehicleId: this.duplicateVehicleId }
     });
   } else if (this.isEditMode) {
     this.stateManagementService.addNumberOfVehicles(this.addVehicleForm.value.numberOfVehicles - this.originalNumberOfVehicles);
-    this.router.navigate(['/affiliate/step5']);
+    this.router.navigate([this.vehicleListUrl]);
   } else {
     this.stateManagementService.addNumberOfVehicles(this.addVehicleForm.value.numberOfVehicles);
-    this.router.navigate(['/affiliate/step5/add-vehicle-rates'], { queryParams: { vehicleId: this.response.data.id } });
+    this.router.navigate([this.vehicleListUrl + '/add-vehicle-rates'], { queryParams: { vehicleId: this.response.data.id } });
   }
 });
 	}
@@ -1278,7 +1285,7 @@ export class AddVehicleFromAffiliateComponent implements OnInit, AfterViewChecke
 	}
 
 	backButton() {
-		this.router.navigate(['/affiliate/step5']);
+		this.router.navigate([this.vehicleListUrl]);
 	}
 
 	changeMake(selectedMake) {
@@ -1415,7 +1422,7 @@ export class AddVehicleFromAffiliateComponent implements OnInit, AfterViewChecke
 
 				this.stateManagementService.getNumberOfVehicles().subscribe(numberOfVehicles => {
 					let numberOfVehiclesCanBeAdded;
-					if (this.affiliateType == 'fleet_operator') {
+					if (this.isDriver || this.affiliateType == 'fleet_operator') {
 						this.addVehicleForm.controls['numberOfVehicles'].setValidators([Validators.required, Validators.pattern("^[0-9]*$")]);
 					}
 					else if (this.affiliateType == 'black_limo_operator' || this.affiliateType == 'Black Car/Limo Owner Operator') {

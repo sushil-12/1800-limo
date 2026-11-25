@@ -27,6 +27,10 @@ export class AuthService {
     return this.httpClient.post(this.serverUrl + 'login-otp', data);
   }
 
+  getDriverInvite(token: string) {
+    return this.httpClient.get<any>(this.serverUrl + 'driver-invite/' + encodeURIComponent(token));
+  }
+
   verifyOtp(data) {
     return this.httpClient.post(this.serverUrl + 'login', data);
   }

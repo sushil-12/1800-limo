@@ -28,6 +28,8 @@ import { CustomvalidationService } from "../../../services/customvalidation.serv
 import { SharedModule } from "../../shared/shared.module";
 import { AdminService } from "src/app/services/admin.service";
 import { CommonService } from "src/app/services/common.service";
+import { ToastrService } from "ngx-toastr";
+import { isAffiliateDriver } from '../../../utils/affiliate-driver';
 import * as intlTelInput from "intl-tel-input";
 declare var $: any;
 
@@ -85,6 +87,10 @@ export class AddDriverFromAffiliateComponent
 	public dresses: any;
 	public affiliateType: any;
 	currentUser: any;
+	// Account Settings of a logged in company driver
+	public isDriver: boolean = isAffiliateDriver();
+	// The API keeps the verified phone of drivers who joined through an invite
+	public phoneLocked: boolean = false;
 
 	proDriverYears: any;
 
@@ -111,7 +117,8 @@ export class AddDriverFromAffiliateComponent
 		private httpClient: HttpClient,
 		private commonServices: CommonService,
 		private customValidator: CustomvalidationService,
-		private globals: SharedModule
+		private globals: SharedModule,
+		private toastr: ToastrService
 	) { }
 
 
@@ -133,6 +140,10 @@ export class AddDriverFromAffiliateComponent
 
 		this.currentUser = JSON.parse(localStorage.getItem("currentUser"));
 		this.affiliateId = this.currentUser.account_id;
+		if (this.isDriver) {
+			this.driverId = this.currentUser.id;
+			this.phoneLocked = !!this.currentUser.invite_id;
+		}
 		//hide star rating field
 		this.affiliateType = this.currentUser.affiliate_type;
 
@@ -187,7 +198,7 @@ export class AddDriverFromAffiliateComponent
 		});
 
 		const affiliateType = this.currentUser.affiliate_type;
-		if (affiliateType != "fleet_operator") {
+		if (!this.isDriver && affiliateType != "fleet_operator") {
 			this.addDriverForm.controls["Email"].setValidators([
 				Validators.required,
 			]);
@@ -491,6 +502,10 @@ export class AddDriverFromAffiliateComponent
 			countryCode = this.currentUser.phoneCountry;
 		}
 		const telOptions: any = this.commonServices.getTelInputOptions(countryCode);
+
+		if (this.phoneLocked) {
+			telOptions.allowDropdown = false;
+		}
 
 		if (this.cellInput) {
 			console.log('onput', this.cellInput, this.cellInput.nativeElement)
@@ -1039,7 +1054,7 @@ export class AddDriverFromAffiliateComponent
 			FluentLanguages.push(new FormControl(val));
 		} else {
 			const index = FluentLanguages.controls.findIndex(
-				(x) => x.value === val
+				(x) => String(x.value) === String(val) // saved ids can be numbers, checkbox values are strings
 			);
 			FluentLanguages.removeAt(index);
 		}
@@ -1076,8 +1091,10 @@ export class AddDriverFromAffiliateComponent
 			this.addDriverForm.value.Cell = this.addDriverForm.value.Cell.substring(this.addDriverForm.value.CellIsd.length);
 		}
 
-		this.addDriverForm.value.stepCompleted =
-			this.affiliateService.getUpdatedStepsLocal("4");
+		if (!this.isDriver) {
+			this.addDriverForm.value.stepCompleted =
+				this.affiliateService.getUpdatedStepsLocal("4");
+		}
 		this.spinner.show(); // show spinner
 		this.disableSubmitButton = true; //disable submit button
 
@@ -1094,6 +1111,10 @@ export class AddDriverFromAffiliateComponent
 				this.spinner.hide(); // hide spinner
 				this.disableSubmitButton = true; //enable submit button
 
+				if (this.isDriver) {
+					this.onDriverProfileSaved();
+					return;
+				}
 				if (success == true) {
 					this.affiliateService.updateStepsLocal("4");
 				}
@@ -1103,13 +1124,37 @@ export class AddDriverFromAffiliateComponent
 			});
 	}
 
+	private onDriverProfileSaved() {
+		const { FirstName, MiddleName, LastName, Email } = this.addDriverForm.value;
+		const wasPending = this.currentUser.onboarding_status === "profile_pending";
+		const changes: any = {
+			first_name: FirstName,
+			middle_name: MiddleName,
+			last_name: LastName,
+			email: Email,
+		};
+		if (wasPending) {
+			// The API activates a pending driver once the profile is saved
+			changes.onboarding_status = "completed";
+			changes.status = "enable";
+			changes.onboarding_step = "vehicle";
+		}
+		this.disableSubmitButton = false;
+		this.stateManagementService.updateUser(changes);
+		this.currentUser = this.stateManagementService.getUser();
+		this.toastr.success("Account settings saved.");
+		if (wasPending) {
+			this.router.navigate(["/affiliate_driver/vehicle-settings"]);
+		}
+	}
+
 	resetForm() {
 		this.addDriverForm.patchValue({
 			FirstName: "",
 			MiddleName: "",
 			LastName: "",
 			Gender: "",
-			CellNumber: "",
+			CellNumber: this.phoneLocked ? this.addDriverForm.value.CellNumber : "",
 			Email: "",
 			Dress: 1,
 			StartDate: "",

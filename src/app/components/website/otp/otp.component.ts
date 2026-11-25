@@ -4,10 +4,13 @@ import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { AuthService } from '../../../services/auth.service';
 import { AffiliateService } from '../../../services/affiliate.service';
 import { StateManagementService } from '../../../services/statemanagement.service';
-import { catchError } from 'rxjs/operators';
+import { catchError, switchMap } from 'rxjs/operators';
 import { ErrorDialogService } from 'src/app/services/error-dialog/errordialog.service';
+import { ReCaptchaService } from '../../../services/re-captcha.service';
+import { driverLandingUrl } from '../../../utils/affiliate-driver';
+import { clearDriverInviteSession, DriverInviteSession, getDriverInviteSession } from '../../../utils/driver-invite-session';
 import { NgOtpInputComponent } from 'ng-otp-input';
-import { Subscription, interval, throwError } from 'rxjs';
+import { Observable, Subscription, from, interval, throwError } from 'rxjs';
 
 declare var $: any;
 
@@ -34,6 +37,9 @@ export class OtpComponent implements OnInit, OnDestroy {
 	@ViewChild(NgOtpInputComponent, { static: false }) ngOtpInput: NgOtpInputComponent;
 	@ViewChild('otpInput') otpInput: ElementRef;
 	email: any = null;
+	// set when the login started from a driver invite link
+	private inviteSession: DriverInviteSession | null = getDriverInviteSession();
+	public backLink: any[] = this.inviteSession ? ['/login', 'driver', this.inviteSession.inviteToken] : ['/login'];
 	constructor(
 		private formBuilder: FormBuilder,
 		private router: Router,
@@ -42,6 +48,7 @@ export class OtpComponent implements OnInit, OnDestroy {
 		private stateManagementService: StateManagementService,
 		private $errors: ErrorDialogService,
 		private $route: ActivatedRoute,
+		private recaptchaService: ReCaptchaService,
 	) {
 		if (this.authService.currentUserValue) {
 			switch (this.authService.currentUserValue.roleName) {
@@ -103,6 +110,7 @@ export class OtpComponent implements OnInit, OnDestroy {
 	}
 
 	ngOnInit(): void {
+		this.dDay = new Date().getTime() + this.resendDelay;
 		this.otpForm = this.formBuilder.group({
 			otp: ['', [Validators.required, Validators.minLength(6), Validators.maxLength(6), Validators.pattern("^[0-9+]*$")]],
 		});
@@ -167,12 +175,27 @@ export class OtpComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	// The API refuses a new invite OTP within 30 seconds of the last one.
+	private get resendDelay(): number {
+		return (this.inviteSession ? 31 : 16) * 1000;
+	}
+
+	// Invite OTPs are stored on the invite, so a resend repeats the login-otp call.
+	private resendInviteOtp() {
+		return from(this.recaptchaService.execute('login')).pipe(
+			switchMap(recaptchaToken => this.authService.login({ ...this.inviteSession.loginPayload, recaptchaToken }))
+		);
+	}
+
 	resendOtp() {
 		this.disableSubmit = true; //disable submit button
 		this.showProgressBar = true; //show progressbar
 
 		let userId = sessionStorage.getItem('userId');
-		this.authService.resendOtp({ "userId": userId, "role": this.Role })
+		const request: Observable<any> = this.inviteSession
+			? this.resendInviteOtp()
+			: this.authService.resendOtp({ "userId": userId, "role": this.Role });
+		request
 			.pipe(
 				catchError(err => {
 					this.disableSubmit = false; //enable submit button
@@ -184,7 +207,7 @@ export class OtpComponent implements OnInit, OnDestroy {
 				this.disableSubmit = false; //enable submit button
 				this.showProgressBar = false; //hide progressbar
 
-				this.dDay = new Date().getTime() + 16 * 1000;
+				this.dDay = new Date().getTime() + this.resendDelay;
 				this.subscription = interval(1000)
 					.subscribe(x => { this.countdownTimer(); });
 				this.resendOtpVisible = false;
@@ -206,7 +229,10 @@ export class OtpComponent implements OnInit, OnDestroy {
 
 		let userId = sessionStorage.getItem('userId');
 		let family_id = sessionStorage.getItem('family_id')
-		if (sessionStorage.getItem("isDriver") == 'Driver') {
+		if (this.inviteSession) {
+			this.otpForm.value.invite_token = this.inviteSession.inviteToken;
+		}
+		else if (sessionStorage.getItem("isDriver") == 'Driver') {
 			this.otpForm.value.driver_id = userId;
 		}
 		else {
@@ -224,6 +250,7 @@ export class OtpComponent implements OnInit, OnDestroy {
 			)
 			.subscribe(result => {
 				this.response = result;
+				clearDriverInviteSession();
 				// set login user value in localStorage
 				console.log('logged in success', result)
 				let loginUserDetail = {
@@ -373,7 +400,7 @@ export class OtpComponent implements OnInit, OnDestroy {
 						break;
 					}
 					case 'affiliate_driver': {
-						this.router.navigateByUrl('/affiliate_driver/my-bookings');
+						this.router.navigateByUrl(driverLandingUrl());
 						break;
 					}
 					default: {

@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, Subscription } from 'rxjs';
+import { BehaviorSubject, Subject, Subscription } from 'rxjs';
 
 @Injectable({
 	providedIn: 'root'
@@ -39,6 +39,17 @@ export class StateManagementService {
 	}
 	getNumberOfVehicles() {
 		return this.numberOfVehicles;
+	}
+
+	// Emits when the logged in user's stored details change
+	private userUpdated = new Subject<any>();
+	updateUser(changes: any) {
+		const user = { ...this.getUser(), ...changes };
+		localStorage.setItem('currentUser', JSON.stringify(user));
+		this.userUpdated.next(user);
+	}
+	getUserUpdates() {
+		return this.userUpdated.asObservable();
 	}
 
 	//Login-Logout

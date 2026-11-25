@@ -5,6 +5,10 @@ import { MyBookingsComponent } from '../affiliate-driver/my-bookings/my-bookings
 import { AffiliateBookingHostComponent } from '../affiliate/create-new-booking-v2/affiliate-booking-host.component';
 import { AffiliateFinalizeComponent } from '../affiliate/affiliate-finalize/affiliate-finalize.component';
 import { InvoiceSummaryComponent } from '../affiliate/invoice-summary/invoice-summary.component';
+import { AddDriverFromAffiliateComponent } from '../affiliate/add-driver-from-affiliate/add-driver-from-affiliate.component';
+import { Step5Component } from '../affiliate/step5/step5.component';
+import { AddVehicleFromAffiliateComponent } from '../affiliate/add-vehicle-from-affiliate/add-vehicle-from-affiliate.component';
+import { VehicleRateSettingsComponent } from '../affiliate/vehicle-rate-settings/vehicle-rate-settings.component';
 
 const routes: Routes = [
 	{
@@ -30,6 +34,31 @@ const routes: Routes = [
 		// finalize redirects here after a successful payment
 		path: 'invoice-summary',
 		component: InvoiceSummaryComponent
+	},
+	// Same screens as the affiliate side; they adapt to the driver via isAffiliateDriver()
+	{
+		path: 'account-settings',
+		component: AddDriverFromAffiliateComponent
+	},
+	{
+		path: 'vehicle-settings',
+		component: Step5Component
+	},
+	{
+		path: 'vehicle-settings/add-vehicle',
+		component: AddVehicleFromAffiliateComponent
+	},
+	{
+		path: 'vehicle-settings/edit-vehicle',
+		component: AddVehicleFromAffiliateComponent
+	},
+	{
+		path: 'vehicle-settings/add-vehicle-rates',
+		component: VehicleRateSettingsComponent
+	},
+	{
+		path: 'vehicle-settings/edit-vehicle-rates',
+		component: VehicleRateSettingsComponent
 	},
 ];
 

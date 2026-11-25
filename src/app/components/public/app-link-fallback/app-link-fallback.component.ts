@@ -1,5 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
+import { environment } from 'src/environments/environment';
+import { SILENT_ERRORS_HEADER } from '../../../interceptors/http-config.interceptor';
 
 /**
  * Which of the two native apps a deep link belongs to.
@@ -70,10 +74,20 @@ export class AppLinkFallbackComponent implements OnInit, OnDestroy {
 	/** Hides the logo if the asset fails to load. */
 	logoFailed = false;
 
+	/** Set for `/driver/invite/{token}`: a company inviting a driver to join. */
+	inviteToken = '';
+	inviteCompany = '';
+	/** Why the invite cannot be used (expired, cancelled...); empty when usable. */
+	inviteError = '';
+	/** The invite was already accepted: the driver only has to log in. */
+	inviteAccepted = false;
+
+	private inviteRequest: Subscription | null = null;
+
 	private redirectTimer: number | null = null;
 	private schemeTimer: number | null = null;
 
-	constructor(private route: ActivatedRoute, private router: Router) {}
+	constructor(private route: ActivatedRoute, private router: Router, private http: HttpClient) {}
 
 	ngOnInit(): void {
 		const routeTarget = this.route.snapshot.data['appTarget'] as AppTarget | undefined;
@@ -88,6 +102,15 @@ export class AppLinkFallbackComponent implements OnInit, OnDestroy {
 			(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 		this.isAndroid = /Android/.test(ua);
 
+		const invite = this.target === 'driver' ? this.deepLinkPath.match(/^\/driver\/invite\/([A-Za-z0-9_-]+)$/) : null;
+		if (invite) {
+			// Never jump to the store by itself: the store visit would lose the invite,
+			// and the driver may want to continue on the web.
+			this.inviteToken = invite[1];
+			this.loadInvite();
+			return;
+		}
+
 		if (this.isIos || this.isAndroid) {
 			this.redirecting = true;
 			this.redirectTimer = window.setTimeout(
@@ -99,6 +122,7 @@ export class AppLinkFallbackComponent implements OnInit, OnDestroy {
 
 	ngOnDestroy(): void {
 		this.clearTimers();
+		this.inviteRequest?.unsubscribe();
 	}
 
 	/** The store URL that matches the current platform. */
@@ -136,6 +160,20 @@ export class AppLinkFallbackComponent implements OnInit, OnDestroy {
 	cancelRedirect(): void {
 		this.clearTimers();
 		this.redirecting = false;
+	}
+
+	private loadInvite(): void {
+		this.inviteRequest = this.http
+			.get<any>(`${environment.serverUrl}driver-invite/${this.inviteToken}`, { headers: { [SILENT_ERRORS_HEADER]: '1' } })
+			.subscribe({
+				next: (response) => this.inviteCompany = response?.data?.company_name || '',
+				error: (response) => {
+					const errors = response?.error?.data?.errors;
+					this.inviteAccepted = errors?.reason === 'accepted';
+					// A network failure must not block the driver: both options still work.
+					this.inviteError = this.inviteAccepted ? '' : (errors?.reason ? errors.error : '');
+				}
+			});
 	}
 
 	private clearTimers(): void {

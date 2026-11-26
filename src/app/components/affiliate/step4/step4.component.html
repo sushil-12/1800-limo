@@ -99,14 +99,14 @@
 	</div>
 
 	<!-- Invited drivers -->
-	<div class="invite-list">
-		<h3 class="invite-list__title">Invited Drivers</h3>
+	<!-- Shown only once there are invites (or an error / extra pages to deal with). -->
+	<div class="invite-list" *ngIf="invites.length || inviteListError || inviteLastPage > 1">
+		<h3 class="invite-list__title" *ngIf="invites.length">Invited Drivers</h3>
 
 		<div class="step-notice step-notice--danger" role="alert" *ngIf="inviteListError">
 			{{ inviteListError }}
 			<button type="button" class="invite-list__retry" (click)="loadInvites(invitePage)">Try again</button>
 		</div>
-		<p class="invite-list__empty" *ngIf="inviteListLoading && !invites.length">Loading invitations...</p>
 		<p class="invite-list__empty" *ngIf="!inviteListLoading && !inviteListError && !invites.length">
 			No invitations sent yet.
 		</p>

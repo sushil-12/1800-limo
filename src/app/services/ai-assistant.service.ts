@@ -33,6 +33,14 @@ export interface AiCardRequest {
 	path: string;
 	payload: any;
 	card_holder: string;
+	/**
+	 * 'booking' (default): the card goes into `payload.loose_customer.card_details`.
+	 * 'add_card': a guest who signed in from the chat saves a card (`individual/add-credit-card`);
+	 * the card's fields go into `payload` itself.
+	 */
+	kind?: 'booking' | 'add_card';
+	/** That guest's own token: this page has no sign-in for them. Otherwise the page's own token. */
+	token?: string | null;
 }
 
 export interface AiLabelValue {
@@ -330,9 +338,22 @@ export class AiAssistantService {
 	async submitCard(request: AiCardRequest, card: CardDetails): Promise<void> {
 		if (this.isStreaming$.value || this.syncOwner()) return; // the form belonged to another user's chat
 		const payload = JSON.parse(JSON.stringify(request.payload ?? {}));
-		payload.loose_customer = { ...(payload.loose_customer || {}), card_details: { ...card } };
+		if (request.kind === 'add_card') {
+			// Shaped like new-card-form's own save (individual/add-credit-card).
+			Object.assign(payload, {
+				name: card.name, number: card.card_number, cvc: card.cvv, exp_month: card.exp_month, exp_year: card.exp_year,
+			});
+		} else {
+			payload.loose_customer = { ...(payload.loose_customer || {}), card_details: { ...card } };
+		}
 		const headers: Record<string, string> = { 'Content-Type': 'application/json', 'Accept': 'application/json' };
-		const token = this.authService.getAccessToken();
+		if (request.kind === 'add_card' && !request.token) {
+			// A chat guest's card needs the sign-in the chat made; the page has none for them.
+			const outcome = 'card:error The sign-in for this card form was lost. Please try the booking again.';
+			this.send(outcome, 'Card details not accepted');
+			return;
+		}
+		const token = request.token || this.authService.getAccessToken();
 		if (token) headers['Authorization'] = `Bearer ${token}`;
 		const url = `${environment.serverUrl}${request.path.replace(/^\/+/, '')}`;
 		// TEMP: trace duplicate edit-reservation calls; Laravel logs this id next to its call_id
@@ -647,6 +668,8 @@ export class AiAssistantService {
 
 	private persist(): void {
 		try {
+			// A guest's card-form token is kept too (like the site's own token in localStorage), so the
+			// form still works after a reload.
 			const rows = this.messages.filter(m => !m.streaming);
 			sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rows));
 		} catch { }

@@ -1432,33 +1432,7 @@
 	</div>
 </section>  -->
 
-<!-- SKELETON: Who Travels With Us -->
-<section class="checkourveh_wrapper" *ngIf="isHomePageLoading">
-	<div class="container-fluid">
-		<h2><span>Who Travels With Us</span></h2>
-		<div class="chk_vehicles_parent shimmer-wrapper">
-			<div class="shimmer-card" style="width: 150px; height: 100px; margin:10px" *ngFor="let i of [1,2,3,4,5,6]">
-				<div class="shimmer" style="width:100%; height:100%; border-radius: 8px;"></div>
-			</div>
-		</div>
-	</div>
-</section>
 
-<section class="checkourveh_wrapper" *ngIf="fetchPageData('VIEW OUR VEHICLES')?.section_status == 'enable' ">
-	<div class="container-fluid">
-		<h2><span>Who Travels With Us</span></h2>
-		<div class="chk_vehicles_parent">
-			<div class="chk_vehicles owl-carousel owl-theme viewClientLogo">
-				<div class="item" *ngFor="let clientLogo of clientImages">
-					<a class="ns-user">
-						<img [src]="clientLogo?.path" alt="client logo" loading="lazy"
-							onerror="this.style.display='none'" style="border: 1px solid #8080803d;">
-					</a>
-				</div>
-			</div>
-		</div>
-	</div>
-</section>
 
 <!-- DISCOVER DIFFERENCE -->
 <section class="discover_diff">
@@ -1604,6 +1578,14 @@
 			</span>
 		</div>
 
+	</div>
+</section>
+
+<!-- ===== AFFILIATES MAP SECTION ===== -->
+<section class="affiliates-map-section">
+	<div class="container-fluid">
+		<h2 class="section-title text-center mb-4"><span>Major areas we serve</span></h2>
+		<app-home-affiliate-map></app-home-affiliate-map>
 	</div>
 </section>
 
@@ -1816,6 +1798,34 @@
 						<!-- <a href="JavaScript:void(0);" data-toggle="modal" name="modalType"
 							(click)="modalSwitch('modal_3')" data-target="#myModal" tabindex="1">More Info</a> -->
 					</div>
+				</div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<!-- SKELETON: Who Travels With Us -->
+<section class="checkourveh_wrapper" *ngIf="isHomePageLoading">
+	<div class="container-fluid">
+		<h2><span>Who Travels With Us</span></h2>
+		<div class="chk_vehicles_parent shimmer-wrapper">
+			<div class="shimmer-card" style="width: 150px; height: 100px; margin:10px" *ngFor="let i of [1,2,3,4,5,6]">
+				<div class="shimmer" style="width:100%; height:100%; border-radius: 8px;"></div>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="checkourveh_wrapper" *ngIf="fetchPageData('VIEW OUR VEHICLES')?.section_status == 'enable' ">
+	<div class="container-fluid">
+		<h2><span>Who Travels With Us</span></h2>
+		<div class="chk_vehicles_parent">
+			<div class="chk_vehicles owl-carousel owl-theme viewClientLogo">
+				<div class="item" *ngFor="let clientLogo of clientImages">
+					<a class="ns-user">
+						<img [src]="clientLogo?.path" alt="client logo" loading="lazy"
+							onerror="this.style.display='none'" style="border: 1px solid #8080803d;">
+					</a>
 				</div>
 			</div>
 		</div>

@@ -15,6 +15,12 @@ export class WebsiteService {
 		const result = await this.httpClient.get(this.serverUrl + 'vehicle-types').toPromise();
 		return result;
 	}
+	/** Public (no auth) affiliate pins for the homepage map. vehicleId: 'all' | vehicle category id */
+	getPublicAffiliatePins(vehicleId: string | number = 'all') {
+		return this.httpClient.get<any[]>(this.serverUrl + 'public/affiliate-map-pins', {
+			params: { vehicleId: String(vehicleId) }
+		});
+	}
 	async getFleetVehicles() {
 		const result = await this.httpClient.get(this.serverUrl + 'vehicle-types-formatted').toPromise();
 		return result;

@@ -5517,3 +5517,14 @@ h2.ride-mobile-heading {
 		justify-content: center;
 	}
 }
+/* ===== AFFILIATES MAP SECTION ===== */
+.affiliates-map-section {
+	padding: 30px 50px 10px;
+	background-color: #ffffff;
+}
+
+@media screen and (max-width: 767px) {
+	.affiliates-map-section {
+		padding: 20px 12px 10px;
+	}
+}

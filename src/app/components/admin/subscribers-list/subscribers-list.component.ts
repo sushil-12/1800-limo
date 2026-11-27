@@ -264,7 +264,7 @@ export class SubscribersListComponent implements OnInit {
 			}
 		}
 		const textContent = this.sendEmailForm.get('text_message')?.value;
-		const htmlContent = this.convertTextToHtml(textContent);
+		const htmlContent = textContent || ''; // quill-editor already produces HTML
 		let body = {
 			subject: this.sendEmailForm.get('subject').value,
 			message: htmlContent,

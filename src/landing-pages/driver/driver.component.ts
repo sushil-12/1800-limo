@@ -362,7 +362,7 @@ export class DriverComponent implements OnInit, AfterViewInit, OnDestroy {
     'Other'
   ];
   servicePopupOpen = false;
-  serviceForm = { email: '', phone: '', address: '', service: '' };
+  serviceForm = { email: '', phone: '', address: '', service: '', message: '' };
   serviceError = '';
   serviceSent = '';
   serviceSending = false;
@@ -621,6 +621,7 @@ export class DriverComponent implements OnInit, AfterViewInit, OnDestroy {
     const typedAddress = this.serviceAddressEl ? getPlaceAutocompleteDisplayValue(this.serviceAddressEl) : '';
     const address = (typedAddress || this.serviceForm.address).trim();
     const service = this.serviceForm.service;
+    const message = this.serviceForm.message.trim();
 
     this.serviceSent = '';
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
@@ -637,11 +638,11 @@ export class DriverComponent implements OnInit, AfterViewInit, OnDestroy {
     if (this.serviceError) return;
 
     this.serviceSending = true;
-    this.serviceSub = this.authService.submitServiceInterest({ email, phone, address, service }).subscribe({
+    this.serviceSub = this.authService.submitServiceInterest({ email, phone, address, service, message }).subscribe({
       next: () => {
         this.serviceSending = false;
         this.serviceSent = 'Thank you! Our team will contact you shortly.';
-        this.serviceForm = { email: '', phone: '', address: '', service: '' };
+        this.serviceForm = { email: '', phone: '', address: '', service: '', message: '' };
         setTimeout(() => this.closeServicePopup(), 2000);
       },
       error: (err: any) => {

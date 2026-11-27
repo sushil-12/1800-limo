@@ -49,10 +49,11 @@ export class Step4Component implements OnInit, OnDestroy {
 	// Invite driver popup
 	@ViewChild('invitePhoneInput') invitePhoneInput: ElementRef<HTMLInputElement>;
 	public inviteForm: FormGroup = this.fb.group({
-		email: ['', [Validators.required, Validators.pattern(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)]],
+		email: ['', [Validators.pattern(/^\s*[^\s@]+@[^\s@]+\.[^\s@]+\s*$/)]],
 		phone_number: ['']
 	});
 	public inviteSubmitted = false;
+	public inviteContactError = '';
 	public inviteSending = false;
 	public invitePhoneError = '';
 	public inviteError = '';
@@ -238,6 +239,7 @@ export class Step4Component implements OnInit, OnDestroy {
 		this.inviteForm.reset({ email: '', phone_number: '' });
 		this.inviteSubmitted = false;
 		this.invitePhoneError = '';
+		this.inviteContactError = '';
 	}
 
 	sendDriverInvite() {
@@ -246,12 +248,19 @@ export class Step4Component implements OnInit, OnDestroy {
 		}
 		this.inviteSubmitted = true;
 		this.invitePhoneError = '';
+		this.inviteContactError = '';
 		this.inviteError = '';
 
-		const payload: { email: string; phone_number?: string; country_code?: string; phone_country?: string } = {
-			email: (this.inviteEmail.value || '').trim()
-		};
+		const payload: { email?: string; phone_number?: string; country_code?: string; phone_country?: string } = {};
+		const email = (this.inviteEmail.value || '').trim();
 		const phone = (this.inviteForm.value.phone_number || '').trim();
+		if (!email && !phone) {
+			this.inviteContactError = 'Please enter an email or a phone number';
+			return;
+		}
+		if (email) {
+			payload.email = email;
+		}
 		if (phone) {
 			const country = this.inviteTelInput.getSelectedCountryData();
 			if (!country?.dialCode) {

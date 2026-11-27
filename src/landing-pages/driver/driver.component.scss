@@ -637,6 +637,15 @@ $brand-orange: #f3933d;
 	cursor: pointer;
 }
 
+// Multi-line message field: let height follow rows instead of the fixed input height.
+.tw-scope .lp-field--textarea {
+	height: auto;
+	min-height: 6rem;
+	padding: 0.75rem 0.875rem;
+	resize: vertical;
+	line-height: 1.5;
+}
+
 // Google's address widget replaces the address input and copies its classes, but it is
 // created outside the template, so scoped styles don't reach it without ::ng-deep.
 :host ::ng-deep .tw-scope gmp-place-autocomplete.lp-field {

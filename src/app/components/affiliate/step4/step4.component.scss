@@ -287,6 +287,31 @@
 	line-height  : 1.45;
 }
 
+.invite-alert--info {
+	color           : var(--afr-accent-ink);
+	background-color: var(--afr-accent-wash);
+	border-color    : var(--afr-accent-line);
+}
+
+/* "---- OR ----" separator between the email and phone fields. */
+.invite-divider {
+	display    : flex;
+	align-items: center;
+	gap        : 12px;
+	margin     : -4px 0;
+	font-size  : 13px;
+	font-weight: 600;
+	color      : var(--afr-ink-soft);
+
+	&::before,
+	&::after {
+		content   : '';
+		flex      : 1;
+		height    : 1px;
+		background: var(--afr-line-strong);
+	}
+}
+
 .invite-alert--error {
 	color           : var(--afr-danger-ink);
 	background-color: var(--afr-danger-wash);

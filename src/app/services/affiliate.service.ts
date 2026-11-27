@@ -261,7 +261,7 @@ export class AffiliateService {
 	editDriver(data) {
 		return this.httpClient.put(this.serverUrl + 'edit-driver', data);
 	}
-	inviteDriver(data: { email: string; phone_number?: string; country_code?: string; phone_country?: string }) {
+	inviteDriver(data: { email?: string; phone_number?: string; country_code?: string; phone_country?: string }) {
 		// Silent: the invite popup shows its own errors inline.
 		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
 		return this.httpClient.post<any>(this.serverUrl + 'driver-invites', data, { headers });

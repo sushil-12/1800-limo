@@ -75,7 +75,7 @@ export class AuthService {
   }
 
   /** Lead from the driver landing page's "Which service" popup. */
-  submitServiceInterest(data: { email: string; phone: string; address: string; service: string }) {
+  submitServiceInterest(data: { email: string; phone: string; address: string; service: string; message?: string }) {
     return this.httpClient.post(this.serverUrl + 'service-interest', data);
   }
 

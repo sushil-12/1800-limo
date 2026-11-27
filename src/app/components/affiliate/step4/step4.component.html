@@ -30,7 +30,7 @@
 			</svg>
 			Add Driver
 		</button>
-		<button type="button" class="custom-btn add-button" (click)="openInviteDriver()" tabindex="1">
+		<button type="button" class="custom-btn add-button" style="background-color: var(--blue) !important; border-color: var(--blue) !important;" (click)="openInviteDriver()" tabindex="1">
 			<i class="bi bi-envelope mr-2" aria-hidden="true"></i>
 			Invite Driver
 		</button>
@@ -191,7 +191,7 @@
 					<span class="invite-modal__icon" aria-hidden="true"><i class="bi bi-envelope"></i></span>
 					<div class="invite-modal__heading">
 						<h5 class="invite-modal__title" id="inviteDriverTitle">Invite Driver</h5>
-						<p class="invite-modal__sub">We'll send the driver a link to join your company.</p>
+						<!-- <p class="invite-modal__sub">We'll send the driver a link to join your company.</p> -->
 					</div>
 					<button type="button" class="invite-modal__close" data-dismiss="modal" aria-label="Close">
 						<i class="bi bi-x-lg" aria-hidden="true"></i>
@@ -199,25 +199,35 @@
 				</div>
 
 				<div class="invite-modal__body">
+					<div class="invite-alert invite-alert--info">
+						<i class="bi bi-info-circle mr-1" aria-hidden="true"></i>
+						We need email or phone number to invite the driver.
+					</div>
+
 					<div class="invite-field">
-						<label for="inviteEmail">Email <span class="invite-field__required">*</span></label>
+						<label for="inviteEmail">Email</label>
 						<input type="email" id="inviteEmail" class="invite-field__input" formControlName="email"
 							maxlength="100" placeholder="driver@example.com" autocomplete="off"
+							(input)="inviteContactError = ''"
 							[class.has-error]="inviteEmail.invalid && (inviteEmail.touched || inviteSubmitted)">
 						<div class="invite-field__error"
 							*ngIf="inviteEmail.invalid && (inviteEmail.touched || inviteSubmitted)">
-							{{ inviteEmail.hasError('required') ? 'Email is required' : 'Please enter a valid email' }}
+							Please enter a valid email
 						</div>
 					</div>
 
+					<div class="invite-divider" aria-hidden="true"><span>OR</span></div>
+
 					<div class="invite-field">
-						<label for="invitePhone">Phone Number <span class="invite-field__optional">(Optional)</span></label>
+						<label for="invitePhone">Phone Number</label>
 						<input type="tel" id="invitePhone" #invitePhoneInput class="invite-field__input"
 							formControlName="phone_number" maxlength="20" autocomplete="off"
-							(input)="invitePhoneError = ''" [class.has-error]="invitePhoneError">
+							(input)="invitePhoneError = ''; inviteContactError = ''" [class.has-error]="invitePhoneError">
 						<div class="invite-field__error" *ngIf="invitePhoneError">{{ invitePhoneError }}</div>
 					</div>
 
+					<div class="invite-alert invite-alert--error" role="alert" *ngIf="inviteContactError">
+						{{ inviteContactError }}</div>
 					<div class="invite-alert invite-alert--error" role="alert" *ngIf="inviteError">{{ inviteError }}</div>
 				</div>
 

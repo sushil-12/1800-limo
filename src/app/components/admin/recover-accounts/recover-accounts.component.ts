@@ -1,5 +1,5 @@
 import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { FormBuilder, FormGroup } from '@angular/forms';
+import { FormBuilder, FormControl, FormGroup } from '@angular/forms';
 import { ThemePalette } from '@angular/material/core';
 import { Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
@@ -18,7 +18,17 @@ declare var $: any;
 })
 export class RecoverAccountsComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef;
-  @ViewChild('message') message!: ElementRef;
+  /** Message for the Contact dialog: textarea for SMS, quill-editor (HTML) for email. */
+  dialogMessageCtrl = new FormControl('');
+  quillModules = {
+    toolbar: [
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+      [{ 'color': [] }, { 'background': [] }],
+      ['link'],
+      ['clean']
+    ]
+  };
   color: ThemePalette = 'accent';
   checked = false;
   disabled = false;
@@ -243,7 +253,7 @@ export class RecoverAccountsComponent implements OnInit {
   //close email modal
   closeModal() {
     this.fileInput.nativeElement.value = '';
-    this.message.nativeElement.value = '';
+    this.dialogMessageCtrl.reset('');
     this.uploadedFile = null;
     this.fileType = null;
     this.fileUrl = null;
@@ -299,9 +309,7 @@ export class RecoverAccountsComponent implements OnInit {
       if (this.fileInput) {
         this.fileInput.nativeElement.value = ''; // Reset file input
       }
-      if (this.message) {
-        this.message.nativeElement.value = ''; // Reset message input
-      }
+      this.dialogMessageCtrl.reset(''); // Reset message input
 
       $("#messageModal").modal("hide");
     }

@@ -16,26 +16,29 @@
                                     <th>Status</th>
 									<th>Phone</th>
 									<th>Service</th>
+									<th>Message</th>
 									<th>Address</th>
 									<th>Created Date</th>
 								</tr>
 							</thead>
 							<tbody>
 								<tr role="row" class="odd" *ngFor="let lead of leads">
-									<td>
-										<a *ngIf="lead?.email; else noEmail" class="contact-link" [href]="'mailto:' + lead.email">{{lead.email}}</a>
-										<ng-template #noEmail>N/A</ng-template>
+									<td [class.clickable]="lead?.email" (dblclick)="lead?.email && openMessageModal('email', lead)"
+										[title]="lead?.email ? 'Double click to send email' : ''">
+										{{lead?.email || 'N/A'}}
 									</td>
                                     <td>
 										<span class="lead-status-badge" [ngClass]="'status-' + (lead?.status || 'unknown')">
 											{{(lead?.status || 'N/A') | titlecase}}
 										</span>
 									</td>
-									<td style="white-space: nowrap;">
-										<a *ngIf="lead?.phone; else noPhone" class="contact-link" [href]="'tel:' + lead.phone">{{lead.phone}}</a>
-										<ng-template #noPhone>N/A</ng-template>
+									<td style="white-space: nowrap;" [class.clickable]="lead?.phone"
+										(dblclick)="lead?.phone && openMessageModal('sms', lead)"
+										[title]="lead?.phone ? 'Double click to send SMS' : ''">
+										{{lead?.phone || 'N/A'}}
 									</td>
 									<td>{{lead?.service || 'N/A'}}</td>
+									<td>{{lead?.message || 'N/A'}}</td>
 									<td class="address-cell" [title]="lead?.address || ''">{{lead?.address || 'N/A'}}</td>
 									<td style="white-space: nowrap;">{{lead?.created_at | date : 'dd-MMM-yyyy, hh:mm a'}}</td>
 								</tr>
@@ -75,3 +78,59 @@
 		</div>
 	</section>
 </main>
+
+<!-- Message modal -->
+<div class="modal fade" tabindex="-1" id="leadMessageModal" aria-labelledby="leadMessageModal" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered">
+		<div class="modal-content">
+			<button type="button" (click)="closeMessageModal()" class="close closeButton x-circle-btn mt-2"
+				aria-label="Close">
+				<i class="bi bi-x-circle"></i>
+			</button>
+			<div class="modal-header">
+				<h4>Contact to User via {{ messageType | uppercase }}</h4>
+			</div>
+			<div class="modal-body">
+				<div class="row">
+					<div class="col-md-12">
+						<p *ngIf="messageType == 'email'">User Email: {{selectedLead?.email}}</p>
+						<p *ngIf="messageType == 'sms'">User Phone: {{selectedLead?.phone}}</p>
+					</div>
+				</div>
+				<div class="row">
+					<div class="col-md-12 mt-2 mb-2">
+						<input type="file" (change)="onFilesSelected($event)" #fileInput multiple />
+					</div>
+					<div class="col-md-12">
+						<p class="mb-2">Message:</p>
+						<textarea *ngIf="messageType == 'sms'" id="leadMessage" rows="7" placeholder="Your Message" [(ngModel)]="messageText"
+							style="font-weight: 700;"></textarea>
+						<quill-editor *ngIf="messageType == 'email'"
+							[(ngModel)]="messageText"
+							[modules]="quillModules"
+							placeholder="Your Message"
+							[styles]="{'min-height': '150px', 'background': '#fff', 'border-radius': '4px'}">
+						</quill-editor>
+						<small class="text-danger" *ngIf="messageError">{{messageError}}</small>
+					</div>
+				</div>
+			</div>
+			<div class="modal-footer justify-content-end">
+				<button class="custom-filled-button" (click)="sendMessage()">
+					Send {{ messageType | titlecase }}
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="leadSuccessModal" tabindex="-1" role="dialog" aria-labelledby="leadSuccessModal"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header pb-0 d-flex justify-content-center text-success">
+				<h4 class="mb-1" style="font-weight: 600;font-size: 23px;">{{successMessage}}!</h4>
+			</div>
+		</div>
+	</div>
+</div>

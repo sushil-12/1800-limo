@@ -25,7 +25,8 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 	private readonly affiliateOperatorStorageKey = 'affiliateOperatorSelect';
 	@ViewChild('fileInput') fileInput!: ElementRef;
 	@ViewChild('fileInput1') fileInput1!: ElementRef;
-	@ViewChild('message') message!: ElementRef;
+	/** Message for the single-affiliate Contact dialog: textarea for SMS, quill-editor (HTML) for email. */
+	dialogMessageCtrl = new FormControl('');
 	@ViewChild('geoNearInput') geoNearInput!: ElementRef<HTMLInputElement>;
 
 	/** Geo ("Near") search: place picked from Google Places + radius in miles. */
@@ -904,9 +905,7 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 			if (this.fileInput1) {
 				this.fileInput1.nativeElement.value = ''; // Reset file input
 			}
-			if (this.message) {
-				this.message.nativeElement.value = ''; // Reset message input
-			}
+			this.dialogMessageCtrl.reset(''); // Reset message input
 
 			$("#messageModal").modal("hide");
 		}
@@ -958,7 +957,7 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 	closeModal() {
 		this.fileInput.nativeElement.value = '';
 		this.fileInput1.nativeElement.value = '';
-		this.message.nativeElement.value = '';
+		this.dialogMessageCtrl.reset('');
 		this.uploadedFile = null
 		this.fileUrl = null
 		this.fileType = null

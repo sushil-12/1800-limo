@@ -19,7 +19,7 @@ import Quill from 'quill';
 export class LooseAffiliateAccountsComponent implements OnInit {
   @ViewChild('fileInput') fileInput!: ElementRef;
   @ViewChild('fileInput1') fileInput1!: ElementRef;
-  @ViewChild('message') message!: ElementRef;
+  dialogMessageCtrl = new FormControl('');
   color: ThemePalette = 'accent';
   checked = false;
   disabled = false;
@@ -105,6 +105,11 @@ export class LooseAffiliateAccountsComponent implements OnInit {
     };
     
     quill.root.addEventListener('focus', selectAllText);
+  }
+
+  // Email uses the quill editor (HTML); SMS uses a plain textarea
+  getDialogMessage(type: 'email' | 'sms'): string {
+    return this.dialogMessageCtrl.value || '';
   }
 
   toggleSelect(id: number) {
@@ -253,7 +258,7 @@ export class LooseAffiliateAccountsComponent implements OnInit {
   closeModal() {
     this.fileInput.nativeElement.value = '';
     this.fileInput1.nativeElement.value = '';
-    this.message.nativeElement.value = '';
+    this.dialogMessageCtrl.reset('');
     this.uploadedFile = null
     this.fileUrl = null
     this.fileType = null
@@ -538,9 +543,7 @@ export class LooseAffiliateAccountsComponent implements OnInit {
       if (this.fileInput1) {
         this.fileInput1.nativeElement.value = ''; // Reset file input
       }
-      if (this.message) {
-        this.message.nativeElement.value = ''; // Reset message input
-      }
+      this.dialogMessageCtrl.reset(''); // Reset message editor
 
       $("#messageModal").modal("hide");
 

@@ -6,6 +6,7 @@ import { NgxSpinnerService } from "ngx-spinner";
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
 import {ThemePalette} from '@angular/material/core';
+import { FormControl } from '@angular/forms';
 declare var $: any;
 @Component({
   selector: 'app-sub-admin',
@@ -35,6 +36,18 @@ export class SubAdminComponent implements OnInit {
   public prevPageUrl:string;
   public nextPageUrl:string;
   searchText: string = "";
+
+  /** Message for the Contact dialog: textarea for SMS, quill-editor (HTML) for email. */
+  dialogMessageCtrl = new FormControl('');
+  quillModules = {
+    toolbar: [
+      ['bold', 'italic', 'underline', 'strike'],
+      [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+      [{ 'color': [] }, { 'background': [] }],
+      ['link'],
+      ['clean']
+    ]
+  };
 
   constructor(
     private adminService:AdminService,
@@ -143,6 +156,7 @@ export class SubAdminComponent implements OnInit {
 		$('#messageModal').find('.modal-header').find('h4').text('Contact to Sub-Amdin via ' + type.toUpperCase())
 		$('#messageModal').find('.modal-body').find('p#affiliate-details').html(`Sub-Amdin Name: ${subAdmin['first_name']} ${subAdmin['last_name']}<br/>Sub-Amdin Email: ${subAdmin['email']}`)
 		if (message != null) {
+			this.dialogMessageCtrl.reset('');
 			this.adminService.sendAffiliateMessage(type, subAdmin['id'], { sendContent: message },).subscribe((response: any) => {
 				if (response.success) {
 					console.log('Message Sent Successfully. ')

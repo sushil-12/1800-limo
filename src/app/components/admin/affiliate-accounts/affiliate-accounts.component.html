@@ -431,14 +431,20 @@
 						<p id="label">
 							Message:
 						</p>
-						<textarea id="message" rows="7" placeholder="Your Message" #message
-							style="font-weight: 700;"></textarea>
+						<textarea *ngIf="messagetype?.type === 'sms'" id="message" [formControl]="dialogMessageCtrl"
+							rows="7" placeholder="Your Message" style="font-weight: 700;"></textarea>
+						<quill-editor *ngIf="messagetype?.type === 'email'"
+									[formControl]="dialogMessageCtrl"
+									[modules]="quillModules"
+									placeholder="Your Message"
+									[styles]="{'min-height': '150px', 'background': '#fff', 'border-radius': '4px'}">
+						</quill-editor>
 					</div>
 				</div>
 			</div>
 			<div class="modal-footer justify-content-end">
 				<button class="custom-filled-button" data-dismiss="modal"
-					(click)="sendMessage(messagetype?.type, messagetype?.affiliate, message.value)">
+					(click)="sendMessage(messagetype?.type, messagetype?.affiliate, dialogMessageCtrl.value || '')">
 					Send {{ messagetype?.type | titlecase }}
 				</button>
 			</div>

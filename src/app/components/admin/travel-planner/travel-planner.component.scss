@@ -112,6 +112,11 @@ a:hover {
       padding: 1rem;
       max-height: 15rem;
     }
+
+    quill-editor {
+      display: block;
+      width: 100%;
+    }
   }
 }
 

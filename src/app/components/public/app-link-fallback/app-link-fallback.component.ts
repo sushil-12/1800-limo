@@ -22,6 +22,8 @@ interface AppTargetConfig {
 	playStoreUrl: string;
 	/** Custom URL scheme registered by the native app, used for "Open in app". */
 	scheme: string;
+	/** The app's store icon. */
+	icon: string;
 }
 
 const APP_TARGETS: Record<AppTarget, AppTargetConfig> = {
@@ -30,14 +32,16 @@ const APP_TARGETS: Record<AppTarget, AppTargetConfig> = {
 		tagline: 'Book and track your ride in the 1800Limo app.',
 		appStoreUrl: 'https://apps.apple.com/app/id6751568791',
 		playStoreUrl: 'https://play.google.com/store/apps/details?id=com.limo1800.limouserapp',
-		scheme: 'limo1800passenger'
+		scheme: 'limo1800passenger',
+		icon: 'assets/images/app-links/passenger-app-icon.png'
 	},
 	driver: {
 		name: '1800Limo Chauffeur',
 		tagline: 'Manage your rides in the 1800Limo Chauffeur app.',
 		appStoreUrl: 'https://apps.apple.com/app/id6748669445',
 		playStoreUrl: 'https://play.google.com/store/apps/details?id=com.limo1800driver.app',
-		scheme: 'limo1800driver'
+		scheme: 'limo1800driver',
+		icon: 'assets/images/app-links/driver-app-icon.png'
 	}
 };
 

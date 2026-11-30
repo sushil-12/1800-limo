@@ -1,51 +1,93 @@
-<div class="app-link-fallback">
-	<div class="card">
-		<img src="assets/images/logo.png" alt="1800Limo" class="logo"
+<main class="app-link">
+	<a routerLink="/home" class="brand" aria-label="1800Limo home">
+		<img src="assets/images/app-links/brand-logo.png" alt="1-800-LIMO.COM" class="brand__logo"
 			*ngIf="!logoFailed" (error)="logoFailed = true">
+		<span class="brand__text" *ngIf="logoFailed">1-800-LIMO.COM</span>
+	</a>
+
+	<section class="card">
+		<div class="app-id">
+			<img [src]="config.icon" [alt]="config.name + ' app icon'" class="app-id__icon" width="56" height="56">
+			<div>
+				<p class="app-id__name">{{ config.name }}</p>
+				<p class="app-id__meta">Available for iPhone and Android</p>
+			</div>
+		</div>
 
 		<ng-container *ngIf="inviteToken; else appLinkTitle">
-			<h1>{{ inviteError ? 'Invite not available' : (inviteAccepted ? 'Invite already used' : 'Join as a driver') }}</h1>
-			<p class="tagline" *ngIf="inviteError">{{ inviteError }}</p>
-			<p class="tagline" *ngIf="inviteAccepted">Please log in with your phone number to continue.</p>
-			<p class="tagline" *ngIf="!inviteError && !inviteAccepted">
-				<ng-container *ngIf="inviteCompany">{{ inviteCompany }} invited you to join as a driver. </ng-container>
-				Don't have the app yet? Install it, then come back and open this link again.
-			</p>
+			<ng-container *ngIf="inviteError">
+				<h1>Invitation unavailable</h1>
+				<p class="lead">{{ inviteError }}</p>
+			</ng-container>
+			<ng-container *ngIf="inviteAccepted">
+				<h1>Invitation already accepted</h1>
+				<p class="lead">Log in with your phone number to continue.</p>
+			</ng-container>
+			<ng-container *ngIf="!inviteError && !inviteAccepted">
+				<h1>You're invited to drive{{ inviteCompany ? ' with ' + inviteCompany : '' }}</h1>
+				<p class="lead">Choose how you'd like to continue.</p>
+			</ng-container>
 		</ng-container>
 		<ng-template #appLinkTitle>
 			<h1>Open in the {{ config.name }} app</h1>
-			<p class="tagline">{{ config.tagline }}</p>
+			<p class="lead">{{ config.tagline }}</p>
 		</ng-template>
 
-		<p class="deep-link" *ngIf="deepLinkPath && !inviteToken">
-			<span class="label">Link</span>
-			<code>{{ deepLinkPath }}</code>
-		</p>
+		<ng-container *ngIf="!inviteError">
+			<div class="options">
+				<button type="button" class="option option--primary" (click)="openInApp()">
+					<span class="option__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+					</span>
+					<span class="option__text">
+						<span class="option__title">Continue on mobile</span>
+						<span class="option__desc">Open in the {{ config.name }} app</span>
+					</span>
+					<svg class="option__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+				</button>
 
-		<div class="actions" *ngIf="!inviteError">
-			<button type="button" class="btn btn-primary" (click)="openInApp()">
-				Open in app
-			</button>
+				<a class="option" *ngIf="inviteToken"
+					[routerLink]="inviteAccepted ? ['/login', 'driver'] : ['/login', 'driver', inviteToken]">
+					<span class="option__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+					</span>
+					<span class="option__text">
+						<span class="option__title">Continue on the web</span>
+						<span class="option__desc">{{ inviteAccepted ? 'Log in from this browser' : 'Complete your registration in this browser' }}</span>
+					</span>
+					<svg class="option__chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+				</a>
+			</div>
 
-			<a class="btn btn-outline" *ngIf="!isAndroid" [href]="config.appStoreUrl" rel="noopener">
-				Download on the App Store
-			</a>
-			<a class="btn btn-outline" *ngIf="!isIos" [href]="config.playStoreUrl" rel="noopener">
-				Get it on Google Play
-			</a>
-			<a class="btn btn-outline" *ngIf="inviteToken"
-				[routerLink]="inviteAccepted ? ['/login', 'driver'] : ['/login', 'driver', inviteToken]">
-				Continue on web
-			</a>
-		</div>
+			<div class="download">
+				<div class="download__head">
+					<span class="download__icon" aria-hidden="true">
+						<svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+					</span>
+					<div>
+						<p class="download__title">Download the app</p>
+						<p class="download__desc" *ngIf="inviteToken">Install the app, then come back to this link and choose Continue on mobile.</p>
+						<p class="download__desc" *ngIf="!inviteToken">Don't have the app yet? Get it free.</p>
+					</div>
+				</div>
+				<div class="badges">
+					<a *ngIf="!isAndroid" [href]="config.appStoreUrl" rel="noopener" class="badge">
+						<img src="assets/images/app-links/app-store-badge.png" alt="Download on the App Store" width="150" height="43">
+					</a>
+					<a *ngIf="!isIos" [href]="config.playStoreUrl" rel="noopener" class="badge">
+						<img src="assets/images/app-links/google-play-badge.png" alt="Get it on Google Play" width="150" height="43">
+					</a>
+				</div>
+			</div>
+		</ng-container>
 
 		<p class="redirect-note" *ngIf="redirecting">
 			Taking you to the store&hellip;
 			<button type="button" class="link-btn" (click)="cancelRedirect()">Stay here</button>
 		</p>
+	</section>
 
-		<p class="switch">
-			<a routerLink="/home">Continue to 1800limo.com</a>
-		</p>
-	</div>
-</div>
+	<p class="footer">
+		<a routerLink="/home">Go to 1800limo.com</a>
+	</p>
+</main>

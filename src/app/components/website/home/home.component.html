@@ -1584,8 +1584,12 @@
 <!-- ===== AFFILIATES MAP SECTION ===== -->
 <section class="affiliates-map-section">
 	<div class="container-fluid">
-		<h2 class="section-title text-center mb-4"><span>Major areas we serve</span></h2>
-		<app-home-affiliate-map></app-home-affiliate-map>
+		<div class="affiliates-map-inner">
+			<h2 class="section-title text-center mb-2">Chauffeurs <span>Near You</span></h2>
+			<p class="affiliates-map-lede text-center">Every pin is a local operator in our network. We start with the ones
+				closest to you; change the pickup to check any other city.</p>
+			<app-home-affiliate-map (quoteRequested)="scrollToQuoteForm()"></app-home-affiliate-map>
+		</div>
 	</div>
 </section>
 

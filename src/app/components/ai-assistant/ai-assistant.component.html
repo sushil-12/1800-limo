@@ -1,12 +1,12 @@
 <ng-container *ngIf="!hidden">
   <!-- Teaser bubble: nudges first-time visitors towards the assistant -->
-  <div *ngIf="showTeaser && !isOpen && !isAdmin" class="ai-teaser" [class.typing-hidden]="pageFieldFocused" role="status">
+  <!-- <div *ngIf="showTeaser && !isOpen && !isAdmin" class="ai-teaser" [class.typing-hidden]="pageFieldFocused" role="status">
     <button type="button" class="teaser-close" (click)="dismissTeaser()" aria-label="Dismiss">×</button>
     <button type="button" class="teaser-body" (click)="openFromTeaser()">
       <strong>Hi! I'm your AI assistant ✨</strong>
       <span>Get an instant quote or ask me anything.</span>
     </button>
-  </div>
+  </div> -->
 
   <!-- Launcher -->
   <button type="button" class="ai-fab" [class.open]="isOpen" [class.typing-hidden]="pageFieldFocused && !isOpen" (click)="toggle()"
@@ -14,15 +14,7 @@
           [attr.aria-expanded]="isOpen">
     <span class="fab-pulse" *ngIf="!isOpen" aria-hidden="true"></span>
     <span class="fab-icon" aria-hidden="true">
-      <!-- AI sparkles -->
-      <svg *ngIf="!isOpen" viewBox="0 0 24 24" fill="currentColor">
-        <path d="M10 2.5l1.6 4.7c.3.9 1 1.6 1.9 1.9l4.7 1.6-4.7 1.6c-.9.3-1.6 1-1.9 1.9L10 18.9l-1.6-4.7c-.3-.9-1-1.6-1.9-1.9L1.8 10.7l4.7-1.6c.9-.3 1.6-1 1.9-1.9L10 2.5z" />
-        <path d="M18.5 13.5l.8 2.2c.15.4.45.7.85.85l2.2.8-2.2.8c-.4.15-.7.45-.85.85l-.8 2.2-.8-2.2a1.4 1.4 0 00-.85-.85l-2.2-.8 2.2-.8c.4-.15.7-.45.85-.85l.8-2.2z" />
-        <path d="M18.5 1.5l.55 1.45c.1.27.3.48.57.57L21.1 4l-1.48.55c-.27.1-.48.3-.57.57L18.5 6.6l-.55-1.48a.95.95 0 00-.57-.57L15.9 4l1.48-.55c.27-.1.48-.3.57-.57l.55-1.38z" />
-      </svg>
-      <svg *ngIf="isOpen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-      </svg>
+               <i class="fa-solid fa-user" style="font-size: 18px;"></i>
     </span>
     <span class="fab-label" *ngIf="!isOpen">Ask AI</span>
   </button>

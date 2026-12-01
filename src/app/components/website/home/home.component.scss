@@ -5518,13 +5518,33 @@ h2.ride-mobile-heading {
 	}
 }
 /* ===== AFFILIATES MAP SECTION ===== */
+// Same container rhythm as the blog / how-it-works sections around it.
 .affiliates-map-section {
 	padding: 30px 50px 10px;
 	background-color: #ffffff;
 }
 
+.affiliates-map-inner {
+	max-width: 1290px;
+	margin: 0 auto;
+}
+
+.affiliates-map-lede {
+	max-width: 620px;
+	margin: 0 auto 28px;
+	font-size: 16px;
+	line-height: 24px;
+	color: #6b7280;
+}
+
 @media screen and (max-width: 767px) {
 	.affiliates-map-section {
 		padding: 20px 12px 10px;
+	}
+
+	.affiliates-map-lede {
+		font-size: 14px;
+		line-height: 20px;
+		margin-bottom: 16px;
 	}
 }

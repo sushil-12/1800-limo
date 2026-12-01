@@ -1607,7 +1607,11 @@ $success: #16a34a;
    desktops have no on-screen keyboard, so the button stays put there. */
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
   .ai-fab.typing-hidden,
-  .ai-teaser.typing-hidden {
+  .ai-teaser.typing-hidden,
+  /* The homepage affiliate map's bottom sheet would sit under the launcher; while it's on
+     screen the sheet carries its own "Ask AI" link (home-affiliate-map), so step aside. */
+  :host-context(body.limo-map-in-view) .ai-fab:not(.open),
+  :host-context(body.limo-map-in-view) .ai-teaser {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;

@@ -1,0 +1,187 @@
+<div class="lm-section">
+	<div class="lm-stage" [class.is-map-error]="mapError">
+		<!-- Map canvas -->
+		<div class="lm-map" aria-label="Map of partner locations">
+			<div #mapEl class="lm-map-canvas" [hidden]="mapError"></div>
+
+			<div class="lm-map-status" *ngIf="loading && !mapError" role="status">Finding partners&hellip;</div>
+
+			<div class="lm-map-failed" *ngIf="mapError" role="status">
+				<svg class="lm-map-failed-icon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+					stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14"></path>
+					<path d="M3 3l18 18"></path>
+				</svg>
+				<h3 class="lm-h3">The map didn't load.</h3>
+				<p>Google Maps isn't responding right now. The list has every partner, and quotes work without the map.</p>
+				<div class="lm-actions">
+					<button type="button" class="lm-btn lm-btn-primary" (click)="retryMap()">Try the map again</button>
+					<a class="lm-btn lm-btn-ghost" [href]="'tel:' + phoneTel">Call {{ phoneDisplay }}</a>
+				</div>
+			</div>
+		</div>
+
+		<!-- Floating panel (desktop) / bottom sheet (mobile) -->
+		<aside class="lm-panel" aria-label="Find a partner near your pickup">
+			<span class="lm-grabber" aria-hidden="true"></span>
+
+			<div class="lm-block">
+				<label class="lm-label" for="lmPickup">Pickup</label>
+				<div class="lm-field" [class.has-value]="geoPlace">
+					<div class="lm-field-input">
+						<input #geoNearInput id="lmPickup" type="text" placeholder="City, airport or address"
+							autocomplete="off">
+					</div>
+					<button type="button" class="lm-locate-btn" *ngIf="!geoPlace" (click)="useMyLocation()"
+						[disabled]="locating" [attr.aria-busy]="locating">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+							stroke-linecap="round" aria-hidden="true">
+							<circle cx="12" cy="12" r="7"></circle>
+							<circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
+							<path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+						</svg>
+						<span>{{ locating ? 'Locating…' : 'Use my location' }}</span>
+					</button>
+					<button type="button" class="lm-icon-btn" *ngIf="geoPlace" (click)="clearGeoSearch()"
+						aria-label="Clear pickup">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+							stroke-linecap="round" aria-hidden="true">
+							<path d="M6 6l12 12M18 6 6 18"></path>
+						</svg>
+					</button>
+				</div>
+				<p class="lm-field-note" *ngIf="geoPlace?.isCurrent">Showing partners around your current location.</p>
+				<p class="lm-field-note is-error" *ngIf="locateError" role="alert">{{ locateError }}</p>
+			</div>
+
+			<div class="lm-block" *ngIf="vehicles.length">
+				<div class="lm-label-row">
+					<span class="lm-label" id="lmClassLabel">Vehicle class</span>
+					<span class="lm-hint">{{ selectedVehicleName || 'Any' }}<ng-container *ngIf="!selectedVehicleName"> · tap one
+							to filter</ng-container></span>
+				</div>
+				<div class="lm-classes-wrap">
+				<button type="button" class="lm-scroll-btn is-prev" *ngIf="canScrollPrev" (click)="scrollClasses(-1)"
+					aria-label="Previous vehicle classes">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg>
+				</button>
+				<div class="lm-classes" #classesEl role="group" aria-labelledby="lmClassLabel"
+					[class.is-dragging]="dragMoved"
+					(scroll)="updateClassScroll()" (wheel)="onClassesWheel($event)"
+					(pointerdown)="onDragStart($event)" (pointermove)="onDragMove($event)"
+					(pointerup)="onDragEnd()" (pointercancel)="onDragEnd()" (pointerleave)="onDragEnd()">
+					<button type="button" class="lm-class" *ngFor="let v of vehicles"
+						[class.is-on]="selectedVehicleId === (v.ID + '')" [attr.aria-pressed]="selectedVehicleId === (v.ID + '')"
+						(click)="onClassClick(v.ID)" [title]="v.vehicle_name">
+						<span class="lm-class-img">
+							<img *ngIf="v.vehicle_image || v.vehicle_homepage_img; else drawn"
+								[src]="v.vehicle_image || v.vehicle_homepage_img" alt="" loading="lazy" decoding="async"
+								draggable="false">
+							<ng-template #drawn>
+								<svg viewBox="0 0 80 30" width="64" height="24" aria-hidden="true" *ngIf="silhouetteFor(v) as s">
+									<path class="lm-class-body" [attr.d]="s.body"></path>
+									<path class="lm-class-glass" [attr.d]="s.glass"></path>
+									<circle class="lm-class-wheel" *ngFor="let w of s.wheels" [attr.cx]="w.cx" cy="23"
+										[attr.r]="w.r"></circle>
+								</svg>
+							</ng-template>
+						</span>
+						<span class="lm-class-name">{{ shortVehicleName(v) }}</span>
+					</button>
+				</div>
+				<button type="button" class="lm-scroll-btn is-next" *ngIf="canScrollNext" (click)="scrollClasses(1)"
+					aria-label="More vehicle classes">
+					<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg>
+				</button>
+				</div>
+			</div>
+
+			<div class="lm-block lm-radius" *ngIf="geoPlace">
+				<span class="lm-label" id="lmRadiusLabel">Within</span>
+				<div class="lm-segment" role="group" aria-labelledby="lmRadiusLabel">
+					<button type="button" *ngFor="let r of geoRadiusOptions" [class.is-on]="geoRadius === r"
+						[attr.aria-pressed]="geoRadius === r" (click)="setGeoRadius(r)">{{ r }} mi</button>
+				</div>
+			</div>
+
+			<!-- Results area -->
+			<div class="lm-results">
+				<ng-container *ngIf="dataError; else notDataError">
+					<div class="lm-message">
+						<h3 class="lm-h3">We couldn't load our partner list.</h3>
+						<p>That's on us. Call {{ phoneDisplay }} and a dispatcher will find a vehicle near your pickup.</p>
+						<div class="lm-actions lm-actions-stack">
+							<a class="lm-btn lm-btn-primary" [href]="'tel:' + phoneTel">Call {{ phoneDisplay }}</a>
+							<button type="button" class="lm-btn lm-btn-ghost" (click)="loadMarkers(selectedVehicleId)">Try again</button>
+						</div>
+					</div>
+				</ng-container>
+
+				<ng-template #notDataError>
+					<!-- No pickup yet -->
+					<ng-container *ngIf="!geoPlace">
+						<div class="lm-summary" *ngIf="!loading">
+							<p class="lm-strong">{{ totalPartners }} {{ selectedVehicleName ? selectedVehicleName + ' ' : '' }}partners on
+								the map</p>
+							<p class="lm-muted">Enter a pickup, or use your location, to see how far each one is and who's
+								closest.</p>
+						</div>
+					</ng-container>
+
+					<!-- Nothing within the radius -->
+					<div class="lm-message" *ngIf="geoPlace && geoMeta?.fallback">
+						<h3 class="lm-h3">We don't have {{ vehicleArticle }} partner within
+							{{ geoRadius }} mi of {{ geoPlace.short }} yet.</h3>
+						<p>
+							<ng-container *ngIf="nearestRow?.distance">The nearest is {{ nearestRow!.title }}, {{ nearestRow!.distance }}
+								away. </ng-container>
+							<ng-container *ngIf="expandRadius">Expand to {{ expandRadius }} mi, or call</ng-container>
+							<ng-container *ngIf="!expandRadius">Call</ng-container>
+							{{ phoneDisplay }} and we'll arrange one.
+						</p>
+						<div class="lm-actions lm-actions-stack">
+							<button type="button" class="lm-btn lm-btn-primary" *ngIf="expandRadius"
+								(click)="setGeoRadius(expandRadius!)">Expand to {{ expandRadius }} mi</button>
+							<a class="lm-btn lm-btn-ghost" [href]="'tel:' + phoneTel">
+								<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"
+									stroke-linejoin="round" aria-hidden="true">
+									<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"></path>
+								</svg>
+								Call {{ phoneDisplay }}
+							</a>
+						</div>
+					</div>
+
+					<!-- Results header -->
+					<div class="lm-summary" *ngIf="geoPlace && geoMeta && !geoMeta.fallback">
+						<p class="lm-strong">{{ rows.length }} {{ rows.length === 1 ? 'partner' : 'partners' }} near {{
+							geoPlace.isCurrent && geoPlace.short === 'you' ? 'you' : geoPlace.short }}</p>
+						<p class="lm-muted">Within {{ geoRadius }} mi · nearest first</p>
+					</div>
+					<p class="lm-list-label" *ngIf="geoPlace && geoMeta?.fallback && rows.length">Nearest partners</p>
+					<p class="lm-list-label" *ngIf="!geoPlace && mapError && rows.length">All partners</p>
+
+					<!-- The list: shown once there's a pickup, or always when the map is down -->
+					<ul class="lm-list" #resultsList *ngIf="(geoPlace || mapError) && rows.length"
+						(mouseleave)="setActive(null)">
+						<li *ngFor="let row of rows; trackBy: trackRow" class="lm-row" [class.is-active]="activeKey === row.key"
+							[attr.data-row]="row.key" (mouseenter)="setActive(row.key)" (focusin)="setActive(row.key)">
+							<button type="button" class="lm-row-main" (click)="focusRow(row)">
+								<span class="lm-row-title">{{ row.title }}</span>
+								<span class="lm-row-sub">{{ row.sub }}</span>
+							</button>
+							<span class="lm-row-dist" *ngIf="row.distance">{{ row.distance }}</span>
+							<button type="button" class="lm-row-quote" (click)="requestQuote(row)">
+								Get a quote
+								<span class="sr-only"> from {{ row.title }}</span>
+							</button>
+						</li>
+					</ul>
+				</ng-template>
+			</div>
+
+		</aside>
+	</div>
+</div>

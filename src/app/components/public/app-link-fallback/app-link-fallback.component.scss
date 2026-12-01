@@ -1,9 +1,13 @@
+$brand: #f7941d;
+$brand-dark: #d97a08;
 $ink: #111827;
 $muted: #6b7280;
 $line: #e5e7eb;
-$brand: #f2933c;
-$brand-ink: #c2620f;
-$brand-tint: #fff1e3;
+$surface: #f6f7f9;
+
+:host {
+	display: block;
+}
 
 .app-link {
 	min-height: 100vh;
@@ -11,43 +15,104 @@ $brand-tint: #fff1e3;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
+	gap: 20px;
 	padding: 32px 16px;
-	background: #f4f5f7;
-	color: $ink;
+	background: $surface;
+	box-sizing: border-box;
+
+	*,
+	*::before,
+	*::after {
+		box-sizing: border-box;
+	}
 }
 
+/* ---------- Brand ---------- */
 .brand {
-	display: block;
-	margin-bottom: 24px;
+	display: inline-flex;
+	text-decoration: none;
 
 	&__logo {
 		display: block;
-		width: 200px;
-		height: auto;
+		height: 56px;
+		width: auto;
+		max-width: 100%;
 	}
 
 	&__text {
-		font-size: 22px;
-		font-weight: 700;
+		font-size: 24px;
+		font-weight: 800;
 		color: $brand;
 		letter-spacing: 0.02em;
 	}
 }
 
+/* ---------- Card ---------- */
 .card {
 	width: 100%;
 	max-width: 440px;
 	background: #fff;
+	border-radius: 20px;
 	border: 1px solid $line;
-	border-top: 4px solid $brand;
-	border-radius: 12px;
-	box-shadow: 0 1px 2px rgba(17, 24, 39, 0.04), 0 12px 32px rgba(17, 24, 39, 0.06);
-	padding: 28px 28px 24px;
+	box-shadow: 0 12px 40px rgba(17, 24, 39, 0.08);
+	padding: 28px 24px;
+	text-align: center;
+
+	h1 {
+		font-size: 22px;
+		line-height: 1.3;
+		font-weight: 700;
+		color: $ink;
+		margin: 0 0 6px;
+	}
+
+	p {
+		margin: 0;
+	}
 }
 
+.lead {
+	font-size: 15px;
+	color: $muted;
+	margin-bottom: 24px !important;
+}
+
+/* ---------- App identity ---------- */
 .app-id {
 	display: flex;
 	align-items: center;
+	gap: 12px;
+	text-align: left;
+	padding-bottom: 20px;
+	margin-bottom: 20px;
+	border-bottom: 1px solid $line;
+
+	&__icon {
+		width: 52px;
+		height: 52px;
+		flex-shrink: 0;
+		border-radius: 12px;
+		object-fit: cover;
+		box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+	}
+
+	&__name {
+		font-size: 15px;
+		font-weight: 600;
+		color: $ink;
+	}
+
+	&__meta {
+		font-size: 13px;
+		color: $muted;
+		margin-top: 2px !important;
+	}
+}
+
+/* ---------- Options ---------- */
+.options {
+	display: flex;
+	flex-direction: column;
 	gap: 12px;
 	margin-bottom: 24px;
 
@@ -73,70 +138,57 @@ $brand-tint: #fff1e3;
 	}
 }
 
-h1 {
-	font-size: 22px;
-	line-height: 1.3;
-	font-weight: 700;
-	margin: 0 0 6px;
-	text-wrap: balance;
-}
-
-.lead {
-	color: $muted;
-	font-size: 15px;
-	line-height: 1.5;
-	margin: 0 0 24px;
-}
-
-.options {
-	display: flex;
-	flex-direction: column;
-	gap: 10px;
-	margin-bottom: 20px;
-}
-
 .option {
 	display: flex;
 	align-items: center;
 	gap: 14px;
 	width: 100%;
-	padding: 14px 14px 14px 12px;
+	padding: 14px 16px;
 	border: 1px solid $line;
-	border-radius: 10px;
+	border-radius: 14px;
 	background: #fff;
 	color: $ink;
+	font: inherit;
 	text-align: left;
 	text-decoration: none;
 	cursor: pointer;
-	font: inherit;
-	transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+	transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
 
 	&:hover {
-		border-color: #d1d5db;
-		background: #f9fafb;
+		border-color: $brand;
+		box-shadow: 0 4px 14px rgba($brand, 0.18);
 		color: $ink;
 		text-decoration: none;
 	}
 
+	&:active {
+		transform: scale(0.99);
+	}
+
 	&:focus-visible {
-		outline: none;
-		box-shadow: 0 0 0 3px rgba($brand, 0.35);
+		outline: 2px solid $brand;
+		outline-offset: 2px;
 	}
 
 	&__icon {
-		display: inline-flex;
+		display: flex;
 		align-items: center;
 		justify-content: center;
 		width: 40px;
 		height: 40px;
-		border-radius: 10px;
-		background: $brand-tint;
-		color: $brand-ink;
 		flex-shrink: 0;
+		border-radius: 10px;
+		background: rgba($brand, 0.12);
+		color: $brand-dark;
 
 		svg {
 			width: 20px;
 			height: 20px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
 		}
 	}
 
@@ -150,129 +202,119 @@ h1 {
 	&__title {
 		font-size: 15px;
 		font-weight: 600;
-		line-height: 1.35;
+		line-height: 1.3;
 	}
 
 	&__desc {
 		font-size: 13px;
-		color: $muted;
 		line-height: 1.4;
+		color: $muted;
+		margin-top: 2px;
 	}
 
 	&__chevron {
 		width: 18px;
 		height: 18px;
-		color: #9ca3af;
 		flex-shrink: 0;
+		fill: none;
+		stroke: #9ca3af;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	&--primary {
-		background: $ink;
-		border-color: $ink;
+		background: $brand;
+		border-color: $brand;
 		color: #fff;
 
 		&:hover {
-			background: #1f2937;
-			border-color: #1f2937;
+			background: $brand-dark;
+			border-color: $brand-dark;
 			color: #fff;
 		}
 
 		.option__icon {
-			background: rgba(255, 255, 255, 0.1);
+			background: rgba(255, 255, 255, 0.22);
 			color: #fff;
 		}
 
 		.option__desc {
-			color: #d1d5db;
+			color: rgba(255, 255, 255, 0.85);
 		}
 
 		.option__chevron {
-			color: #9ca3af;
+			stroke: #fff;
 		}
 	}
 }
 
-// Shared stroke style for the inline line icons.
-.option svg,
-.download__icon svg {
-	fill: none;
-	stroke: currentColor;
-	stroke-width: 1.8;
-	stroke-linecap: round;
-	stroke-linejoin: round;
-}
-
+/* ---------- Download ---------- */
 .download {
-	border-top: 1px solid $line;
-	padding-top: 20px;
+	background: $surface;
+	border-radius: 14px;
+	padding: 16px;
 
 	&__head {
 		display: flex;
 		align-items: flex-start;
-		gap: 14px;
-		margin-bottom: 16px;
+		gap: 12px;
+		text-align: left;
+		margin-bottom: 14px;
 	}
 
 	&__icon {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		width: 40px;
-		height: 40px;
-		border-radius: 10px;
-		background: $brand-tint;
-		color: $brand-ink;
-		flex-shrink: 0;
+		display: flex;
+		color: $muted;
+		padding-top: 2px;
 
 		svg {
 			width: 20px;
 			height: 20px;
+			fill: none;
+			stroke: currentColor;
+			stroke-width: 2;
+			stroke-linecap: round;
+			stroke-linejoin: round;
 		}
 	}
 
 	&__title {
-		margin: 0;
-		font-size: 15px;
+		font-size: 14px;
 		font-weight: 600;
-		line-height: 1.35;
+		color: $ink;
 	}
 
 	&__desc {
-		margin: 2px 0 0;
 		font-size: 13px;
-		color: $muted;
 		line-height: 1.45;
+		color: $muted;
+		margin-top: 2px !important;
 	}
 }
 
 .badges {
 	display: flex;
 	flex-wrap: wrap;
+	justify-content: center;
 	gap: 10px;
-	padding-left: 54px;
+}
 
-	.badge {
-		display: block;
-		border-radius: 8px;
-
-		&:focus-visible {
-			outline: none;
-			box-shadow: 0 0 0 3px rgba($brand, 0.35);
-		}
-	}
+.badge {
+	display: inline-flex;
 
 	img {
 		display: block;
-		width: 150px;
-		height: auto;
+		height: 43px;
+		width: auto;
 	}
 }
 
+/* ---------- Misc ---------- */
 .redirect-note {
 	font-size: 13px;
 	color: $muted;
-	margin: 18px 0 0;
-	text-align: center;
+	margin-top: 16px !important;
 }
 
 .link-btn {
@@ -280,14 +322,14 @@ h1 {
 	border: none;
 	padding: 0;
 	margin-left: 4px;
-	color: $brand-ink;
+	color: $brand-dark;
 	text-decoration: underline;
 	cursor: pointer;
-	font-size: 13px;
+	font: inherit;
 }
 
 .footer {
-	margin: 20px 0 0;
+	margin: 0;
 	font-size: 13px;
 
 	a {
@@ -295,7 +337,7 @@ h1 {
 		text-decoration: none;
 
 		&:hover {
-			color: $ink;
+			color: $brand-dark;
 			text-decoration: underline;
 		}
 	}
@@ -303,10 +345,15 @@ h1 {
 
 @media (max-width: 400px) {
 	.card {
-		padding: 24px 18px 20px;
+		padding: 22px 16px;
+		border-radius: 16px;
 	}
 
-	.badges {
-		padding-left: 0;
+	.card h1 {
+		font-size: 20px;
+	}
+
+	.brand__logo {
+		height: 46px;
 	}
 }

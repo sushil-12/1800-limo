@@ -4453,6 +4453,16 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 		el.scrollIntoView();
 	}
 
+	/** "Get a quote" on the affiliate map: bring the visitor back to the quote form. */
+	scrollToQuoteForm() {
+		const form = document.querySelector('.quoteform_homewrapper') as HTMLElement | null;
+		if (!form) {
+			return;
+		}
+		const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+		form.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+	}
+
 	//increment/decrement in ONE WAY form
 	change(changeType: 'i' | 'd', fieldName: 'l' | 'p', isReturn: boolean = false) {
 		let max_length = 9999

@@ -11,6 +11,7 @@ import { AppComponent } from './app.component';
 import { HeaderComponent } from './components/website/includes--website/header/header.component';
 import { FooterComponent } from './components/website/includes--website/footer/footer.component';
 import { HomeComponent } from './components/website/home/home.component';
+import { HomeAffiliateMapComponent } from './components/website/home/home-affiliate-map/home-affiliate-map.component';
 import { ContactUsComponent } from './components/website/contact-us/contact-us.component';
 import { AboutUsComponent } from './components/website/about-us/about-us.component';
 import { FleetComponent } from './components/website/fleet/fleet.component';
@@ -108,6 +109,7 @@ import { NotificationBellComponent } from './components/admin/admin-notification
 		HeaderComponent,
 		FooterComponent,
 		HomeComponent,
+		HomeAffiliateMapComponent,
 		ContactUsComponent,
 		AboutUsComponent,
 		FleetComponent,

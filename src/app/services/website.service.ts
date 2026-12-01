@@ -15,6 +15,15 @@ export class WebsiteService {
 		const result = await this.httpClient.get(this.serverUrl + 'vehicle-types').toPromise();
 		return result;
 	}
+	/**
+	 * Affiliate pins for the homepage map — same endpoint as the admin Maps page (AdminService.mapsPin).
+	 * vehicleId: 'all' | vehicle category id. Responds with an array, or { success, data } on some builds.
+	 */
+	getPublicAffiliatePins(vehicleId: string | number = 'all') {
+		return this.httpClient.get<any>(this.serverUrl + 'affiliate-pincodes', {
+			params: { vehicleId: String(vehicleId) }
+		});
+	}
 	async getFleetVehicles() {
 		const result = await this.httpClient.get(this.serverUrl + 'vehicle-types-formatted').toPromise();
 		return result;

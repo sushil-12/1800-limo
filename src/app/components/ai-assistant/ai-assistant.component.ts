@@ -51,6 +51,8 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 
 	messages: AiChatMessage[] = [];
 	isOpen = false;
+	/** Wide drawer docked to the right edge instead of the small panel; remembered per browser. */
+	expanded = AiAssistantComponent.readExpanded();
 	isStreaming = false;
 	locating = false; // waiting for the browser's location (the booking's pickup button)
 	locationError = '';
@@ -220,6 +222,24 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	toggle(): void {
 		if (!this.isOpen) this.dismissTeaser();
 		this.assistant.toggle();
+	}
+
+	private static readonly EXPANDED_KEY = 'ai_assistant_expanded';
+
+	private static readExpanded(): boolean {
+		try {
+			return localStorage.getItem(AiAssistantComponent.EXPANDED_KEY) === '1';
+		} catch {
+			return false;
+		}
+	}
+
+	toggleExpanded(): void {
+		this.expanded = !this.expanded;
+		this.shouldScroll = true;
+		try {
+			localStorage.setItem(AiAssistantComponent.EXPANDED_KEY, this.expanded ? '1' : '0');
+		} catch { /* storage blocked: the choice just isn't remembered */ }
 	}
 
 	openFromTeaser(): void {

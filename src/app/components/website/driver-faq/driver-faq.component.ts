@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { Title, Meta } from '@angular/platform-browser';
 import { FAQ, driverFaqData, driverFaqMetaData } from './driver-faq-data';
+import { AiAssistantService } from 'src/app/services/ai-assistant.service';
 
 @Component({
   selector: 'app-driver-faq',
@@ -28,8 +29,14 @@ export class DriverFaqComponent implements OnInit {
 
   constructor(
     private titleService: Title,
-    private metaService: Meta
+    private metaService: Meta,
+    private assistant: AiAssistantService
   ) { }
+
+  /** Opens the site's AI assistant; on this page it leads with how to join as a partner. */
+  openAssistant(): void {
+    this.assistant.open();
+  }
 
   ngOnInit(): void {
     this.titleService.setTitle(driverFaqMetaData.title);

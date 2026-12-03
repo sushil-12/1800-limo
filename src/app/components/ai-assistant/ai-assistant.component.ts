@@ -9,11 +9,20 @@ import { AuthService } from 'src/app/services/auth.service';
 import { processingSummary } from 'src/app/services/voice/voice-mic';
 import { VoicePhase, VoiceSessionService, VoiceState } from 'src/app/services/voice/voice-session.service';
 import { CardDetails } from '../shared/new-card-form/new-card-form.component';
+import {
+	ADMIN_COMMANDS, AdminCommand, AFFILIATE_STEPS, bookingSection, CONTACT, CONTACT_PATTERN, EDIT_TYPES,
+	INPUT_HINTS, longestPrefix, PAGE_SUGGESTIONS, refusalOf, replyLinks, ROLE_SUGGESTIONS, SuggestionChip, SuggestionLink,
+	SuggestionSection, Teaser, TEASERS, UserType
+} from './ai-assistant-suggestions';
 
 /** Routes that already have their own chat panel in the same corner. */
 const HIDDEN_ROUTE_PREFIXES = ['/live-ride-tracking'];
 const TEASER_DISMISSED_KEY = 'ai_assistant_teaser_dismissed';
 const TEASER_DELAY_MS = 3000;
+/** How often the input's example question changes. */
+const HINT_INTERVAL_MS = 4000;
+/** Next steps shown under an answer, at most. */
+const MAX_FOLLOW_UPS = 3;
 /** The booking's pickup button (limoagent booking/flow.py CURRENT_LOCATION_REPLY). */
 const CURRENT_LOCATION_REPLY = '📍 Use my current location';
 const VOICE_LABELS: Record<VoicePhase, string> = {
@@ -27,6 +36,31 @@ const VOICE_LABELS: Record<VoicePhase, string> = {
 	'ending': 'Saving the conversation…'
 };
 const WAVE_BARS = 32;
+/** Names limoapi fills in when an account has none (AuthController login): not worth greeting. */
+const PLACEHOLDER_NAMES = ['driver', 'sub admin', 'travel agent', 'sub travel agent', 'sub affiliate', 'admin'];
+
+/** The welcome: greeting, what the assistant can do for this user, and where to start. */
+export interface AssistantWelcome {
+	greeting: string;
+	subtitle: string;
+	pinned?: { title: string; subtitle: string; progress: number | null; chip: SuggestionChip };
+	sections: SuggestionSection[];
+	/** On the launcher while the chat is closed, e.g. "4/7" registration steps; `badgeTitle` explains it. */
+	badge?: string;
+	badgeTitle?: string;
+}
+
+/** Next steps under the latest answer: suggestions, pages that do what the chat can't, a person. */
+export interface FollowUps {
+	/** Shown above the chips, e.g. after the assistant couldn't help. */
+	heading?: string;
+	chips: SuggestionChip[];
+	links: SuggestionLink[];
+	/** The answer gave the contact details: Call / Email buttons. */
+	contact: boolean;
+	/** A "More…" button that opens everything ("What can I do?"). */
+	more: boolean;
+}
 
 /**
  * Site-wide AI assistant: a floating launcher plus chat panel mounted once in AppComponent,
@@ -67,20 +101,24 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	newMessageText = '';
 	showTeaser = false;
 
-	private readonly defaultQuickReplies = [
-		'Get a quote',
-		'Book a ride',
-		'Track my ride',
-		'Airport transfers',
-		'Talk to support'
-	];
-	/** limoagent registration.py answers this with the affiliate's progress and offers to continue. */
-	private readonly registrationQuickReplies = ['Need help with registration'];
-
-	/** An affiliate who hasn't been approved yet only gets registration help in the menu. */
-	get quickReplies(): string[] {
-		return this.isRegisteringAffiliate() ? this.registrationQuickReplies : this.defaultQuickReplies;
-	}
+	/** The "What can I do?" panel, which shows the welcome's suggestions once the chat has started. */
+	showCapabilities = false;
+	/** The highlighted admin "/" command. */
+	commandIndex = 0;
+	/** Replies that finished while the chat was closed: a count on the launcher. */
+	unread = 0;
+	/** Which of the user's example questions the input shows (INPUT_HINTS). */
+	hintIndex = 0;
+	readonly contact = CONTACT;
+	private currentUrl = '';
+	private welcomeKey = '';
+	private welcomeCache?: AssistantWelcome;
+	private followUpsKey = '';
+	private followUpsCache: FollowUps | null = null;
+	private hintTimer?: ReturnType<typeof setInterval>;
+	/** localStorage.currentUser as last read, and parsed: the launcher reads it on every check. */
+	private userRaw?: string | null;
+	private userParsed: any = null;
 
 	private shouldScroll = false;
 	private subs = new Subscription();
@@ -117,18 +155,32 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			this.messages = msgs;
 			this.shouldScroll = true;
 		}));
-		this.subs.add(this.assistant.isStreaming$.subscribe(v => this.isStreaming = v));
+		this.subs.add(this.assistant.isStreaming$.subscribe(v => {
+			if (this.isStreaming && !v && !this.isOpen) this.unread++; // answered while the chat was closed
+			this.isStreaming = v;
+		}));
+		this.subs.add(this.assistant.prefill$.subscribe(text => this.prefillInput(text)));
 		this.subs.add(this.assistant.isOpen$.subscribe(open => {
 			this.isOpen = open;
 			if (open) {
+				this.unread = 0;
 				this.shouldScroll = true;
 				setTimeout(() => this.inputBox?.nativeElement.focus(), 200);
 			}
 		}));
 
-		if (!this.isAdmin && !this.teaserDismissed() && !this.assistant.messages.length) {
+		if (this.userType === 'guest' && !this.teaserDismissed() && !this.assistant.messages.length) {
 			this.teaserTimer = setTimeout(() => this.showTeaser = true, TEASER_DELAY_MS);
 		}
+
+		// The input's example question changes every few seconds while the chat is open and empty.
+		// Outside Angular, so the timer only runs change detection when the text actually changes.
+		this.zone.runOutsideAngular(() => {
+			this.hintTimer = setInterval(() => {
+				if (!this.isOpen || this.newMessageText || this.voiceState.phase !== 'idle' || document.hidden) return;
+				this.zone.run(() => this.hintIndex++);
+			}, HINT_INTERVAL_MS);
+		});
 	}
 
 	ngAfterViewChecked(): void {
@@ -142,6 +194,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	ngOnDestroy(): void {
 		this.subs.unsubscribe();
 		clearTimeout(this.teaserTimer);
+		clearInterval(this.hintTimer);
 		cancelAnimationFrame(this.waveFrame);
 		this.waveFrame = 0;
 		void this.voice.stop();
@@ -289,6 +342,15 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	sendMessage(text?: string): void {
 		const content = (text ?? this.newMessageText).trim();
 		if (!content || this.isStreaming) return;
+		const commands = text === undefined ? this.commandMatches : [];
+		const command = commands.find(c => c.cmd === content.split(/\s/)[0].toLowerCase())
+			?? (commands.length === 1 ? commands[0] : undefined);
+		if (command) {
+			// An admin shortcut typed out, e.g. "/booking 2096": the command with what follows it.
+			this.runCommand(command, content.replace(/^\S+\s*/, ''));
+			return;
+		}
+		this.showCapabilities = false;
 		this.locationError = '';
 		this.uploadError = '';
 		this.assistant.send(content);
@@ -299,7 +361,23 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	}
 
 	onInputKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+		if (event.isComposing) return;
+		const commands = this.commandMatches;
+		if (commands.length && !/\s/.test(this.newMessageText)) {
+			// The "/" list is open: arrows move, Enter or Tab picks.
+			if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+				event.preventDefault();
+				const step = event.key === 'ArrowDown' ? 1 : -1;
+				this.commandIndex = (this.commandIndex + step + commands.length) % commands.length;
+				return;
+			}
+			if ((event.key === 'Enter' && !event.shiftKey) || event.key === 'Tab') {
+				event.preventDefault();
+				this.runCommand(commands[Math.min(this.commandIndex, commands.length - 1)]);
+				return;
+			}
+		}
+		if (event.key === 'Enter' && !event.shiftKey) {
 			event.preventDefault();
 			this.sendMessage();
 		}
@@ -444,7 +522,307 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		return (card.images || []).filter(src => /^https?:\/\//.test(src) && !this.brokenPhotos.has(src));
 	}
 
+	// --- Suggestions -------------------------------------------------------------------
+
+	/**
+	 * Who is chatting, the way limoagent tells users apart: by users.role (Passport token). Subscribers
+	 * sign in with roleName "admin" but role 9, and the assistant treats them as a regular visitor.
+	 */
+	get userType(): UserType {
+		const user = this.currentUser();
+		if (!user) return 'guest';
+		if (Number(user.role) === 9 || user.roleName === 'subscriber') return 'other';
+		switch (user.roleName) {
+			case 'admin':
+			case 'sub_admin':
+				return 'admin';
+			case 'driver':
+				return this.affiliateType();
+			case 'affiliate_driver':
+				return 'affiliate_driver';
+			case 'individual':
+				return 'individual';
+			case 'travel_agent':
+				return 'travel_agent';
+			case 'sub_travel_agent':
+				return 'sub_travel_agent';
+			default:
+				return 'other';
+		}
+	}
+
+	/**
+	 * The signed-in user (AuthService.currentUserValue, which is localStorage.currentUser), or null.
+	 * Parsed again only when the stored value changes: the launcher asks on every change detection.
+	 */
+	private currentUser(): any {
+		let raw: string | null;
+		try {
+			if (!this.authService.getAccessToken()) return null;
+			raw = localStorage.getItem('currentUser');
+		} catch {
+			return null;
+		}
+		if (raw !== this.userRaw) {
+			this.userRaw = raw;
+			try {
+				this.userParsed = raw ? JSON.parse(raw) : null;
+			} catch {
+				this.userParsed = null;
+			}
+		}
+		return this.userParsed;
+	}
+
+	/** An affiliate owner, by how far their registration is (localStorage, kept by the affiliate portal). */
+	private affiliateType(): UserType {
+		switch (this.storage('account_approval')) {
+			case 'accepted': return 'affiliate';
+			case 'completed': return 'affiliate_review';
+			case 'rejected': return 'affiliate_rejected';
+			default: return 'affiliate_registering'; // in-progress, stripe_error, or not known yet
+		}
+	}
+
+	/** The welcome for this user and page; rebuilt only when one of those changes. */
+	get welcome(): AssistantWelcome {
+		const type = this.userType;
+		const registering = type === 'affiliate_registering' || type === 'affiliate_rejected';
+		const steps = registering ? this.storage('stepCompleted') ?? '' : '';
+		const name = this.firstName;
+		const part = this.dayPart();
+		const key = [type, this.currentUrl, steps, name, part].join('|');
+		if (key !== this.welcomeKey || !this.welcomeCache) {
+			this.welcomeKey = key;
+			this.welcomeCache = this.buildWelcome(type, steps, name, part);
+		}
+		return this.welcomeCache;
+	}
+
+	private buildWelcome(type: UserType, steps: string, name: string, part: string): AssistantWelcome {
+		const role = ROLE_SUGGESTIONS[type];
+		const page = longestPrefix(
+			PAGE_SUGGESTIONS.filter(p => !p.userTypes || p.userTypes.includes(type)),
+			this.currentUrl
+		);
+		const promoted = page?.promote ?? [];
+		// A page about one booking (`?bookingId=`): questions about that booking come first.
+		const bookingId = new URLSearchParams(this.currentUrl.split('?')[1]?.split('#')[0] ?? '').get('bookingId');
+		const booking = bookingId && /^\d+$/.test(bookingId) ? bookingSection(type, bookingId) : null;
+		const sections = [
+			...(booking ? [booking] : []),
+			...(page?.section ? [page.section] : []),
+			...role.sections.filter(s => promoted.includes(s.title)),
+			...role.sections.filter(s => !promoted.includes(s.title))
+		];
+
+		let pinned: AssistantWelcome['pinned'];
+		let badge: string | undefined;
+		let badgeTitle: string | undefined;
+		if (role.pinned) {
+			let subtitle = '';
+			let progress: number | null = null;
+			if (type === 'affiliate_registering') {
+				const total = AFFILIATE_STEPS.length;
+				const done = new Set(steps.split(',').map(s => parseInt(s, 10)).filter(n => n >= 0 && n < total));
+				const next = AFFILIATE_STEPS.findIndex((_, i) => !done.has(i));
+				progress = done.size / total;
+				subtitle = `${done.size} of ${total} steps done` + (next >= 0 ? ` · Next: ${AFFILIATE_STEPS[next]}` : '');
+				// A reminder on the launcher, on every page, until the registration is finished.
+				badge = `${done.size}/${total}`;
+				badgeTitle = `Registration: ${done.size} of ${total} steps done. Ask me to finish it with you.`;
+			}
+			pinned = { title: role.pinned.title, subtitle, progress, chip: role.pinned.chip };
+		}
+
+		const hello = type === 'guest' ? 'Hi there' : `Good ${part}`;
+		return {
+			greeting: name ? `${hello}, ${name} 👋` : `${hello} 👋`,
+			subtitle: role.subtitle,
+			pinned,
+			sections,
+			badge,
+			badgeTitle
+		};
+	}
+
+	/** The signed-in user's first name, or '' when there is none worth using. */
+	private get firstName(): string {
+		const user = this.currentUser();
+		const name = String(user?.first_name || user?.name || '').trim();
+		if (!name || PLACEHOLDER_NAMES.includes(name.toLowerCase())) return '';
+		return name.split(/\s+/)[0];
+	}
+
+	private dayPart(): string {
+		const hour = new Date().getHours();
+		return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
+	}
+
+	/** The teaser for this page (visitors who aren't signed in only). */
+	get teaser(): Teaser | undefined {
+		return longestPrefix(TEASERS, this.currentUrl);
+	}
+
+	/** The input's placeholder: an example question for this user, changing every few seconds. */
+	get placeholder(): string {
+		if (this.voiceState.phase !== 'idle') return 'Or type to go back to text...';
+		const hints = INPUT_HINTS[this.userType];
+		return hints[this.hintIndex % hints.length];
+	}
+
+	/** The launcher's label for screen readers: new replies, or the registration reminder. */
+	get launcherLabel(): string {
+		if (this.isOpen) return 'Close assistant';
+		if (this.unread) return `Ask our AI assistant (${this.unread} new ${this.unread === 1 ? 'reply' : 'replies'})`;
+		return this.welcome.badgeTitle ? `Ask our AI assistant. ${this.welcome.badgeTitle}` : 'Ask our AI assistant';
+	}
+
+	/**
+	 * Next steps under the latest answer: more of what the assistant can do, the page that does what
+	 * it can't, and the contact buttons when it gave them. Not while a booking or registration asks
+	 * something (the next message answers it) or when the answer has buttons of its own.
+	 */
+	get followUps(): FollowUps | null {
+		const last = this.messages[this.messages.length - 1];
+		if (!last || last.role !== 'assistant' || last.streaming || last.failed || this.isStreaming) return null;
+		if (this.voiceState.phase !== 'idle' || !last.content.trim()) return null;
+		const welcome = this.welcome; // also brings welcomeKey up to date
+		const key = [last.id, last.content.length, last.replyType, this.messages.length, this.welcomeKey].join('|');
+		if (key !== this.followUpsKey) {
+			this.followUpsKey = key;
+			this.followUpsCache = this.buildFollowUps(last, this.userType, welcome);
+		}
+		return this.followUpsCache;
+	}
+
+	private buildFollowUps(m: AiChatMessage, type: UserType, welcome: AssistantWelcome): FollowUps | null {
+		if (m.replyType === 'teach') return null;
+		const b = m.booking;
+		const contact = CONTACT_PATTERN.test(m.content);
+		// Data answers come with active=true too, but only to say their buttons are live.
+		const inFlow = !!b?.active && m.replyType !== 'data';
+		const ownButtons = !!(b?.replies?.length || b?.options?.length || b?.cards?.length
+			|| b?.upload || b?.card_request || b?.preview);
+		if (inFlow || ownButtons) return contact ? { chips: [], links: [], contact, more: false } : null;
+
+		const at = this.messages.lastIndexOf(m);
+		const question = this.messages.slice(0, at).reverse().find(x => x.role === 'user');
+		const refusal = refusalOf(m.replyType, m.content);
+		const links = replyLinks(type, refusal, question?.content ?? '');
+
+		// Chips already asked in this chat aren't offered again (prefill ones are templates, so they stay).
+		const normalize = (text: string) => text.trim().toLowerCase().replace(/[?.!\s]+$/, '');
+		const asked = new Set(this.messages.filter(x => x.role === 'user').map(x => normalize(x.content)));
+		const fresh = (chip: SuggestionChip) => chip.mode === 'prefill' || !asked.has(normalize(chip.text));
+		const pool = [...(welcome.pinned ? [welcome.pinned.chip] : []), ...welcome.sections.flatMap(s => s.chips)];
+
+		if (refusal === 'off_topic') {
+			// Turn "I can only help with…" into choices: the first unused chip of each section.
+			const firsts = welcome.sections.map(s => s.chips.find(fresh)).filter((c): c is SuggestionChip => !!c);
+			const chips = [...(welcome.pinned && fresh(welcome.pinned.chip) ? [welcome.pinned.chip] : []), ...firsts];
+			return { heading: 'Here\'s what I can help with:', chips: chips.slice(0, 4), links, contact, more: true };
+		}
+
+		// A booking just made in the chat can be changed from here. (Lookup answers get their own
+		// "Edit booking N" button from the agent, which leaves it out for bookings that can't change.)
+		const context: SuggestionChip[] = [];
+		const booking = b?.booked?.reservation_id;
+		if (booking && EDIT_TYPES.includes(type)) {
+			const edit: SuggestionChip = { label: `Change booking #${booking}`, text: `Edit booking ${booking}`, mode: 'send' };
+			if (fresh(edit)) context.push(edit);
+		}
+		const chips = [...context, ...pool.filter(c => fresh(c) && !context.some(x => x.text === c.text))]
+			.slice(0, MAX_FOLLOW_UPS);
+		return { chips, links, contact, more: true };
+	}
+
+	/** A suggestion: asked straight away, or put in the input for the user to finish. */
+	onChip(chip: SuggestionChip): void {
+		if (chip.mode === 'prefill') {
+			this.prefillInput(chip.text);
+			return;
+		}
+		this.sendMessage(chip.text);
+	}
+
+	/** A suggestion that opens a page (e.g. partner sign-up); the chat stays open. */
+	openLink(url: string): void {
+		this.showCapabilities = false;
+		this.router.navigateByUrl(url);
+	}
+
+	toggleCapabilities(): void {
+		this.showCapabilities = !this.showCapabilities;
+		this.shouldScroll = true;
+	}
+
+	/** Puts `text` in the input with the cursor at the end, ready to finish and send. */
+	prefillInput(text: string): void {
+		this.showCapabilities = false;
+		this.newMessageText = text;
+		this.commandIndex = 0;
+		setTimeout(() => {
+			this.resizeInput();
+			const el = this.inputBox?.nativeElement;
+			if (!el) return;
+			el.focus();
+			el.setSelectionRange(text.length, text.length);
+		});
+	}
+
+	/** Admin "/" commands matching what is typed: while typing the command, or the one command before its argument. */
+	get commandMatches(): AdminCommand[] {
+		const text = this.newMessageText;
+		if (!text.startsWith('/') || this.userType !== 'admin') return [];
+		const word = text.split(/\s/)[0].toLowerCase();
+		if (/\s/.test(text)) return ADMIN_COMMANDS.filter(c => c.cmd === word);
+		// The exact command first: "/book" picks /book, not /booking.
+		return ADMIN_COMMANDS.filter(c => c.cmd.startsWith(word)).sort((a, b) => +(b.cmd === word) - +(a.cmd === word));
+	}
+
+	/** Whether the "/" list shows: only while the command itself is being typed. */
+	get showCommands(): boolean {
+		return !/\s/.test(this.newMessageText) && this.commandMatches.length > 0;
+	}
+
+	onInputChange(): void {
+		this.commandIndex = 0;
+		this.resizeInput();
+	}
+
+	/** Runs an admin command; `argument` (a booking number, phone, place) is added to its text. */
+	runCommand(command: AdminCommand, argument = ''): void {
+		const arg = argument.trim();
+		if (command.mode === 'prefill' && !arg) {
+			this.prefillInput(command.text);
+			return;
+		}
+		const text = arg ? `${command.text.trimEnd()} ${arg}` : command.text;
+		if (this.isStreaming) return;
+		this.newMessageText = '';
+		this.resizeInput();
+		this.sendMessage(text);
+	}
+
+	private storage(key: string): string | null {
+		try {
+			return localStorage.getItem(key);
+		} catch {
+			return null;
+		}
+	}
+
+	trackByTitle(_: number, section: SuggestionSection): string {
+		return section.title;
+	}
+
+	trackByLabel(_: number, item: { label: string }): string {
+		return item.label;
+	}
+
 	newChat(): void {
+		this.showCapabilities = false;
 		this.photoIndexes.clear();
 		this.originalShown.clear();
 		this.assistant.clear();
@@ -510,27 +888,8 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		this.router.navigateByUrl(href);
 	}
 
-	/** Signed-in admin — they never get the teaser bubble. Checked live so a login after page load counts. */
-	get isAdmin(): boolean {
-		try {
-			return !!this.authService.getAccessToken() && this.authService.currentUserValue?.roleName === 'admin';
-		} catch {
-			return false;
-		}
-	}
-
-	/** Signed-in affiliate (role "driver", as otp.component sets it) whose account isn't accepted yet. */
-	private isRegisteringAffiliate(): boolean {
-		if (!this.authService.getAccessToken()) return false;
-		try {
-			const user = this.authService.currentUserValue;
-			return user?.roleName === 'driver' && localStorage.getItem('account_approval') !== 'accepted';
-		} catch {
-			return false;
-		}
-	}
-
 	private updateVisibility(url: string): void {
+		this.currentUrl = url;
 		this.hidden = HIDDEN_ROUTE_PREFIXES.some(p => url.startsWith(p));
 		if (this.hidden && this.isOpen) this.assistant.close();
 	}

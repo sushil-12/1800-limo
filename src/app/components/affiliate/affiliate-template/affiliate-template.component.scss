@@ -179,3 +179,11 @@ mat-progress-bar {
 		margin-top:15px !important;
 	}
 }
+/* "Ask the AI assistant" under the registration steps: a font icon the size of the steps' svg icons */
+.ai-help-item i {
+	width: 20px;
+	font-size: 18px;
+	line-height: 1;
+	text-align: center;
+	flex-shrink: 0;
+}

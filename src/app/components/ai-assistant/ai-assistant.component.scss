@@ -79,6 +79,29 @@ $soft: #f3f4f6;
   white-space: nowrap;
 }
 
+/* On the launcher: new replies (red count) or the registration reminder ("4/7") */
+.fab-badge {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border: 2px solid white;
+  border-radius: 999px;
+  background: $text;
+  color: white;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  pointer-events: none;
+
+  &.unread {
+    background: #dc2626;
+  }
+}
+
 .fab-pulse {
   position: absolute;
   inset: -2px;
@@ -241,12 +264,13 @@ $soft: #f3f4f6;
 
     /* Keep long text at a readable line length: content stays in a centred ~680px column. */
     .messages-list,
-    .quick-replies {
+    .capabilities-panel {
       padding-left: max(16px, calc((100% - 680px) / 2));
       padding-right: max(16px, calc((100% - 680px) / 2));
     }
 
-    .input-area {
+    .input-area,
+    .command-menu {
       width: calc(100% - 24px);
       max-width: 680px;
       margin-left: auto;
@@ -616,6 +640,18 @@ $soft: #f3f4f6;
   padding: 0 6px;
   font-size: 11px;
   color: #9ca3af;
+}
+
+/* Next steps under the latest answer */
+.follow-ups {
+  margin-top: 8px;
+}
+
+.follow-ups-heading {
+  margin: 0 2px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: $muted;
 }
 
 .retry-link {
@@ -1319,15 +1355,6 @@ $success: #16a34a;
 }
 
 /* Quick replies */
-.quick-replies {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  background-color: #f7f7f9;
-}
-
 .quick-reply {
   border: 1px solid #fed7aa;
   background: #fff7ed;
@@ -1365,6 +1392,225 @@ $success: #16a34a;
       box-shadow: none;
     }
   }
+
+  /* Puts the question in the input to finish, rather than asking it */
+  &.prefill {
+    background: white;
+    border-style: dashed;
+  }
+
+  /* Opens a page, calls or emails (also used on <a> elements) */
+  &.link {
+    background: white;
+    border-color: #e5e7eb;
+    color: $text;
+  }
+
+  /* Under an answer: a size down from the welcome's chips */
+  &.small {
+    padding: 5px 11px;
+    font-size: 12px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+a.quick-reply {
+  display: inline-block;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: none;
+  }
+}
+
+/* Suggestions: what the assistant can do for this user, in the welcome and the "What can I do?" panel */
+.suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.suggestion-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: $muted;
+  margin-bottom: 6px;
+}
+
+.suggestion-icon {
+  font-size: 14px;
+  text-transform: none;
+}
+
+.suggestion-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+
+  .quick-reply {
+    white-space: normal;
+    text-align: left;
+  }
+}
+
+.prefill-mark {
+  opacity: 0.7;
+}
+
+/* The pinned "where to start" card: registration, approval status */
+.pinned-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #f3933c 0%, #c2410c 100%);
+  color: white;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(234, 88, 12, 0.6);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px -8px rgba(234, 88, 12, 0.7);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(249, 115, 22, 0.5);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+}
+
+.pinned-star {
+  font-size: 18px;
+}
+
+.pinned-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.pinned-title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pinned-sub {
+  font-size: 12px;
+  opacity: 0.9;
+}
+
+.pinned-progress {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.3);
+  overflow: hidden;
+}
+
+.pinned-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: white;
+}
+
+.pinned-arrow {
+  font-size: 18px;
+  font-weight: 700;
+}
+
+/* "What can I do?" panel above the input */
+.capabilities-panel {
+  max-height: 45%;
+  overflow-y: auto;
+  padding: 12px 16px;
+  border-top: 1px solid #eceef1;
+  background: #f7f7f9;
+
+  .suggestions {
+    margin-top: 8px;
+  }
+}
+
+.capabilities-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: $muted;
+}
+
+/* Admin "/" shortcuts */
+.command-menu {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 12px 0;
+  padding: 4px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 8px 24px -10px rgba(17, 24, 39, 0.25);
+}
+
+.command-item {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 7px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+
+  &.active {
+    background: #fff7ed;
+  }
+}
+
+.command-cmd {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: $accent-dark;
+}
+
+.command-label {
+  font-size: 13px;
+  color: $text;
+}
+
+/* "What can I do?" button next to the mic */
+.caps-btn.on {
+  background: #fff7ed;
+  color: $accent-dark;
 }
 
 /* Input */

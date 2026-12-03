@@ -9,6 +9,7 @@ import { catchError } from 'rxjs/operators';
 import { Observable, throwError } from 'rxjs';
 import { state } from '@angular/animations';
 import { SharedModule } from 'src/app/components/shared/shared.module';
+import { AiAssistantService } from 'src/app/services/ai-assistant.service';
 
 declare var $: any;
 
@@ -57,7 +58,8 @@ export class AffiliateTemplateComponent implements OnInit, AfterViewInit {
 		private stateManagementService: StateManagementService,
 		public errorDialogService: ErrorDialogService,
 		private elementRef: ElementRef,
-		private $shared: SharedModule
+		private $shared: SharedModule,
+		public assistant: AiAssistantService
 	) {
 		this.router.events.subscribe((event: Event) => {
 			if (event instanceof NavigationEnd) {

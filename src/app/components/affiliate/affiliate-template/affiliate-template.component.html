@@ -346,6 +346,12 @@
 										</svg>
 										<span style="font-weight: 500;">Terms & Condition</span>
 									</a>
+									<a *ngIf="affiliateAccountStatus != 'accepted'" class="collapse-item ai-help-item"
+										(click)="assistant.open(); closeSidebarFunc(false)" tabindex="-1"
+										title="Finish your registration in the chat, step by step">
+										<i class="bi bi-stars"></i>
+										<span style="font-weight: 500;">Ask the AI assistant</span>
+									</a>
 								</div>
 							</div>
 						</li>

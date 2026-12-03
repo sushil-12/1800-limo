@@ -1,18 +1,20 @@
 <ng-container *ngIf="!hidden">
-  <!-- Teaser bubble: nudges first-time visitors towards the assistant -->
-  <!-- <div *ngIf="showTeaser && !isOpen && !isAdmin" class="ai-teaser" [class.typing-hidden]="pageFieldFocused" role="status">
+  <!-- Teaser bubble: nudges visitors who aren't signed in towards the assistant; the text depends on the page -->
+  <div *ngIf="showTeaser && !isOpen && userType === 'guest' && teaser as t" class="ai-teaser" [class.typing-hidden]="pageFieldFocused" role="status">
     <button type="button" class="teaser-close" (click)="dismissTeaser()" aria-label="Dismiss">×</button>
     <button type="button" class="teaser-body" (click)="openFromTeaser()">
-      <strong>Hi! I'm your AI assistant ✨</strong>
-      <span>Get an instant quote or ask me anything.</span>
+      <strong>{{ t.title }}</strong>
+      <span>{{ t.text }}</span>
     </button>
-  </div> -->
+  </div>
 
   <!-- Launcher -->
   <button type="button" class="ai-fab" [class.open]="isOpen" [class.drawer-open]="isOpen && expanded" [class.typing-hidden]="pageFieldFocused && !isOpen" (click)="toggle()"
-          [attr.aria-label]="isOpen ? 'Close assistant' : 'Ask our AI assistant'"
+          [attr.aria-label]="launcherLabel" [title]="!isOpen && !unread && welcome.badgeTitle ? welcome.badgeTitle : ''"
           [attr.aria-expanded]="isOpen">
     <span class="fab-pulse" *ngIf="!isOpen" aria-hidden="true"></span>
+    <!-- New replies while the chat was closed; otherwise a registration reminder ("4/7") -->
+    <span *ngIf="!isOpen && (unread || welcome.badge)" class="fab-badge" [class.unread]="unread" aria-hidden="true">{{ unread || welcome.badge }}</span>
     <span class="fab-icon" aria-hidden="true">
                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4M22 5h-4M4 17v2M5 18H3" /></svg>
     </span>
@@ -55,8 +57,25 @@
         <div class="avatar xl" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /><path d="M20 3v4M22 5h-4M4 17v2M5 18H3" /></svg>
         </div>
-        <div class="welcome-title">Hi there 👋</div>
-        <div class="welcome-text">I'm your 1-800-Limo assistant. Ask me about quotes, bookings, rides or anything else.</div>
+        <ng-container *ngIf="welcome as w">
+          <div class="welcome-title">{{ w.greeting }}</div>
+          <div class="welcome-text">{{ w.subtitle }}</div>
+
+          <!-- Where to start: registration, approval status -->
+          <button *ngIf="w.pinned as pin" type="button" class="pinned-card" (click)="onChip(pin.chip)" [disabled]="isStreaming">
+            <span class="pinned-star" aria-hidden="true">★</span>
+            <span class="pinned-text">
+              <span class="pinned-title">{{ pin.title }}</span>
+              <span *ngIf="pin.subtitle" class="pinned-sub">{{ pin.subtitle }}</span>
+              <span *ngIf="pin.progress !== null" class="pinned-progress" aria-hidden="true">
+                <span class="pinned-progress-fill" [style.width.%]="pin.progress * 100"></span>
+              </span>
+            </span>
+            <span class="pinned-arrow" aria-hidden="true">→</span>
+          </button>
+
+          <ng-container *ngTemplateOutlet="suggestionSections; context: { $implicit: w.sections }"></ng-container>
+        </ng-container>
       </div>
 
       <div *ngFor="let m of messages; trackBy: trackById" class="message-row" [class.from-user]="m.role === 'user'"
@@ -289,15 +308,62 @@
             </button>
             <button *ngIf="m.failed" type="button" class="retry-link" (click)="assistant.retry()">· Tap to retry</button>
           </div>
+
+          <!-- Next steps under the latest answer (when it has no buttons of its own) -->
+          <div *ngIf="m === messages[messages.length - 1] && followUps as f" class="follow-ups">
+            <div *ngIf="f.heading" class="follow-ups-heading">{{ f.heading }}</div>
+            <div class="suggestion-chips">
+              <button *ngFor="let link of f.links; trackBy: trackByLabel" type="button" class="quick-reply link small"
+                      (click)="openLink(link.url)">
+                {{ link.label }} <span aria-hidden="true">↗</span>
+              </button>
+              <ng-container *ngIf="f.contact" [ngTemplateOutlet]="contactButtons"></ng-container>
+              <button *ngFor="let chip of f.chips; trackBy: trackByLabel" type="button" class="quick-reply small"
+                      [class.prefill]="chip.mode === 'prefill'" [disabled]="isStreaming" (click)="onChip(chip)"
+                      [title]="chip.mode === 'prefill' ? 'Puts this in the message box for you to finish' : chip.text">
+                {{ chip.label }}<span *ngIf="chip.mode === 'prefill'" class="prefill-mark" aria-hidden="true"> ✎</span>
+              </button>
+              <button *ngIf="f.more" type="button" class="quick-reply subtle small" (click)="toggleCapabilities()"
+                      [attr.aria-pressed]="showCapabilities">More…</button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Quick replies: only before the conversation starts -->
-    <div *ngIf="!messages.length" class="quick-replies">
-      <button *ngFor="let reply of quickReplies" type="button" class="quick-reply" (click)="sendMessage(reply)">
-        {{ reply }}
-      </button>
+    <!-- What the assistant can do for this user: sections of suggested questions -->
+    <ng-template #suggestionSections let-sections>
+      <div class="suggestions">
+        <section *ngFor="let section of sections; trackBy: trackByTitle" class="suggestion-section">
+          <div class="suggestion-title"><span class="suggestion-icon" aria-hidden="true">{{ section.icon }}</span>{{ section.title }}</div>
+          <div class="suggestion-chips">
+            <button *ngFor="let chip of section.chips; trackBy: trackByLabel" type="button" class="quick-reply"
+                    [class.prefill]="chip.mode === 'prefill'" [disabled]="isStreaming" (click)="onChip(chip)"
+                    [title]="chip.mode === 'prefill' ? 'Puts this in the message box for you to finish' : chip.text">
+              {{ chip.label }}<span *ngIf="chip.mode === 'prefill'" class="prefill-mark" aria-hidden="true"> ✎</span>
+            </button>
+            <button *ngIf="section.link as link" type="button" class="quick-reply link" (click)="openLink(link.url)">
+              {{ link.label }} <span aria-hidden="true">↗</span>
+            </button>
+            <ng-container *ngIf="section.contact" [ngTemplateOutlet]="contactButtons"></ng-container>
+          </div>
+        </section>
+      </div>
+    </ng-template>
+
+    <!-- A person, not the assistant: call or email the team -->
+    <ng-template #contactButtons>
+      <a class="quick-reply link" [href]="contact.tel" title="Call us, 24/7">📞 Call {{ contact.phone }}</a>
+      <a class="quick-reply link" [href]="'mailto:' + contact.email" title="Email us">✉️ Email {{ contact.email }}</a>
+    </ng-template>
+
+    <!-- "What can I do?": the welcome's suggestions, once the chat has started -->
+    <div *ngIf="showCapabilities && messages.length" class="capabilities-panel" role="region" aria-label="What I can do">
+      <div class="capabilities-head">
+        <span>{{ welcome.subtitle }}</span>
+        <button type="button" class="voice-link subtle" (click)="showCapabilities = false" aria-label="Hide suggestions">×</button>
+      </div>
+      <ng-container *ngTemplateOutlet="suggestionSections; context: { $implicit: welcome.sections }"></ng-container>
     </div>
 
     <!-- Voice: status, waveform, live captions, and mute / reconnect / end -->
@@ -351,12 +417,27 @@
     </div>
 
     <!-- Input -->
+    <!-- Admin shortcuts: typing "/" lists them -->
+    <div *ngIf="showCommands" class="command-menu" role="listbox" aria-label="Shortcuts">
+      <button *ngFor="let c of commandMatches; let i = index" type="button" class="command-item" role="option"
+              [class.active]="i === commandIndex" [attr.aria-selected]="i === commandIndex"
+              (mouseenter)="commandIndex = i" (mousedown)="$event.preventDefault()" (click)="runCommand(c)">
+        <span class="command-cmd">{{ c.cmd }}</span>
+        <span class="command-label">{{ c.label }}</span>
+      </button>
+    </div>
+
     <form class="input-area" (ngSubmit)="isStreaming ? assistant.stop() : sendMessage()">
       <textarea #inputBox name="newMessage" rows="1" [(ngModel)]="newMessageText"
-                (input)="resizeInput()" (keydown)="onInputKeydown($event)"
-                [placeholder]="voiceState.phase === 'idle' ? 'Ask me anything...' : 'Or type to go back to text...'"
+                (input)="onInputChange()" (keydown)="onInputKeydown($event)"
+                [placeholder]="placeholder"
                 autocomplete="off" maxlength="2000"
                 data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false"></textarea>
+      <button *ngIf="messages.length && voiceState.phase === 'idle'" type="button" class="mic-btn caps-btn"
+              [class.on]="showCapabilities" (click)="toggleCapabilities()" [attr.aria-pressed]="showCapabilities"
+              aria-label="What can I do?" title="What can I do?">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.3 1 2.1V17h6v-.2c0-.8.4-1.6 1-2.1A7 7 0 0 0 12 2Z" /></svg>
+      </button>
       <button *ngIf="voiceAvailable && voiceState.phase === 'idle' && !isStreaming" type="button" class="mic-btn"
               (click)="startVoice()" [disabled]="!voice.hasTime" aria-label="Talk to the assistant"
               [title]="voiceButtonTitle">

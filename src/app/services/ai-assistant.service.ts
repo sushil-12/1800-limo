@@ -1,5 +1,5 @@
 import { Injectable, NgZone } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { AuthService } from './auth.service';
 import { CardDetails } from '../components/shared/new-card-form/new-card-form.component';
@@ -141,6 +141,11 @@ export interface AiChatMessage {
 	failed?: boolean;
 	booking?: AiBooking;
 	/**
+	 * What kind of answer this is (limoagent `reply_type`, sent with the `done` event): "answer",
+	 * "data", "booking", "registration", "off_topic" or "teach". Unset on older stored messages.
+	 */
+	replyType?: string;
+	/**
 	 * What the user typed or said, when the assistant was given a tidied version (`content`).
 	 * Shown on request; never sent back to the server.
 	 */
@@ -213,7 +218,16 @@ export class AiAssistantService {
 		return this.messages$.value;
 	}
 
+	/** Text for the chat's input box, for the user to finish and send (see prefill). */
+	prefill$ = new Subject<string>();
+
 	open(): void { this.syncOwner(); this.isOpen$.next(true); }
+
+	/** Opens the chat with `text` in the input, not sent: other pages can suggest a question. */
+	prefill(text: string): void {
+		this.open();
+		this.prefill$.next(text);
+	}
 	close(): void { this.isOpen$.next(false); }
 	toggle(): void { this.syncOwner(); this.isOpen$.next(!this.isOpen$.value); }
 
@@ -278,6 +292,7 @@ export class AiAssistantService {
 			};
 			if (failed) reply.failed = true;
 			if (turn.booking) reply.booking = turn.booking;
+			if (turn.reply_type) reply.replyType = turn.reply_type;
 			put(reply, user.id);
 		}
 		if (final) msgs.forEach(m => { if (m.voice && m.streaming) m.streaming = false; });
@@ -498,6 +513,7 @@ export class AiAssistantService {
 					this.applyPortalSync(body.booking.portal);
 				}
 				if (body?.correction) this.applyCorrection(reply, body.correction);
+				if (typeof body?.reply_type === 'string') reply.replyType = body.reply_type;
 			}
 			if (!reply.content.trim()) throw new Error('Empty reply from assistant');
 		} catch (error: any) {
@@ -526,7 +542,7 @@ export class AiAssistantService {
 	 *   event: correction → data: {"original":"...","corrected":"..."}  (the message was tidied)
 	 *   event: booking → data: {"active":true,"cards":[...],"replies":[...]}  (booking steps only)
 	 *   event: delta  →  data: {"content":"Hello"}
-	 *   event: done   →  data: {"usage":{...}}
+	 *   event: done   →  data: {"usage":{...},"reply_type":"answer"}  (kept as the message's replyType)
 	 *   event: error  →  data: {"message":"..."}
 	 * OpenAI-style `data: {choices:[{delta:{content}}]}` / `data: [DONE]` is also accepted.
 	 */
@@ -563,7 +579,14 @@ export class AiAssistantService {
 
 	/** Returns true once the stream signals completion; throws on an `error` event. */
 	private handleSseData(eventName: string, payload: string, reply: AiChatMessage): boolean {
-		if (payload === '[DONE]' || eventName === 'done') return true;
+		if (payload === '[DONE]') return true;
+		if (eventName === 'done') {
+			try {
+				const replyType = JSON.parse(payload)?.reply_type;
+				if (typeof replyType === 'string') reply.replyType = replyType;
+			} catch { /* the reply is complete either way */ }
+			return true;
+		}
 
 		let json: any;
 		try {

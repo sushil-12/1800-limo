@@ -1,5 +1,9 @@
 $accent: #f97316;
 $accent-dark: #ea580c;
+/* The site's own button orange: flat, no gradients or glows */
+$brand: #f3933c;
+$brand-hover: #e57e22;
+$line: #ececf0;
 $text: #111827;
 $muted: #6b7280;
 $soft: #f3f4f6;
@@ -8,75 +12,172 @@ $soft: #f3f4f6;
   display: contents;
 }
 
-/* Launcher: an "Ask AI" pill with a glowing pulse so it stands out on busy pages */
+/* Launcher: a calm "Chat with us" pill in the site's button orange */
 .ai-fab {
   position: fixed;
   right: 24px;
   bottom: 24px;
   z-index: 1040;
-  height: 60px;
-  padding: 0 22px 0 8px;
-  border: 2px solid rgba(255, 255, 255, 0.9);
+  height: 52px;
+  padding: 0 20px 0 16px;
+  border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, #f3933c 0%, #f3933c 45%, #c2410c 100%);
+  background: $brand;
   color: white;
-  box-shadow: 0 10px 28px rgba(234, 88, 12, 0.5), 0 0 0 4px rgba(249, 115, 22, 0.15);
+  box-shadow: 0 8px 24px -6px rgba(17, 24, 39, 0.35);
   cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 10px;
-  animation: fab-in 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, padding 0.2s ease;
+  gap: 8px;
+  animation: fab-in 0.35s ease-out both;
+  transition: background-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
 
   &:hover {
-    transform: translateY(-2px) scale(1.04);
-    box-shadow: 0 14px 34px rgba(234, 88, 12, 0.6), 0 0 0 6px rgba(249, 115, 22, 0.2);
-
-    .fab-icon svg {
-      transform: rotate(18deg) scale(1.1);
-    }
+    background: $brand-hover;
+    transform: translateY(-1px);
+    box-shadow: 0 12px 28px -8px rgba(17, 24, 39, 0.4);
   }
 
   &:focus-visible {
-    outline: 3px solid rgba(249, 115, 22, 0.5);
+    outline: 3px solid rgba(243, 147, 60, 0.45);
     outline-offset: 3px;
   }
 
-  // Collapses to a round close button while the panel is open
+  // A plain round close button while the panel is open
   &.open {
-    width: 60px;
+    width: 52px;
     padding: 0;
     justify-content: center;
+    background: #1f2937;
 
-    .fab-icon {
-      background: transparent;
+    &:hover {
+      background: #111827;
     }
   }
 }
 
 .fab-icon {
-  width: 44px;
-  height: 44px;
+  width: 24px;
+  height: 24px;
   flex-shrink: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
   display: flex;
   align-items: center;
   justify-content: center;
 
   svg {
-    width: 26px;
-    height: 26px;
-    transition: transform 0.3s ease;
-    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.5));
+    width: 24px;
+    height: 24px;
   }
 }
 
+/* Closed launcher: just the assistant's avatar (the usual chat-launcher shape).
+   The "Ask Our AI" label shows as a tooltip on hover / keyboard focus. */
+.ai-fab:not(.open) {
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  box-shadow: none;
+  justify-content: center;
+
+  &:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .fab-icon {
+    position: relative;
+    width: 64px;
+    height: 64px;
+  }
+
+  /* Pulsing ring behind the avatar */
+  .fab-icon::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    animation: avatar-pulse 2.2s ease-out infinite;
+  }
+
+  .fab-label {
+    position: absolute;
+    right: calc(100% + 12px);
+    top: 50%;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #111827;
+    color: white;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 8px 20px -6px rgba(17, 24, 39, 0.45);
+    opacity: 0;
+    transform: translate(6px, -50%);
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    pointer-events: none;
+  }
+
+  &:hover .fab-label,
+  &:focus-visible .fab-label {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  /* The balloon / pill already says it */
+  &.with-pill .fab-label {
+    display: none;
+  }
+}
+
+.fab-avatar {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: contain;
+  background: white;
+  box-shadow: 0 8px 20px -4px rgba(17, 24, 39, 0.45);
+  display: block;
+  transform-origin: 50% 90%;
+  animation: avatar-wave 7s ease-in-out 2s infinite;
+}
+
+/* "AI" chip on the avatar */
+.fab-ai-chip {
+  position: absolute;
+  right: -4px;
+  bottom: 2px;
+  padding: 1px 6px;
+  border: 2px solid white;
+  border-radius: 999px;
+  background: #111827;
+  color: $brand;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+}
+
 .fab-label {
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.3px;
   white-space: nowrap;
+}
+
+@keyframes avatar-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(243, 147, 60, 0.7); }
+  70% { box-shadow: 0 0 0 16px rgba(243, 147, 60, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(243, 147, 60, 0); }
+}
+
+/* Mostly still; a quick tilt-and-bounce once per cycle */
+@keyframes avatar-wave {
+  0%, 84%, 100% { transform: none; }
+  87% { transform: rotate(-10deg) scale(1.06); }
+  90% { transform: rotate(8deg) scale(1.06); }
+  93% { transform: rotate(-5deg) scale(1.03); }
+  96% { transform: rotate(2deg); }
 }
 
 /* On the launcher: new replies (red count) or the registration reminder ("4/7") */
@@ -102,44 +203,33 @@ $soft: #f3f4f6;
   }
 }
 
-.fab-pulse {
-  position: absolute;
-  inset: -2px;
-  border-radius: inherit;
-  border: 2px solid $accent;
-  pointer-events: none;
-  animation: pulse-ring 2.2s ease-out infinite;
-}
-
-@keyframes pulse-ring {
-  0% { transform: scale(1); opacity: 0.8; }
-  80%, 100% { transform: scale(1.25, 1.6); opacity: 0; }
-}
-
 @keyframes fab-in {
-  from { transform: translateY(30px) scale(0.6); opacity: 0; }
+  from { transform: translateY(12px); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 
-/* Teaser bubble above the launcher */
+/* Speech balloon to the left of the avatar (the scroll button has the column above it) */
 .ai-teaser {
   position: fixed;
-  right: 24px;
-  bottom: 98px;
+  right: 100px;
+  bottom: 24px;
   z-index: 1040;
-  width: 260px;
-  animation: teaser-in 0.35s ease-out both;
+  width: 290px;
+  transform-origin: 100% 85%;
+  animation: teaser-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 
+  /* Tail pointing at the avatar */
   &::after {
     content: '';
     position: absolute;
-    right: 42px;
-    bottom: -7px;
+    right: -7px;
+    bottom: 25px;
     width: 14px;
     height: 14px;
     background: white;
+    border-top: 2px solid $brand;
+    border-right: 2px solid $brand;
     transform: rotate(45deg);
-    box-shadow: 3px 3px 6px rgba(0, 0, 0, 0.08);
   }
 }
 
@@ -150,23 +240,82 @@ $soft: #f3f4f6;
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  padding: 14px 32px 14px 16px;
-  border: none;
-  border-left: 4px solid $accent;
-  border-radius: 14px;
+  padding: 14px 34px 58px 16px;
+  border: 2px solid $brand;
+  border-radius: 18px;
   background: white;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
   text-align: left;
   cursor: pointer;
 
   strong {
-    font-size: 14px;
+    font-size: 16px;
+    line-height: 1.3;
     color: $text;
   }
 
-  span {
-    font-size: 13px;
+  > span:not(.teaser-kicker) {
+    font-size: 14px;
+    line-height: 1.4;
     color: $muted;
+  }
+}
+
+.teaser-kicker {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: $brand-hover;
+}
+
+.teaser-spark {
+  display: inline-block;
+  animation: spark-twinkle 1.8s ease-in-out infinite;
+}
+
+/* One-tap actions, laid over the bottom of the balloon */
+.teaser-actions {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  z-index: 2;
+  display: flex;
+  gap: 6px;
+  overflow: hidden;
+}
+
+.teaser-chip {
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 7px 12px;
+  border: 1px solid rgba(243, 147, 60, 0.55);
+  border-radius: 999px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:first-child {
+    flex-shrink: 0;
+    background: $brand;
+    border-color: $brand;
+    color: white;
+  }
+
+  &:hover {
+    background: $brand-hover;
+    border-color: $brand-hover;
+    color: white;
   }
 }
 
@@ -191,27 +340,52 @@ $soft: #f3f4f6;
   }
 }
 
-@keyframes teaser-in {
-  from { transform: translateY(10px); opacity: 0; }
+/* What the balloon shrinks to: a small prompt beside the avatar */
+.ai-teaser-mini {
+  position: fixed;
+  right: 98px;
+  bottom: 38px;
+  z-index: 1040;
+  height: 36px;
+  padding: 0 14px;
+  border: 2px solid $brand;
+  border-radius: 999px;
+  background: white;
+  color: $text;
+  font-size: 14px;
+  white-space: nowrap;
+  box-shadow: 0 8px 20px -6px rgba(17, 24, 39, 0.4);
+  cursor: pointer;
+  animation: mini-in 0.35s ease-out both;
+  transition: background-color 0.15s ease;
+
+  strong {
+    color: $brand-hover;
+  }
+
+  &:hover {
+    background: #fff7ed;
+  }
+}
+
+@keyframes mini-in {
+  from { transform: translateX(10px) scale(0.9); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 
-.ai-badge {
-  flex-shrink: 0;
-  display: inline-block;
-  padding: 2px 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
-  color: #ea580c;
-  font-size: 9.5px;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: 0.6px;
+@keyframes spark-twinkle {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35) rotate(20deg); opacity: 0.6; }
+}
+
+@keyframes teaser-pop {
+  from { transform: scale(0.3) translateX(20px); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ai-fab, .fab-pulse, .ai-teaser {
-    animation: none;
+  .ai-fab, .ai-teaser, .ai-teaser-mini, .teaser-spark, .fab-avatar, .ai-fab .fab-icon::before {
+    animation: none !important;
   }
 }
 
@@ -219,9 +393,9 @@ $soft: #f3f4f6;
 .chat-panel {
   position: fixed;
   right: 24px;
-  bottom: 96px;
+  bottom: 88px;
   z-index: 1040;
-  width: 420px;
+  width: 438px;
   height: 640px;
   max-height: calc(100vh - 120px);
   background: white;
@@ -288,32 +462,34 @@ $soft: #f3f4f6;
   display: none;
 }
 
-/* Header */
+/* Header: white and quiet, so the conversation is what stands out */
 .chat-header {
   position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 12px 14px 16px;
-  background:
-    radial-gradient(120% 140% at 0% 0%, rgba(255, 255, 255, 0.18), transparent 55%),
-    linear-gradient(135deg, #f59e0b 0%, #f97316 45%, #ea580c 100%);
-  color: white;
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06), 0 4px 14px rgba(234, 88, 12, 0.25);
+  padding: 12px 10px 12px 16px;
+  background: white;
+  border-bottom: 1px solid $line;
+  color: $text;
   z-index: 1;
+}
 
-  /* Header avatar: white disc with the orange sparkle, so it reads as the brand mark. */
-  .avatar.large {
-    width: 40px;
-    height: 40px;
-    background: white;
-    color: $accent;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+/* The brand mark: a car in a dark disc */
+.brand-mark {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 
-    svg {
-      width: 21px;
-      height: 21px;
-    }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
   }
 }
 
@@ -323,20 +499,11 @@ $soft: #f3f4f6;
 }
 
 .contact-name {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 700;
   line-height: 1.25;
-  letter-spacing: -0.1px;
-}
-
-.name-text {
-  min-width: 0;
-  overflow: hidden;
   white-space: nowrap;
+  overflow: hidden;
   text-overflow: ellipsis;
 }
 
@@ -346,8 +513,7 @@ $soft: #f3f4f6;
   gap: 6px;
   margin-top: 2px;
   font-size: 12px;
-  font-weight: 500;
-  opacity: 0.92;
+  color: $muted;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -358,114 +524,70 @@ $soft: #f3f4f6;
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #4ade80;
-  box-shadow: 0 0 0 2px rgba(74, 222, 128, 0.35);
+  background: #22c55e;
 }
 
-/* Expand / new chat / close, grouped in one translucent pill. */
 .header-actions {
   display: flex;
   align-items: center;
   gap: 2px;
   flex-shrink: 0;
-  padding: 3px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.22);
 }
 
-.icon-btn {
-  width: 30px;
-  height: 30px;
-  flex-shrink: 0;
-  border: none;
-  background: transparent;
-  color: inherit;
+/* "New chat": a word, not another icon */
+.text-btn {
+  margin-right: 4px;
+  padding: 5px 10px;
+  border: 1px solid #e5e7eb;
+  border-radius: 999px;
+  background: white;
+  color: $text;
+  font-size: 12.5px;
+  font-weight: 600;
   cursor: pointer;
-  padding: 7px;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 
-  svg {
-    width: 100%;
-    height: 100%;
+  &:hover {
+    background: $soft;
+    border-color: #d1d5db;
   }
 
   &:focus-visible {
-    outline: 2px solid white;
+    outline: 2px solid rgba(243, 147, 60, 0.5);
+    outline-offset: 2px;
+  }
+}
+
+.icon-btn {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: $muted;
+  cursor: pointer;
+  padding: 7px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s ease, color 0.15s ease;
+
+  &:focus-visible {
+    outline: 2px solid rgba(243, 147, 60, 0.5);
     outline-offset: 1px;
   }
 
   &:hover:not(:disabled) {
-    background-color: rgba(255, 255, 255, 0.22);
-  }
-
-  &:disabled {
-    opacity: 0.45;
-    cursor: default;
+    background-color: $soft;
+    color: $text;
   }
 
   svg {
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
   }
 }
-
-/* Avatar */
-.avatar {
-  position: relative;
-  flex-shrink: 0;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #fff7ed;
-  color: $accent;
-
-  svg {
-    width: 60%;
-    height: 60%;
-  }
-
-  &.large {
-    width: 38px;
-    height: 38px;
-    background: rgba(255, 255, 255, 0.2);
-    color: white;
-  }
-
-  &.small {
-    width: 28px;
-    height: 28px;
-    margin-top: 2px;
-    background: linear-gradient(135deg, #fb923c, $accent-dark);
-    color: white;
-    box-shadow: 0 2px 6px rgba(234, 88, 12, 0.3);
-
-    svg {
-      width: 15px;
-      height: 15px;
-    }
-  }
-
-  &.xl {
-    width: 60px;
-    height: 60px;
-    margin: 0 auto 14px;
-    background: linear-gradient(135deg, #fb923c, $accent-dark);
-    color: white;
-    box-shadow: 0 10px 24px -6px rgba(234, 88, 12, 0.5);
-
-    svg {
-      width: 30px;
-      height: 30px;
-    }
-  }
-}
-
 
 /* Messages */
 .messages-list {
@@ -487,23 +609,351 @@ $soft: #f3f4f6;
   }
 }
 
+/* Welcome: hero over the car photo, Quick Help / Ask a Question tabs, then a call line */
 .welcome {
-  margin: auto 0;
-  padding: 0 12px;
-  text-align: center;
+  padding: 0 2px 4px;
+  text-align: left;
 }
 
-.welcome-title {
-  font-size: 18px;
-  font-weight: 700;
+.welcome-hero {
+  position: relative;
+  min-height: 132px;
+  margin-bottom: 14px;
+  padding: 20px 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  /* Dark on the left for the text, fading into the car on the right */
+  background:
+    linear-gradient(90deg, #0d0d10 0%, #0d0d10 34%, rgba(13, 13, 16, 0.75) 52%, rgba(13, 13, 16, 0) 74%),
+    url('../../../assets/images/driver-landing/ai-assistant-hero.jpg') right center / auto 100% no-repeat,
+    #0d0d10;
+  box-shadow: 0 10px 24px -14px rgba(17, 24, 39, 0.7);
+}
+
+.hero-text {
+  position: relative;
+  max-width: 62%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-greeting {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-title {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.3px;
+  color: white;
+}
+
+.hero-bar {
+  width: 44px;
+  height: 4px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: $brand;
+}
+
+/* Quick Help / Ask a Question: a segmented control */
+.help-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 12px;
+  padding: 4px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: #eef0f3;
+}
+
+.help-tab {
+  padding: 9px 8px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
   color: $text;
-  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover:not(.active) {
+    background: rgba(255, 255, 255, 0.7);
+  }
+
+  &.active {
+    background: $brand;
+    color: white;
+    box-shadow: 0 4px 12px -6px rgba(229, 126, 34, 0.9);
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(243, 147, 60, 0.6);
+    outline-offset: 2px;
+  }
 }
 
-.welcome-text {
-  font-size: 14px;
-  line-height: 1.5;
+/* Quick Help: two columns of tiles; the main action takes the full width */
+.help-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.help-tile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  min-height: 64px;
+  padding: 10px 10px 10px 10px;
+  border: 1px solid $line;
+  border-radius: 14px;
+  background: white;
+  color: $text;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: rgba(243, 147, 60, 0.6);
+    box-shadow: 0 8px 18px -12px rgba(229, 126, 34, 0.8);
+    transform: translateY(-1px);
+
+    .tile-arrow {
+      color: $brand;
+      transform: translateX(2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(243, 147, 60, 0.6);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* An odd tile out at the end takes the full row, so the grid never has a hole */
+  &:not(.featured):last-child:nth-child(even) {
+    grid-column: 1 / -1;
+  }
+
+  &.featured {
+    grid-column: 1 / -1;
+    min-height: 68px;
+    border-color: rgba(243, 147, 60, 0.45);
+    background: linear-gradient(90deg, #fff7ed, white 70%);
+
+    .tile-icon {
+      background: $brand;
+      color: white;
+    }
+
+    .tile-label {
+      font-size: 15px;
+    }
+  }
+}
+
+.tile-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 11px;
+  background: #fff1e4;
+  color: $brand-hover;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+}
+
+.tile-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tile-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 1.25;
+  /* Two lines at most */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.tile-text .tile-label {
+  flex: none;
+}
+
+.tile-sub {
+  font-size: 12.5px;
   color: $muted;
+}
+
+.tile-progress {
+  display: block;
+  height: 4px;
+  margin-top: 6px;
+  border-radius: 999px;
+  background: #fde3c8;
+  overflow: hidden;
+}
+
+.tile-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: $brand;
+}
+
+.tile-arrow {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  color: #9ca3af;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+/* Ask a Question: the suggestions as whole questions, then a nudge to type */
+.question-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: white;
+  border: 1px solid $line;
+  border-radius: 14px;
+  overflow: hidden;
+
+  li + li {
+    border-top: 1px solid #f2f2f5;
+  }
+}
+
+.question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: none;
+  background: transparent;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+
+  svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: #c4c6cd;
+    transition: color 0.12s ease, transform 0.12s ease;
+  }
+
+  &:hover:not(:disabled) {
+    background: #fff8f1;
+    color: #c2410c;
+
+    svg {
+      color: $brand;
+      transform: translateX(2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid rgba(243, 147, 60, 0.5);
+    outline-offset: -2px;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.ask-own {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 4px 2px;
+  border: none;
+  background: none;
+  color: $muted;
+  font-size: 13px;
+  cursor: pointer;
+
+  svg {
+    width: 15px;
+    height: 15px;
+    color: $brand;
+  }
+
+  &:hover {
+    color: $text;
+  }
+}
+
+/* "Need a person? Call …" */
+.welcome-footer {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.call-line {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: $text;
+  font-size: 14px;
+  text-decoration: none;
+
+  svg {
+    width: 20px;
+    height: 20px;
+    color: $brand-hover;
+  }
+
+  strong {
+    color: $brand-hover;
+    font-weight: 700;
+  }
+
+  &:hover strong {
+    text-decoration: underline;
+  }
 }
 
 .message-row {
@@ -536,11 +986,10 @@ $soft: #f3f4f6;
 }
 
 .user-bubble {
-  background: linear-gradient(135deg, #fb923c, $accent-dark);
+  background: $brand;
   color: white;
   border-radius: 18px 18px 6px 18px;
   white-space: pre-wrap;
-  box-shadow: 0 4px 12px -4px rgba(234, 88, 12, 0.45);
 }
 
 .bot-bubble {
@@ -1354,59 +1803,46 @@ $success: #16a34a;
   object-fit: cover;
 }
 
-/* Quick replies */
+/* Quick replies: quiet outlined pills; they only take the brand colour on hover */
 .quick-reply {
-  border: 1px solid #fed7aa;
-  background: #fff7ed;
-  color: #c2410c;
+  border: 1px solid #e5e7eb;
+  background: white;
+  color: #1f2937;
   border-radius: 999px;
   padding: 7px 14px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
   &:hover:not(:disabled) {
-    background-color: $accent;
-    border-color: $accent;
-    color: white;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 10px -3px rgba(234, 88, 12, 0.5);
+    background-color: #fff8f1;
+    border-color: #fdba74;
+    color: #c2410c;
   }
 
   &:focus-visible {
-    outline: 2px solid rgba(249, 115, 22, 0.5);
+    outline: 2px solid rgba(243, 147, 60, 0.5);
     outline-offset: 2px;
   }
 
   &.subtle {
-    background: white;
-    border-color: #e5e7eb;
     color: $muted;
 
     &:hover:not(:disabled) {
       background: $soft;
       border-color: #d1d5db;
       color: $text;
-      box-shadow: none;
     }
-  }
-
-  /* Puts the question in the input to finish, rather than asking it */
-  &.prefill {
-    background: white;
-    border-style: dashed;
   }
 
   /* Opens a page, calls or emails (also used on <a> elements) */
   &.link {
-    background: white;
-    border-color: #e5e7eb;
     color: $text;
   }
 
-  /* Under an answer: a size down from the welcome's chips */
+  /* Under an answer: a size down */
   &.small {
     padding: 5px 11px;
     font-size: 12px;
@@ -1427,32 +1863,7 @@ a.quick-reply {
   }
 }
 
-/* Suggestions: what the assistant can do for this user, in the welcome and the "What can I do?" panel */
-.suggestions {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  margin-top: 16px;
-  text-align: left;
-}
-
-.suggestion-title {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: $muted;
-  margin-bottom: 6px;
-}
-
-.suggestion-icon {
-  font-size: 14px;
-  text-transform: none;
-}
-
+/* Chips under an answer */
 .suggestion-chips {
   display: flex;
   flex-wrap: wrap;
@@ -1464,97 +1875,13 @@ a.quick-reply {
   }
 }
 
-.prefill-mark {
-  opacity: 0.7;
-}
-
-/* The pinned "where to start" card: registration, approval status */
-.pinned-card {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border: none;
-  border-radius: 14px;
-  background: linear-gradient(135deg, #f3933c 0%, #c2410c 100%);
-  color: white;
-  text-align: left;
-  cursor: pointer;
-  box-shadow: 0 8px 20px -8px rgba(234, 88, 12, 0.6);
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
-
-  &:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 12px 24px -8px rgba(234, 88, 12, 0.7);
-  }
-
-  &:focus-visible {
-    outline: 2px solid rgba(249, 115, 22, 0.5);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.7;
-    cursor: not-allowed;
-  }
-}
-
-.pinned-star {
-  font-size: 18px;
-}
-
-.pinned-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pinned-title {
-  font-size: 14px;
-  font-weight: 700;
-}
-
-.pinned-sub {
-  font-size: 12px;
-  opacity: 0.9;
-}
-
-.pinned-progress {
-  display: block;
-  height: 4px;
-  margin-top: 6px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.3);
-  overflow: hidden;
-}
-
-.pinned-progress-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: white;
-}
-
-.pinned-arrow {
-  font-size: 18px;
-  font-weight: 700;
-}
-
 /* "What can I do?" panel above the input */
 .capabilities-panel {
   max-height: 45%;
   overflow-y: auto;
   padding: 12px 16px;
-  border-top: 1px solid #eceef1;
+  border-top: 1px solid $line;
   background: #f7f7f9;
-
-  .suggestions {
-    margin-top: 8px;
-  }
 }
 
 .capabilities-head {
@@ -1565,6 +1892,7 @@ a.quick-reply {
   font-size: 13px;
   line-height: 1.4;
   color: $muted;
+  margin-bottom: 10px;
 }
 
 /* Admin "/" shortcuts */
@@ -1605,12 +1933,6 @@ a.quick-reply {
 .command-label {
   font-size: 13px;
   color: $text;
-}
-
-/* "What can I do?" button next to the mic */
-.caps-btn.on {
-  background: #fff7ed;
-  color: $accent-dark;
 }
 
 /* Input */
@@ -1655,17 +1977,15 @@ a.quick-reply {
   height: 36px;
   border: none;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fb923c, $accent-dark);
+  background: $brand;
   padding: 9px;
   color: white;
   cursor: pointer;
   flex-shrink: 0;
-  box-shadow: 0 4px 10px -3px rgba(234, 88, 12, 0.55);
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: background 0.15s ease;
 
   &:hover:not(:disabled) {
-    transform: translateY(-1px);
-    box-shadow: 0 6px 14px -4px rgba(234, 88, 12, 0.65);
+    background: $brand-hover;
   }
 
   &:disabled {
@@ -1984,26 +2304,39 @@ a.quick-reply {
   .ai-fab {
     right: 16px;
     bottom: 16px;
-    height: 54px;
-    padding-right: 18px;
+    height: 48px;
+    padding: 0 16px 0 14px;
+
+    &:not(.open) {
+      width: 56px;
+      height: 56px;
+      padding: 0;
+
+      .fab-icon {
+        width: 56px;
+        height: 56px;
+      }
+
+      /* No hover on touch screens: the label would only flash on tap */
+      .fab-label {
+        display: none;
+      }
+    }
 
     &.open {
       display: none;
     }
   }
 
-  .fab-icon {
-    width: 40px;
-    height: 40px;
-  }
-
-  .fab-label {
-    font-size: 15px;
-  }
-
   .ai-teaser {
-    right: 16px;
-    bottom: 84px;
+    right: 82px;
+    bottom: 16px;
+    width: min(270px, calc(100vw - 98px));
+  }
+
+  /* Phones: the small pill would sit over page buttons; the avatar alone is enough */
+  .ai-teaser-mini {
+    display: none;
   }
 
   .disclaimer {
@@ -2032,10 +2365,12 @@ a.quick-reply {
 @media (max-width: 1024px), (hover: none) and (pointer: coarse) {
   .ai-fab.typing-hidden,
   .ai-teaser.typing-hidden,
+  .ai-teaser-mini.typing-hidden,
   /* The homepage affiliate map's bottom sheet would sit under the launcher; while it's on
      screen the sheet carries its own "Ask AI" link (home-affiliate-map), so step aside. */
   :host-context(body.limo-map-in-view) .ai-fab:not(.open),
-  :host-context(body.limo-map-in-view) .ai-teaser {
+  :host-context(body.limo-map-in-view) .ai-teaser,
+  :host-context(body.limo-map-in-view) .ai-teaser-mini {
     opacity: 0 !important;
     visibility: hidden !important;
     pointer-events: none !important;

@@ -1,12 +1,12 @@
 /**
- * What the assistant offers each kind of user: the welcome's sections, the pinned card, the admin
+ * What the assistant offers each kind of user: the welcome's main action and questions, the admin
  * "/" commands and the teaser bubble. Data only; the component picks the set for the user and page.
  *
  * Every chip's `text` is sent to limoagent as a normal message, so it must be a phrase the agent
  * routes to something it can do (checked against limoagent's matchers: quote, booking, edit booking,
  * registration, profile update, data lookups). Don't add chips for what it can't do: cancelling a
  * booking, a live hand-off to a person, or affiliate sign-up for a visitor who isn't signed in.
- * For those, link to the page that does it (BOOKINGS_PAGES, replyLinks) or show the contact buttons.
+ * For those, link to the page that does it (BOOKINGS_PAGES, replyLinks) or show the contact line.
  */
 
 export type UserType =
@@ -27,6 +27,8 @@ export interface SuggestionChip {
 	label: string;
 	text: string;
 	mode: 'send' | 'prefill';
+	/** A shorter name for the welcome's Quick Help tiles, when `label` is a whole question. */
+	short?: string;
 }
 
 /** A chip that opens a page instead of asking the assistant. */
@@ -35,25 +37,29 @@ export interface SuggestionLink {
 	url: string;
 }
 
-export interface SuggestionSection {
-	icon: string;
+/** The welcome's one big button: the thing this user most likely came to do. */
+export interface PrimaryAction {
 	title: string;
-	chips: SuggestionChip[];
-	link?: SuggestionLink;
-	/** Show the Call / Email buttons (a person, not the assistant). */
-	contact?: boolean;
-}
-
-export interface PinnedSuggestion {
-	title: string;
+	/** One short line under the title: what happens when they tap it. */
+	sub?: string;
 	chip: SuggestionChip;
 }
 
+/** A plain-text link under the questions, e.g. "Own a limo company? Become a partner". */
+export interface FooterLink extends SuggestionLink {
+	lead: string;
+}
+
+/**
+ * The welcome for one kind of user: one main action, at most three plain questions, and maybe a
+ * footer link. No headings or categories: a new visitor should see where to start at a glance.
+ */
 export interface RoleSuggestions {
-	/** Under the greeting: what the assistant can do for this user. */
+	/** Under the greeting, in plain words. */
 	subtitle: string;
-	sections: SuggestionSection[];
-	pinned?: PinnedSuggestion;
+	primary: PrimaryAction;
+	questions: SuggestionChip[];
+	link?: FooterLink;
 }
 
 export interface PageSuggestion {
@@ -61,9 +67,10 @@ export interface PageSuggestion {
 	prefix: string;
 	/** Only for these users; every user when left out. */
 	userTypes?: UserType[];
-	/** Role sections (by title) to move to the top on this page. */
-	promote?: string[];
-	section?: SuggestionSection;
+	/** Replaces the role's main action on this page. */
+	primary?: PrimaryAction;
+	/** Asked first on this page, before the role's questions. */
+	questions?: SuggestionChip[];
 }
 
 export interface AdminCommand {
@@ -91,162 +98,105 @@ export const AFFILIATE_STEPS = [
 	'Terms & Condition'
 ];
 
+/** Questions shown under the main action, at most. */
+export const MAX_QUESTIONS = 3;
+
 const send = (label: string, text = label): SuggestionChip => ({ label, text, mode: 'send' });
 const prefill = (label: string, text: string): SuggestionChip => ({ label, text, mode: 'prefill' });
+/** The same chip with a short name for its Quick Help tile. */
+const tile = (chip: SuggestionChip, short: string): SuggestionChip => ({ ...chip, short });
 
-const QUOTE_CHIP = send('Get me a quote');
-const QUOTE_TRIP_CHIP = prefill('Quote a trip: from … to …', 'Quote from ');
-const BOOK_CHIP = send('Book a ride');
-const BOOK_TRIP_CHIP = prefill('Book a ride from … to …', 'Book a ride from ');
-const EDIT_CHIP = prefill('Change a booking', 'Edit booking ');
-const CANCELLATION_CHIP = send('What is your cancellation policy?');
+const PRICE_CHIP = send('Get a price', 'Get me a quote');
+/** Without a number the agent lists the user's bookings to pick from (limoagent booking/edit.py). */
+const CHANGE_CHIP = send('Change a booking', 'Change my booking');
+const CANCELLATION_CHIP = tile(send('What is your cancellation policy?'), 'Cancellation policy');
 
-/** Reaching a person: the assistant has no live hand-off, so these call or email the team directly. */
-const SUPPORT_SECTION: SuggestionSection = { icon: '💬', title: 'Talk to a person', chips: [], contact: true };
-
-const HELP_SECTION: SuggestionSection = {
-	icon: '💬',
-	title: 'Questions & support',
-	chips: [CANCELLATION_CHIP],
-	contact: true
-};
-
-const PARTNER_SECTION: SuggestionSection = {
-	icon: '🤝',
-	title: 'Own a limo company?',
-	chips: [send('How do I become a partner?')],
-	link: { label: 'Sign up as a partner', url: '/login/driver' }
-};
-
-const REGISTRATION_SUBTITLE = 'I can finish your registration with you, step by step, right here in the chat.';
+const PARTNER_LINK: FooterLink = { lead: 'Own a limo company?', label: 'Become a partner', url: '/login/driver' };
 
 export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	guest: {
-		subtitle: 'I can quote a trip in seconds and answer questions about our rides.',
-		sections: [
-			{ icon: '💲', title: 'Prices & quotes', chips: [QUOTE_CHIP, QUOTE_TRIP_CHIP] },
-			{
-				icon: '🚘',
-				title: 'Vehicles & services',
-				chips: [send('What vehicle is best for a group of 12?'), send('Do you do airport transfers?')]
-			},
-			HELP_SECTION,
-			PARTNER_SECTION
-		]
+		subtitle: 'Tell me where you\'re going and I\'ll give you a price in seconds.',
+		primary: { title: 'Get a price', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a price', 'Get me a quote') },
+		questions: [
+			tile(send('Do you do airport transfers?'), 'Airport transfers'),
+			tile(send('Which vehicle fits a group of 12?', 'What vehicle is best for a group of 12?'), 'Group travel'),
+			CANCELLATION_CHIP
+		],
+		link: PARTNER_LINK
 	},
 	individual: {
-		subtitle: 'I can book a ride, quote a trip, and find or change your bookings.',
-		sections: [
-			{ icon: '🚘', title: 'Book a ride', chips: [BOOK_CHIP, BOOK_TRIP_CHIP, QUOTE_CHIP] },
-			{ icon: '🗓️', title: 'My rides', chips: [send('Show my upcoming rides'), send('Show my past rides'), EDIT_CHIP] },
-			HELP_SECTION
-		]
+		subtitle: 'I can book a ride, give you a price, or help with a trip you\'ve booked.',
+		primary: { title: 'Book a ride', sub: 'Tell me where and when', chip: send('Book a ride') },
+		questions: [tile(send('Show my upcoming rides'), 'My upcoming rides'), CHANGE_CHIP, PRICE_CHIP]
 	},
 	travel_agent: {
-		subtitle: 'I can book rides for your clients, quote trips, and find or change their bookings.',
-		sections: [
-			{
-				icon: '🚘',
-				title: 'Book for a client',
-				chips: [send('Book a ride for my client'), prefill('Book a client ride from … to …', 'Book a ride for my client from '), QUOTE_CHIP]
-			},
-			{ icon: '🗓️', title: 'Client trips', chips: [send('Show upcoming bookings for my clients'), EDIT_CHIP] },
-			HELP_SECTION
-		]
+		subtitle: 'I can book rides for your clients and help with trips they\'ve booked.',
+		primary: { title: 'Book for a client', sub: 'Tell me who, where and when', chip: send('Book a ride for my client') },
+		questions: [tile(send('Show my clients\' upcoming trips', 'Show upcoming bookings for my clients'), 'Clients\' trips'), CHANGE_CHIP, PRICE_CHIP]
 	},
 	sub_travel_agent: {
-		subtitle: 'I can book rides for your clients, quote trips and change bookings.',
-		sections: [
-			{ icon: '🚘', title: 'Book for a client', chips: [send('Book a ride for my client'), QUOTE_CHIP] },
-			{ icon: '✏️', title: 'Change a booking', chips: [EDIT_CHIP] },
-			HELP_SECTION
-		]
+		subtitle: 'I can book rides for your clients and change their bookings.',
+		primary: { title: 'Book for a client', sub: 'Tell me who, where and when', chip: send('Book a ride for my client') },
+		questions: [CHANGE_CHIP, PRICE_CHIP]
 	},
 	affiliate_registering: {
-		subtitle: REGISTRATION_SUBTITLE,
-		pinned: { title: 'Continue registration with AI', chip: send('Continue my registration') },
-		sections: [
-			{ icon: '📋', title: 'Registration', chips: [send('What are my next steps?')] },
-			SUPPORT_SECTION
-		]
+		subtitle: 'I can finish your registration with you, step by step, right here.',
+		primary: { title: 'Continue my registration', chip: send('Continue my registration') },
+		questions: [tile(send('What are my next steps?'), 'My next steps')]
 	},
 	affiliate_review: {
-		subtitle: 'Your registration is with our team for review. I can tell you where it stands.',
-		pinned: { title: 'Check my application status', chip: send('What is my application status?') },
-		sections: [SUPPORT_SECTION]
+		subtitle: 'Your application is with our team. I can tell you where it stands.',
+		primary: { title: 'Check my application', sub: 'See where your review stands', chip: send('What is my application status?') },
+		questions: []
 	},
 	affiliate_rejected: {
-		subtitle: 'I can tell you why your application wasn\'t approved and help you fix it.',
-		pinned: { title: 'Why was my application rejected?', chip: send('Why was my application rejected?') },
-		sections: [
-			{ icon: '📋', title: 'Registration', chips: [send('Continue my registration')] },
-			SUPPORT_SECTION
-		]
+		subtitle: 'Your application wasn\'t approved yet. I can tell you why and help you fix it.',
+		primary: { title: 'See what needs fixing', chip: send('Why was my application rejected?') },
+		questions: [send('Continue my registration')]
 	},
 	affiliate: {
-		subtitle: 'I can show your trips and earnings, and view or update your insurance policy.',
-		sections: [
-			{
-				icon: '🛡️',
-				title: 'Insurance & policy',
-				chips: [
-					send('What is my policy expiry?'),
-					prefill('Update my policy expiry date', 'Update my policy expiry date to '),
-					send('Update my insurance policy')
-				]
-			},
-			{ icon: '🗓️', title: 'Trips & earnings', chips: [send('Show my upcoming trips'), send('Show my earnings this month')] },
-			SUPPORT_SECTION
+		subtitle: 'I can show your trips and earnings, and keep your insurance up to date.',
+		primary: { title: 'Show my upcoming trips', chip: send('Show my upcoming trips') },
+		questions: [
+			tile(send('Show my earnings this month'), 'My earnings'),
+			tile(send('When does my insurance expire?', 'What is my policy expiry?'), 'Insurance expiry'),
+			tile(send('Update my insurance policy'), 'Update insurance')
 		]
 	},
 	affiliate_driver: {
 		subtitle: 'I can show your trips and answer questions about driving with us.',
-		sections: [
-			{ icon: '🗓️', title: 'My trips', chips: [send('Show my upcoming trips'), send('Show my last trip')] },
-			SUPPORT_SECTION
-		]
+		primary: { title: 'Show my upcoming trips', chip: send('Show my upcoming trips') },
+		questions: [tile(send('Show my last trip'), 'My last trip')]
 	},
 	admin: {
-		subtitle: 'I can look up bookings, accounts and affiliates, and book rides for customers. Type / for shortcuts.',
-		sections: [
-			{ icon: '⏱️', title: 'Approvals', chips: [send('Show pending affiliate approvals')] },
-			{
-				icon: '🔎',
-				title: 'Look up',
-				chips: [prefill('Find a booking', 'Show booking '), prefill('Find an account by phone', 'Find an account with phone ')]
-			},
-			{
-				icon: '🧭',
-				title: 'Operations',
-				chips: [
-					send('Which bookings need work?'),
-					send('Show upcoming bookings'),
-					prefill('Affiliates near a place', 'Show affiliates near ')
-				]
-			},
-			{ icon: '🚘', title: 'Book for a customer', chips: [send('Book a ride for a customer')] }
+		subtitle: 'I can look up bookings, accounts and affiliates. Type / for shortcuts.',
+		primary: { title: 'Bookings that need work', sub: 'Everything waiting on the team', chip: send('Which bookings need work?') },
+		questions: [
+			tile(send('Show pending affiliate approvals'), 'Affiliate approvals'),
+			prefill('Find a booking', 'Show booking '),
+			tile(send('Book a ride for a customer'), 'Book for a customer')
 		]
 	},
 	other: {
-		subtitle: 'I can quote a trip and answer questions about our rides.',
-		sections: [{ icon: '💲', title: 'Prices & quotes', chips: [QUOTE_CHIP, QUOTE_TRIP_CHIP] }, HELP_SECTION]
+		subtitle: 'I can give you a price and answer questions about our rides.',
+		primary: { title: 'Get a price', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a price', 'Get me a quote') },
+		questions: [CANCELLATION_CHIP]
 	}
 };
 
 const STEP_PAGES: PageSuggestion[] = AFFILIATE_STEPS.map((label, step) => ({
 	prefix: `/affiliate/step${step}`,
 	userTypes: ['affiliate_registering', 'affiliate_rejected'],
-	section: {
-		icon: '📍',
-		title: `This step: ${label}`,
-		chips: [send(`Help me with the ${label.toLowerCase()} step of my registration`)]
-	}
+	questions: [tile(send(`Help me with this step (${label})`, `Help me with the ${label.toLowerCase()} step of my registration`), 'Help with this step')]
 }));
 
 export const PAGE_SUGGESTIONS: PageSuggestion[] = [
 	...STEP_PAGES,
-	{ prefix: '/quotebot', promote: ['Prices & quotes', 'Book a ride', 'Book for a client'] },
-	{ prefix: '/driver-faq', userTypes: ['guest'], promote: [PARTNER_SECTION.title] }
+	{
+		prefix: '/driver-faq',
+		userTypes: ['guest'],
+		primary: { title: 'How do I become a partner?', sub: 'Join with your limo company', chip: send('How do I become a partner?') }
+	}
 ];
 
 /** Admin shortcuts: typing "/" in the input lists them. */
@@ -262,9 +212,9 @@ export const ADMIN_COMMANDS: AdminCommand[] = [
 
 /** The teaser bubble for visitors who aren't signed in; the longest matching prefix wins. */
 export const TEASERS: Teaser[] = [
-	{ prefix: '', title: 'Hi! I\'m your AI assistant ✨', text: 'Get an instant quote or ask me anything.' },
-	{ prefix: '/quotebot', title: 'Need a price? ✨', text: 'Tell me your trip and I\'ll quote it in seconds.' },
-	{ prefix: '/driver-faq', title: 'Own a limo company? ✨', text: 'Ask me how to join as a partner.' }
+	{ prefix: '', title: 'Need a ride?', text: 'Tell me where you\'re going and I\'ll give you a price in seconds.' },
+	{ prefix: '/quotebot', title: 'Need a price?', text: 'Tell me your trip and I\'ll quote it in seconds.' },
+	{ prefix: '/driver-faq', title: 'Own a limo company?', text: 'Ask me how to join as a partner.' }
 ];
 
 /** The entry of `items` whose prefix is the longest match for `url` ("" matches every page). */
@@ -312,16 +262,16 @@ export const EDIT_TYPES: UserType[] = ['individual', 'travel_agent', 'sub_travel
 const LOOKUP_TYPES: UserType[] = ['individual', 'travel_agent', 'admin', 'affiliate', 'affiliate_driver'];
 
 /** Questions about the booking a page shows (pages opened with `?bookingId=`: editor, details, invoice). */
-export function bookingSection(type: UserType, id: string): SuggestionSection | null {
+export function bookingQuestions(type: UserType, id: string): SuggestionChip[] {
 	const chips: SuggestionChip[] = [];
-	if (EDIT_TYPES.includes(type)) chips.push(send('Change this booking', `Edit booking ${id}`));
+	if (EDIT_TYPES.includes(type)) chips.push(send(`Change booking #${id}`, `Edit booking ${id}`));
 	if (LOOKUP_TYPES.includes(type)) {
-		chips.push(send('What is its status?', `What is the status of booking ${id}?`));
-		chips.push(send('Who is the driver?', `Who is the driver of booking ${id}?`));
+		chips.push(send(`Status of #${id}`, `What is the status of booking ${id}?`));
+		chips.push(send(`Who is driving #${id}?`, `Who is the driver of booking ${id}?`));
 	}
-	if (type === 'admin') chips.push(send('Affiliate payout', `What is the affiliate payout for booking ${id}?`));
-	if (type === 'affiliate') chips.push(send('My payout', `What is my payout for booking ${id}?`));
-	return chips.length ? { icon: '🧾', title: `This booking · #${id}`, chips } : null;
+	if (type === 'admin') chips.push(send(`Payout for #${id}`, `What is the affiliate payout for booking ${id}?`));
+	if (type === 'affiliate') chips.push(send(`My payout for #${id}`, `What is my payout for booking ${id}?`));
+	return chips;
 }
 
 /** Why limoagent couldn't do what was asked, from its fixed replies (prompts.py, booking/chat.py). */
@@ -360,38 +310,3 @@ export function replyLinks(type: UserType, refusal: Refusal | null, userText: st
 	}
 	return [];
 }
-
-/** The input's placeholder rotates through these: examples of what to ask (all routed like the chips). */
-export const INPUT_HINTS: Record<UserType, string[]> = {
-	guest: [
-		'Ask me anything...',
-		'Try: Quote O\'Hare to downtown Chicago, tomorrow 6pm',
-		'Try: Do you do airport transfers?',
-		'Try: What vehicle is best for a group of 12?'
-	],
-	individual: [
-		'Ask me anything...',
-		'Try: Book a ride from O\'Hare to Midway tomorrow at 9am',
-		'Try: Show my upcoming rides',
-		'Try: Get me a quote'
-	],
-	travel_agent: ['Ask me anything...', 'Try: Book a ride for my client', 'Try: Show upcoming bookings for my clients'],
-	sub_travel_agent: ['Ask me anything...', 'Try: Book a ride for my client', 'Try: Get me a quote'],
-	affiliate_registering: ['Ask me anything...', 'Try: Continue my registration', 'Try: What are my next steps?'],
-	affiliate_review: ['Ask me anything...', 'Try: What is my application status?'],
-	affiliate_rejected: ['Ask me anything...', 'Try: Why was my application rejected?'],
-	affiliate: [
-		'Ask me anything...',
-		'Try: What is my policy expiry?',
-		'Try: Show my upcoming trips',
-		'Try: Show my earnings this month'
-	],
-	affiliate_driver: ['Ask me anything...', 'Try: Show my upcoming trips'],
-	admin: [
-		'Ask me anything, or type / for shortcuts',
-		'Try: Show pending affiliate approvals',
-		'Try: Which bookings need work?',
-		'Try: Show affiliates near O\'Hare'
-	],
-	other: ['Ask me anything...', 'Try: Get me a quote']
-};

@@ -1,5 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 
+/** "Back to top": shown only once the visitor has scrolled down. (scrollDown is kept but not shown.) */
 @Component({
 	selector: 'app-scroll-to-top',
 	templateUrl: './scroll-to-top.component.html',
@@ -7,60 +8,38 @@ import { Component, HostListener, OnInit } from '@angular/core';
 })
 export class ScrollToTopComponent implements OnInit
 {
-	showScrollTop: boolean = false;
-	showScrollDown: boolean = true;
+	showScrollTop = false;
+	showScrollDown = false;
 
-	scrollTop()
+	scrollTop(): void
 	{
-		window.scrollTo({
-			top: 0,
-			behavior: "smooth" // Optional, adds smooth scrolling effect
-		  });
-		
-		// (function smoothscroll()
-		// {
-		// 	var currentScroll = document.documentElement.scrollTop || document.body.scrollTop;
-		// 	console.log(currentScroll);
-		// 	if (currentScroll > 0)
-		// 	{
-				
-		// 		// window.requestAnimationFrame(smoothscroll);
-				
-		// 	}
-		// })();
+		window.scrollTo({ top: 0, behavior: this.behavior });
 	}
 
-
-	scrollDown(){
-			window.scrollTo({
-			  top: Math.max(document.body.scrollHeight, document.documentElement.scrollHeight),
-			  behavior: "smooth" // Optional, adds smooth scrolling effect
-			});
-		// (function smoothDownScroll()
-		// {
-		// 	var currentScroll = document.documentElement.scrollTop || document.body.scrollTop;
-		// 	if (currentScroll < (document.documentElement.scrollHeight-700))
-		// 	{
-		// 		window.requestAnimationFrame(smoothDownScroll);
-		// 		window.scrollTo(0, currentScroll + ((currentScroll + 50) / 8));
-		// 	}
-		// })();
+	/** Down to the bottom of the page. */
+	scrollDown(): void
+	{
+		const bottom = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+		window.scrollTo({ top: bottom, behavior: this.behavior });
 	}
 
-	ngOnInit()
+	private get behavior(): ScrollBehavior
+	{
+		return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+	}
+
+	ngOnInit(): void
 	{
 		this.updateScrollButtons();
 	}
 
 	@HostListener('window:scroll')
 	@HostListener('window:resize')
-	updateScrollButtons()
+	updateScrollButtons(): void
 	{
 		const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
-		const threshold = 160;
-
-		// Single toggling button: down arrow near the top, up arrow once scrolled past the threshold.
-		this.showScrollTop = scrollTop > threshold;
-		this.showScrollDown = !this.showScrollTop;
+		// Back to top only once the visitor has started scrolling; nothing at the top of the page
+		this.showScrollTop = scrollTop > 300;
+		this.showScrollDown = false;
 	}
 }

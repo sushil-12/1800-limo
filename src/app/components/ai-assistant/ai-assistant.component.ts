@@ -6,21 +6,24 @@ import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
 import { AiAssistantService, AiBookingCard, AiBookingOption, AiCardRequest, AiChatMessage } from 'src/app/services/ai-assistant.service';
 import { AuthService } from 'src/app/services/auth.service';
+import { LocationContextService } from 'src/app/services/location-context.service';
 import { processingSummary } from 'src/app/services/voice/voice-mic';
 import { VoicePhase, VoiceSessionService, VoiceState } from 'src/app/services/voice/voice-session.service';
 import { CardDetails } from '../shared/new-card-form/new-card-form.component';
 import {
-	ADMIN_COMMANDS, AdminCommand, AFFILIATE_STEPS, bookingSection, CONTACT, CONTACT_PATTERN, EDIT_TYPES,
-	INPUT_HINTS, longestPrefix, PAGE_SUGGESTIONS, refusalOf, replyLinks, ROLE_SUGGESTIONS, SuggestionChip, SuggestionLink,
-	SuggestionSection, Teaser, TEASERS, UserType
+	ADMIN_COMMANDS, AdminCommand, AFFILIATE_STEPS, bookingQuestions, CONTACT, CONTACT_PATTERN, EDIT_TYPES, FooterLink,
+	longestPrefix, MAX_QUESTIONS, PAGE_SUGGESTIONS, refusalOf, replyLinks, ROLE_SUGGESTIONS, SuggestionChip, SuggestionLink,
+	Teaser, TEASERS, UserType
 } from './ai-assistant-suggestions';
 
 /** Routes that already have their own chat panel in the same corner. */
 const HIDDEN_ROUTE_PREFIXES = ['/live-ride-tracking'];
 const TEASER_DISMISSED_KEY = 'ai_assistant_teaser_dismissed';
-const TEASER_DELAY_MS = 3000;
-/** How often the input's example question changes. */
-const HINT_INTERVAL_MS = 4000;
+const TEASER_DELAY_MS = 4000;
+/** How long the full balloon stays before shrinking to the small pill. */
+const TEASER_SHRINK_MS = 15000;
+/** How long the small pill stays after the balloon shrinks, before only the avatar is left. */
+const TEASER_PILL_MS = 8000;
 /** Next steps shown under an answer, at most. */
 const MAX_FOLLOW_UPS = 3;
 /** The booking's pickup button (limoagent booking/flow.py CURRENT_LOCATION_REPLY). */
@@ -36,15 +39,31 @@ const VOICE_LABELS: Record<VoicePhase, string> = {
 	'ending': 'Saving the conversation…'
 };
 const WAVE_BARS = 32;
+/** Quick Help tile icons, by what the suggestion asks; the first match wins. */
+const TILE_ICONS: [string, RegExp][] = [
+	['steps', /registration|next steps|this step|application|fixing|rejected/],
+	['shield', /insurance|policy expiry/],
+	['policy', /cancel|policy|faq/],
+	['plane', /airport/],
+	['group', /group|approvals|clients/],
+	['money', /earning|payout|payment|billing/],
+	['edit', /change|edit|update/],
+	['search', /find|status|who is/],
+	['calendar', /upcoming|trips|rides|last trip|need work|bookings/],
+	['price', /price|quote/],
+	['car', /book|ride|driv/],
+	['person', /account|profile/]
+];
 /** Names limoapi fills in when an account has none (AuthController login): not worth greeting. */
 const PLACEHOLDER_NAMES = ['driver', 'sub admin', 'travel agent', 'sub travel agent', 'sub affiliate', 'admin'];
 
-/** The welcome: greeting, what the assistant can do for this user, and where to start. */
+/** The welcome: a greeting, one main action, a few plain questions, and maybe a footer link. */
 export interface AssistantWelcome {
 	greeting: string;
 	subtitle: string;
-	pinned?: { title: string; subtitle: string; progress: number | null; chip: SuggestionChip };
-	sections: SuggestionSection[];
+	primary: { title: string; sub: string; progress: number | null; chip: SuggestionChip };
+	questions: SuggestionChip[];
+	link?: FooterLink;
 	/** On the launcher while the chat is closed, e.g. "4/7" registration steps; `badgeTitle` explains it. */
 	badge?: string;
 	badgeTitle?: string;
@@ -99,7 +118,11 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	/** A text field elsewhere on the page has focus (on phones: the keyboard is up). */
 	pageFieldFocused = false;
 	newMessageText = '';
-	showTeaser = false;
+	/** The nudge beside the launcher: the full balloon, then a small pill for a few seconds; once per session. */
+	teaserMode: 'none' | 'full' | 'mini' = 'none';
+
+	/** The welcome's tab: Quick Help tiles, or Ask a Question. */
+	helpTab: 'quick' | 'ask' = 'quick';
 
 	/** The "What can I do?" panel, which shows the welcome's suggestions once the chat has started. */
 	showCapabilities = false;
@@ -107,15 +130,12 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	commandIndex = 0;
 	/** Replies that finished while the chat was closed: a count on the launcher. */
 	unread = 0;
-	/** Which of the user's example questions the input shows (INPUT_HINTS). */
-	hintIndex = 0;
 	readonly contact = CONTACT;
 	private currentUrl = '';
 	private welcomeKey = '';
 	private welcomeCache?: AssistantWelcome;
 	private followUpsKey = '';
 	private followUpsCache: FollowUps | null = null;
-	private hintTimer?: ReturnType<typeof setInterval>;
 	/** localStorage.currentUser as last read, and parsed: the launcher reads it on every check. */
 	private userRaw?: string | null;
 	private userParsed: any = null;
@@ -134,7 +154,8 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		private router: Router,
 		public voice: VoiceSessionService,
 		private zone: NgZone,
-		private host: ElementRef<HTMLElement>
+		private host: ElementRef<HTMLElement>,
+		private locationContext: LocationContextService
 	) { }
 
 	ngOnInit(): void {
@@ -169,18 +190,12 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			}
 		}));
 
-		if (this.userType === 'guest' && !this.teaserDismissed() && !this.assistant.messages.length) {
-			this.teaserTimer = setTimeout(() => this.showTeaser = true, TEASER_DELAY_MS);
-		}
-
-		// The input's example question changes every few seconds while the chat is open and empty.
-		// Outside Angular, so the timer only runs change detection when the text actually changes.
-		this.zone.runOutsideAngular(() => {
-			this.hintTimer = setInterval(() => {
-				if (!this.isOpen || this.newMessageText || this.voiceState.phase !== 'idle' || document.hidden) return;
-				this.zone.run(() => this.hintIndex++);
-			}, HINT_INTERVAL_MS);
-		});
+		if (this.teaserDismissed()) return;
+		this.teaserTimer = setTimeout(() => {
+			this.teaserMode = 'full';
+			this.markTeaserSeen();
+			this.teaserTimer = setTimeout(() => this.dismissTeaser(), TEASER_SHRINK_MS);
+		}, TEASER_DELAY_MS);
 	}
 
 	ngAfterViewChecked(): void {
@@ -194,7 +209,6 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	ngOnDestroy(): void {
 		this.subs.unsubscribe();
 		clearTimeout(this.teaserTimer);
-		clearInterval(this.hintTimer);
 		cancelAnimationFrame(this.waveFrame);
 		this.waveFrame = 0;
 		void this.voice.stop();
@@ -295,15 +309,26 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		} catch { /* storage blocked: the choice just isn't remembered */ }
 	}
 
-	openFromTeaser(): void {
+	/** Opens the chat from the balloon or the pill; a chip also asks its question. */
+	openFromTeaser(chip?: SuggestionChip): void {
 		this.dismissTeaser();
 		this.assistant.open();
+		if (chip) this.onChip(chip);
 	}
 
-	/** Teaser shows at most once per browser session. */
+	/** The full balloon shrinks to the small pill, which then goes too; at most once per browser session. */
 	dismissTeaser(): void {
 		clearTimeout(this.teaserTimer);
-		this.showTeaser = false;
+		this.markTeaserSeen();
+		if (this.teaserMode !== 'full') {
+			this.teaserMode = 'none';
+			return;
+		}
+		this.teaserMode = 'mini';
+		this.teaserTimer = setTimeout(() => this.teaserMode = 'none', TEASER_PILL_MS);
+	}
+
+	private markTeaserSeen(): void {
 		try { sessionStorage.setItem(TEASER_DISMISSED_KEY, '1'); } catch { }
 	}
 
@@ -439,6 +464,8 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	/**
 	 * The assistant turns "(lat, lng)" into the street address there (limoagent flow.py). Only the
 	 * coordinates are sent, and only when the user taps the button and the browser allows it.
+	 * A precise fix is tried first, then a coarse Wi-Fi/IP one (macOS often reports
+	 * kCLErrorLocationUnknown for the first), then the last position the app already knows.
 	 */
 	private sendCurrentLocation(): void {
 		this.locationError = '';
@@ -447,20 +474,38 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			return;
 		}
 		this.locating = true;
-		navigator.geolocation.getCurrentPosition(
-			position => {
-				this.locating = false;
-				const lat = position.coords.latitude.toFixed(6);
-				const lng = position.coords.longitude.toFixed(6);
-				this.assistant.send(`📍 My current location (${lat}, ${lng})`, '📍 My current location');
-			},
-			error => {
+		const send = (latitude: number, longitude: number) => this.zone.run(() => {
+			this.locating = false;
+			this.locationContext.rememberPosition(latitude, longitude);
+			this.assistant.send(
+				`📍 My current location (${latitude.toFixed(6)}, ${longitude.toFixed(6)})`, '📍 My current location');
+		});
+		const fail = (error: GeolocationPositionError) => this.locationContext.getGrantedPosition().then(known => {
+			if (known) {
+				send(known.latitude, known.longitude);
+				return;
+			}
+			this.zone.run(() => {
 				this.locating = false;
 				this.locationError = error.code === error.PERMISSION_DENIED
 					? 'Location access is blocked. Please type the pickup address.'
 					: 'Couldn\'t get your location. Please type the pickup address.';
+			});
+		});
+		navigator.geolocation.getCurrentPosition(
+			position => send(position.coords.latitude, position.coords.longitude),
+			error => {
+				if (error.code === error.PERMISSION_DENIED) {
+					fail(error);
+					return;
+				}
+				navigator.geolocation.getCurrentPosition(
+					position => send(position.coords.latitude, position.coords.longitude),
+					fail,
+					{ enableHighAccuracy: false, timeout: 15000, maximumAge: 10 * 60 * 1000 },
+				);
 			},
-			{ enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+			{ enableHighAccuracy: true, timeout: 8000, maximumAge: 60000 },
 		);
 	}
 
@@ -605,42 +650,36 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			PAGE_SUGGESTIONS.filter(p => !p.userTypes || p.userTypes.includes(type)),
 			this.currentUrl
 		);
-		const promoted = page?.promote ?? [];
 		// A page about one booking (`?bookingId=`): questions about that booking come first.
 		const bookingId = new URLSearchParams(this.currentUrl.split('?')[1]?.split('#')[0] ?? '').get('bookingId');
-		const booking = bookingId && /^\d+$/.test(bookingId) ? bookingSection(type, bookingId) : null;
-		const sections = [
-			...(booking ? [booking] : []),
-			...(page?.section ? [page.section] : []),
-			...role.sections.filter(s => promoted.includes(s.title)),
-			...role.sections.filter(s => !promoted.includes(s.title))
-		];
+		const booking = bookingId && /^\d+$/.test(bookingId) ? bookingQuestions(type, bookingId) : [];
+		const main = page?.primary ?? role.primary;
+		const questions = [...booking, ...(page?.questions ?? []), ...role.questions]
+			.filter((c, i, all) => c.text !== main.chip.text && all.findIndex(x => x.text === c.text) === i)
+			.slice(0, MAX_QUESTIONS);
 
-		let pinned: AssistantWelcome['pinned'];
+		let sub = main.sub ?? '';
+		let progress: number | null = null;
 		let badge: string | undefined;
 		let badgeTitle: string | undefined;
-		if (role.pinned) {
-			let subtitle = '';
-			let progress: number | null = null;
-			if (type === 'affiliate_registering') {
-				const total = AFFILIATE_STEPS.length;
-				const done = new Set(steps.split(',').map(s => parseInt(s, 10)).filter(n => n >= 0 && n < total));
-				const next = AFFILIATE_STEPS.findIndex((_, i) => !done.has(i));
-				progress = done.size / total;
-				subtitle = `${done.size} of ${total} steps done` + (next >= 0 ? ` · Next: ${AFFILIATE_STEPS[next]}` : '');
-				// A reminder on the launcher, on every page, until the registration is finished.
-				badge = `${done.size}/${total}`;
-				badgeTitle = `Registration: ${done.size} of ${total} steps done. Ask me to finish it with you.`;
-			}
-			pinned = { title: role.pinned.title, subtitle, progress, chip: role.pinned.chip };
+		if (type === 'affiliate_registering') {
+			const total = AFFILIATE_STEPS.length;
+			const done = new Set(steps.split(',').map(s => parseInt(s, 10)).filter(n => n >= 0 && n < total));
+			const next = AFFILIATE_STEPS.findIndex((_, i) => !done.has(i));
+			progress = done.size / total;
+			sub = `${done.size} of ${total} steps done` + (next >= 0 ? ` · Next: ${AFFILIATE_STEPS[next]}` : '');
+			// A reminder on the launcher, on every page, until the registration is finished.
+			badge = `${done.size}/${total}`;
+			badgeTitle = `Registration: ${done.size} of ${total} steps done. Ask me to finish it with you.`;
 		}
 
 		const hello = type === 'guest' ? 'Hi there' : `Good ${part}`;
 		return {
-			greeting: name ? `${hello}, ${name} 👋` : `${hello} 👋`,
+			greeting: name ? `${hello}, ${name}` : hello,
 			subtitle: role.subtitle,
-			pinned,
-			sections,
+			primary: { title: main.title, sub, progress, chip: main.chip },
+			questions,
+			link: role.link,
 			badge,
 			badgeTitle
 		};
@@ -659,23 +698,51 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		return hour < 12 ? 'morning' : hour < 17 ? 'afternoon' : 'evening';
 	}
 
-	/** The teaser for this page (visitors who aren't signed in only). */
+	/** The speech balloon for this page: greets signed-in users by name, and returning chatters as such. */
 	get teaser(): Teaser | undefined {
-		return longestPrefix(TEASERS, this.currentUrl);
+		const teaser = longestPrefix(TEASERS, this.currentUrl);
+		if (!teaser) return undefined;
+		const name = this.userType !== 'guest' ? this.firstName : '';
+		if (this.messages.length) {
+			return { ...teaser, title: name ? `Welcome back, ${name}! 👋` : 'Welcome back! 👋', text: 'Pick up where you left off, or ask me something new.' };
+		}
+		return { ...teaser, title: name ? `Hi ${name}! 👋 ${teaser.title}` : `👋 ${teaser.title}` };
 	}
 
-	/** The input's placeholder: an example question for this user, changing every few seconds. */
+	/** The Quick Help tile icon for a suggestion, from what it asks. */
+	iconFor(text: string): string {
+		const t = text.toLowerCase();
+		for (const [icon, pattern] of TILE_ICONS) if (pattern.test(t)) return icon;
+		return 'chat';
+	}
+
+	/** Ask a Question: the welcome's suggestions as whole questions (the main action last). */
+	askQuestions(w: AssistantWelcome): SuggestionChip[] {
+		return [...w.questions, w.primary.chip];
+	}
+
+	focusInput(): void {
+		this.inputBox?.nativeElement.focus();
+	}
+
+	/** Two one-tap actions in the balloon: this page's main action and its first question. */
+	get teaserChips(): SuggestionChip[] {
+		const w = this.welcome;
+		return [{ ...w.primary.chip, label: w.primary.title }, ...w.questions.slice(0, 1)];
+	}
+
+	/** The input's placeholder: plain and fixed, so it never competes with the suggestions. */
 	get placeholder(): string {
-		if (this.voiceState.phase !== 'idle') return 'Or type to go back to text...';
-		const hints = INPUT_HINTS[this.userType];
-		return hints[this.hintIndex % hints.length];
+		if (this.voiceState.phase !== 'idle') return 'Or type to go back to text…';
+		if (this.userType === 'admin') return 'Type a message, or / for shortcuts';
+		return this.messages.length ? 'Type a reply…' : 'Type your question…';
 	}
 
 	/** The launcher's label for screen readers: new replies, or the registration reminder. */
 	get launcherLabel(): string {
 		if (this.isOpen) return 'Close assistant';
-		if (this.unread) return `Ask our AI assistant (${this.unread} new ${this.unread === 1 ? 'reply' : 'replies'})`;
-		return this.welcome.badgeTitle ? `Ask our AI assistant. ${this.welcome.badgeTitle}` : 'Ask our AI assistant';
+		if (this.unread) return `Chat with us (${this.unread} new ${this.unread === 1 ? 'reply' : 'replies'})`;
+		return this.welcome.badgeTitle ? `Chat with us. ${this.welcome.badgeTitle}` : 'Chat with us';
 	}
 
 	/**
@@ -715,13 +782,11 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		const normalize = (text: string) => text.trim().toLowerCase().replace(/[?.!\s]+$/, '');
 		const asked = new Set(this.messages.filter(x => x.role === 'user').map(x => normalize(x.content)));
 		const fresh = (chip: SuggestionChip) => chip.mode === 'prefill' || !asked.has(normalize(chip.text));
-		const pool = [...(welcome.pinned ? [welcome.pinned.chip] : []), ...welcome.sections.flatMap(s => s.chips)];
+		const pool = [{ ...welcome.primary.chip, label: welcome.primary.title }, ...welcome.questions];
 
 		if (refusal === 'off_topic') {
-			// Turn "I can only help with…" into choices: the first unused chip of each section.
-			const firsts = welcome.sections.map(s => s.chips.find(fresh)).filter((c): c is SuggestionChip => !!c);
-			const chips = [...(welcome.pinned && fresh(welcome.pinned.chip) ? [welcome.pinned.chip] : []), ...firsts];
-			return { heading: 'Here\'s what I can help with:', chips: chips.slice(0, 4), links, contact, more: true };
+			// Turn "I can only help with…" into choices: what the welcome offered, minus what was asked.
+			return { heading: 'Here\'s what I can help with:', chips: pool.filter(fresh).slice(0, 4), links, contact, more: true };
 		}
 
 		// A booking just made in the chat can be changed from here. (Lookup answers get their own
@@ -811,10 +876,6 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		} catch {
 			return null;
 		}
-	}
-
-	trackByTitle(_: number, section: SuggestionSection): string {
-		return section.title;
 	}
 
 	trackByLabel(_: number, item: { label: string }): string {

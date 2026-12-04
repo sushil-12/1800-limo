@@ -1,40 +1,67 @@
-.scrollTopButton {
+/* Stacked above the AI assistant launcher (64px at right/bottom 24px), centred on it,
+   so the two floating buttons share one column and never overlap. */
+.scroll-btn {
     position: fixed;
-    bottom: 96px; // sits above the AI assistant launcher
-    right: 24px;
-    opacity: 0;
-    z-index: 0;
-    pointer-events: none;
-    transition: all .2s ease-in-out;
-}
-
-.scrollDownButton {
-    position: fixed;
-    bottom: 96px; // sits above the AI assistant launcher
-    right: 24px;
-    opacity: 0;
-    z-index: 0;
-    pointer-events: none;
-    transition: all .2s ease-in-out;
-}
-
-.show-scrollDown
-{
-    opacity: 1;
+    right: 34px;
+    bottom: 104px;
     z-index: 999;
-    pointer-events: auto;
-    transition: all .2s ease-in-out;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 2px solid #f3933c;
+    border-radius: 50%;
+    background: #111827;
+    color: #f3933c;
+    box-shadow: 0 8px 20px -6px rgba(17, 24, 39, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(8px);
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, color 0.15s ease;
+
+    svg {
+        width: 22px;
+        height: 22px;
+        transition: transform 0.2s ease;
+    }
+
+    /* Same button, arrow flipped */
+    &.down svg {
+        transform: rotate(180deg);
+    }
+
+    &.visible {
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+    }
+
+    &:hover {
+        background: #f3933c;
+        color: white;
+    }
+
+    &:focus-visible {
+        outline: 3px solid rgba(243, 147, 60, 0.45);
+        outline-offset: 3px;
+    }
 }
 
-.show-scrollTop {
-    opacity: 1;
-    z-index: 999;
-    pointer-events: auto;
-    transition: all .2s ease-in-out;
+/* Phones: the launcher is 56px at right/bottom 16px */
+@media (max-width: 640px) {
+    .scroll-btn {
+        right: 22px;
+        bottom: 84px;
+        width: 44px;
+        height: 44px;
+    }
 }
 
-
-
-.rotate-btn{
-    transform: rotate(180deg);
+@media (prefers-reduced-motion: reduce) {
+    .scroll-btn {
+        transition: none;
+    }
 }

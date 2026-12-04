@@ -2304,6 +2304,10 @@ a.quick-reply {
     height: var(--vv-height, 100%);
     max-height: none;
     border-radius: 0;
+    /* Follow the visible area (see trackViewport): stays put above the keyboard. */
+    top: var(--ai-vv-top, 0);
+    bottom: auto;
+    height: var(--ai-vv-height, 100%);
   }
 
   /* Already full-screen on phones. */

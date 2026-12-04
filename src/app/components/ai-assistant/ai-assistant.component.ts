@@ -184,6 +184,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		this.subs.add(this.assistant.prefill$.subscribe(text => this.prefillInput(text)));
 		this.subs.add(this.assistant.isOpen$.subscribe(open => {
 			this.isOpen = open;
+			this.trackViewport(open);
 			if (open) {
 				this.unread = 0;
 				this.shouldScroll = true;
@@ -235,11 +236,41 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	}
 
 	ngOnDestroy(): void {
+		this.trackViewport(false);
 		this.subs.unsubscribe();
 		clearTimeout(this.teaserTimer);
 		cancelAnimationFrame(this.waveFrame);
 		this.waveFrame = 0;
 		void this.voice.stop();
+	}
+
+	/* Phones: when the on-screen keyboard opens, iOS slides the page (and our
+	   full-screen panel with it) upward to reveal the input. Keep the panel
+	   pinned to the visible area instead, so it shrinks to sit above the
+	   keyboard rather than being pushed off the top of the screen. */
+	private viewportListener?: () => void;
+
+	private trackViewport(on: boolean): void {
+		const vv = window.visualViewport;
+		const host = this.host.nativeElement;
+		if (this.viewportListener && vv) {
+			vv.removeEventListener('resize', this.viewportListener);
+			vv.removeEventListener('scroll', this.viewportListener);
+		}
+		this.viewportListener = undefined;
+		host.style.removeProperty('--ai-vv-top');
+		host.style.removeProperty('--ai-vv-height');
+		if (!on || !vv) return;
+		const update = () => {
+			host.style.setProperty('--ai-vv-top', `${vv.offsetTop}px`);
+			host.style.setProperty('--ai-vv-height', `${vv.height}px`);
+		};
+		this.viewportListener = update;
+		this.zone.runOutsideAngular(() => {
+			vv.addEventListener('resize', update);
+			vv.addEventListener('scroll', update);
+		});
+		update();
 	}
 
 	// --- Voice ------------------------------------------------------------------------

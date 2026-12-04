@@ -1021,6 +1021,13 @@ $soft: #f3f4f6;
         text-decoration: underline;
       }
 
+      // Phone numbers and emails in a reply: clickable, but they look like the text around them
+      a.contact-link {
+        color: inherit;
+        font: inherit;
+        text-decoration: none;
+      }
+
       // "Open account →" under a looked-up record
       a.in-app-link {
         display: inline-block;
@@ -2290,8 +2297,11 @@ a.quick-reply {
   .chat-panel,
   .chat-panel.expanded {
     inset: 0;
+    /* Fit the visible area, so the on-screen keyboard doesn't cover half the chat (see trackVisualViewport) */
+    top: var(--vv-top, 0);
+    bottom: auto;
     width: 100%;
-    height: 100%;
+    height: var(--vv-height, 100%);
     max-height: none;
     border-radius: 0;
   }

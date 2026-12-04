@@ -111,7 +111,7 @@ const PRICE_CHIP = send('Get a quote', 'Get me a quote');
 const CHANGE_CHIP = send('Edit a booking', 'Edit my booking');
 const CANCELLATION_CHIP = tile(send('What is your cancellation policy?'), 'Cancellation policy');
 
-const PARTNER_LINK: FooterLink = { lead: 'Own a limo company?', label: 'Become a partner', url: '/login/driver' };
+const PARTNER_LINK: FooterLink = { lead: 'Own a limo company?', label: 'Become partner', url: '/login/driver' };
 
 export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	guest: {

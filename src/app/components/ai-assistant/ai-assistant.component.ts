@@ -190,6 +190,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 				setTimeout(() => this.inputBox?.nativeElement.focus(), 200);
 			}
 		}));
+		this.trackVisualViewport();
 
 		if (this.teaserDismissed()) return;
 		this.teaserTimer = setTimeout(() => {
@@ -205,6 +206,32 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			el.scrollTop = el.scrollHeight;
 			this.shouldScroll = false;
 		}
+	}
+
+	/**
+	 * Phones open the keyboard over the page without resizing it, so the full-screen chat stayed
+	 * full height and the browser scrolled its empty middle into view. The panel follows the
+	 * visible area instead (--vv-top / --vv-height, used by the mobile styles).
+	 */
+	private trackVisualViewport(): void {
+		const vv = window.visualViewport;
+		if (!vv) return;
+		const host = this.host.nativeElement;
+		const update = () => {
+			host.style.setProperty('--vv-top', `${vv.offsetTop}px`);
+			host.style.setProperty('--vv-height', `${vv.height}px`);
+			const list = this.messagesList?.nativeElement;
+			if (list && document.activeElement === this.inputBox?.nativeElement) list.scrollTop = list.scrollHeight;
+		};
+		this.zone.runOutsideAngular(() => {
+			vv.addEventListener('resize', update);
+			vv.addEventListener('scroll', update);
+		});
+		this.subs.add(() => {
+			vv.removeEventListener('resize', update);
+			vv.removeEventListener('scroll', update);
+		});
+		update();
 	}
 
 	ngOnDestroy(): void {
@@ -916,7 +943,17 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>')
 			// In-app pages (e.g. an account the admin looked up) open in this tab, see onMessageClick.
 			.replace(/\[([^\]]+)\]\((\/(?!\/)[^\s)]*)\)/g, '<a href="$2" class="in-app-link">$1</a>')
-			.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+			.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>')
+			// Emails and phone numbers become mailto:/tel: links, outside the links made above.
+			.split(/(<a\b[^>]*>.*?<\/a>)/)
+			.map((part, i) => i % 2 ? part : part
+				.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, email => `<a href="mailto:${email}" class="contact-link">${email}</a>`)
+				.replace(/(?:\+?1[-.\s])?\(?\b\d{3}\)?[-.\s]\d{3,4}[-.\s]\d{3,4}\b/g, phone => {
+					const digits = phone.replace(/\D/g, '');
+					if (digits.length !== 10 && !(digits.length === 11 && digits.startsWith('1'))) return phone;
+					return `<a href="tel:+${digits.length === 10 ? '1' : ''}${digits}" class="contact-link">${phone}</a>`;
+				}))
+			.join('');
 
 		// Numbered items keep their numbers: booking menus are answered by typing the number.
 		const out: string[] = [];

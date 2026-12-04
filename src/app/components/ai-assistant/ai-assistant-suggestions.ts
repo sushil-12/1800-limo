@@ -166,7 +166,7 @@ export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	affiliate_driver: {
 		subtitle: 'I can show your trips and answer questions about driving with us.',
 		primary: { title: 'Show my upcoming trips', chip: send('Show my upcoming trips') },
-		questions: [tile(send('Show my last trip'), 'My last trip')]
+		questions: [tile(send('Show my past trip'), 'My past trip')]
 	},
 	admin: {
 		subtitle: 'I can look up bookings, accounts and affiliates. Type / for shortcuts.',

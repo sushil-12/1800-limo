@@ -33,14 +33,16 @@
 							autocomplete="off">
 					</div>
 					<button type="button" class="lm-locate-btn" *ngIf="!geoPlace" (click)="useMyLocation()"
-						[disabled]="locating" [attr.aria-busy]="locating">
+						[disabled]="locating" [attr.aria-busy]="locating"
+						[attr.aria-label]="locating ? 'Locating…' : 'Use my current location'"
+						[attr.data-tooltip]="locating ? 'Locating…' : 'Use my current location'">
 						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
 							stroke-linecap="round" aria-hidden="true">
 							<circle cx="12" cy="12" r="7"></circle>
 							<circle cx="12" cy="12" r="2.5" fill="currentColor"></circle>
 							<path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
 						</svg>
-						<span>{{ locating ? 'Locating…' : 'Use my location' }}</span>
+						<span class="lm-locate-text">{{ locating ? 'Locating…' : 'Use my location' }}</span>
 					</button>
 					<button type="button" class="lm-icon-btn" *ngIf="geoPlace" (click)="clearGeoSearch()"
 						aria-label="Clear pickup">

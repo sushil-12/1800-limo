@@ -588,7 +588,7 @@ function installGmpAttachShadowPatch(): void {
 				padding: 0 !important;
 				color: #000 !important;
 			}
-			input{padding-right:18px !important;},
+			input{padding-right:var(--pac-input-padding-right, 18px) !important;},
 			[role="option"],
 			.suggestion-item,
 			.text-content,

@@ -836,6 +836,91 @@ $panel-w: 460px;
 		background: #D7D7D7;
 	}
 
+	// Pickup: the Places widget spans the whole field (its mobile dropdown is sized
+	// from the widget's box), and the locate / clear icon sits inside it on the right.
+	.lm-field {
+		position: relative;
+	}
+
+	.lm-field-input {
+		position: absolute;
+		inset: -1px; // cover the field border so the dropdown lines up with the field edges
+		height: auto;
+
+		::ng-deep gmp-place-autocomplete {
+			--pac-input-padding-right: 48px; // keep typed text clear of the icon
+		}
+	}
+
+	.lm-locate-btn,
+	.lm-icon-btn {
+		position: absolute;
+		top: 50%;
+		right: 6px;
+		margin-top: -18px;
+		z-index: 2;
+	}
+
+	.lm-locate-btn {
+		width: 36px;
+		height: 36px;
+		padding: 0;
+		justify-content: center;
+		border-radius: 50%;
+
+		.lm-locate-text {
+			display: none;
+		}
+
+		// Tooltip (the label is hidden, so name the action on hover / focus / tap).
+		&::after {
+			content: attr(data-tooltip);
+			position: absolute;
+			right: 0;
+			bottom: calc(100% + 8px);
+			padding: 6px 10px;
+			border-radius: 6px;
+			background: $ink;
+			color: #fff;
+			font-size: 12px;
+			font-weight: 500;
+			line-height: 16px;
+			white-space: nowrap;
+			pointer-events: none;
+			opacity: 0;
+			transform: translateY(4px);
+			transition: opacity 0.15s ease, transform 0.15s ease;
+			z-index: 5;
+		}
+
+		&::before {
+			content: '';
+			position: absolute;
+			right: 13px;
+			bottom: calc(100% + 3px);
+			border: 5px solid transparent;
+			border-top-color: $ink;
+			border-bottom: 0;
+			pointer-events: none;
+			opacity: 0;
+			transform: translateY(4px);
+			transition: opacity 0.15s ease, transform 0.15s ease;
+			z-index: 5;
+		}
+
+		&:hover::after,
+		&:hover::before,
+		&:focus-visible::after,
+		&:focus-visible::before,
+		&:active::after,
+		&:active::before,
+		&:disabled::after,
+		&:disabled::before {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
 	.lm-block {
 		padding: 0 16px 14px;
 
@@ -882,8 +967,13 @@ $panel-w: 460px;
 		padding-right: 16px;
 	}
 
+	// Scroll the partner list inside the sheet instead of stretching the page.
+	// The cut-off last row shows there is more to scroll.
 	.lm-list {
-		overflow: visible;
+		max-height: 340px;
+		overflow-y: auto;
+		overscroll-behavior: auto; // let the page keep scrolling once the list ends
+		-webkit-overflow-scrolling: touch;
 		padding: 0 6px 6px;
 	}
 

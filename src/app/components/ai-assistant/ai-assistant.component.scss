@@ -146,16 +146,16 @@ $soft: #f3f4f6;
 /* "AI" chip on the avatar */
 .fab-ai-chip {
   position: absolute;
-  right: -4px;
-  bottom: 2px;
-  padding: 1px 6px;
+  right: -6px;
+  bottom: 0;
+  padding: 2px 9px;
   border: 2px solid white;
   border-radius: 999px;
   background: #111827;
   color: $brand;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
-  line-height: 14px;
+  line-height: 18px;
   letter-spacing: 0.04em;
 }
 

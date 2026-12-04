@@ -106,9 +106,9 @@ const prefill = (label: string, text: string): SuggestionChip => ({ label, text,
 /** The same chip with a short name for its Quick Help tile. */
 const tile = (chip: SuggestionChip, short: string): SuggestionChip => ({ ...chip, short });
 
-const PRICE_CHIP = send('Get a price', 'Get me a quote');
+const PRICE_CHIP = send('Get a quote', 'Get me a quote');
 /** Without a number the agent lists the user's bookings to pick from (limoagent booking/edit.py). */
-const CHANGE_CHIP = send('Change a booking', 'Change my booking');
+const CHANGE_CHIP = send('Edit a booking', 'Edit my booking');
 const CANCELLATION_CHIP = tile(send('What is your cancellation policy?'), 'Cancellation policy');
 
 const PARTNER_LINK: FooterLink = { lead: 'Own a limo company?', label: 'Become a partner', url: '/login/driver' };
@@ -116,23 +116,23 @@ const PARTNER_LINK: FooterLink = { lead: 'Own a limo company?', label: 'Become a
 export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	guest: {
 		subtitle: 'Tell me where you\'re going and I\'ll give you a price in seconds.',
-		primary: { title: 'Get a price', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a price', 'Get me a quote') },
+		primary: { title: 'Get a Quote', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a quote', 'Get me a quote') },
 		questions: [
 			tile(send('Do you do airport transfers?'), 'Airport transfers'),
-			tile(send('Which vehicle fits a group of 12?', 'What vehicle is best for a group of 12?'), 'Group travel'),
+			tile(send('Which vehicle fits a group of 12?', 'Which vehicle is best for a group of 12?'), 'Group travel'),
 			CANCELLATION_CHIP
 		],
 		link: PARTNER_LINK
 	},
 	individual: {
 		subtitle: 'I can book a ride, give you a price, or help with a trip you\'ve booked.',
-		primary: { title: 'Book a ride', sub: 'Tell me where and when', chip: send('Book a ride') },
-		questions: [tile(send('Show my upcoming rides'), 'My upcoming rides'), CHANGE_CHIP, PRICE_CHIP]
+		primary: { title: 'My upcoming rides', sub: 'See the trips you\'ve booked', chip: send('Show my upcoming rides') },
+		questions: [tile(send('Book a ride'), 'Book a ride'), CHANGE_CHIP, PRICE_CHIP]
 	},
 	travel_agent: {
 		subtitle: 'I can book rides for your clients and help with trips they\'ve booked.',
-		primary: { title: 'Book for a client', sub: 'Tell me who, where and when', chip: send('Book a ride for my client') },
-		questions: [tile(send('Show my clients\' upcoming trips', 'Show upcoming bookings for my clients'), 'Clients\' trips'), CHANGE_CHIP, PRICE_CHIP]
+		primary: { title: 'Clients\' upcoming trips', sub: 'See the trips your clients have booked', chip: send('Show my clients\' upcoming trips', 'Show upcoming bookings for my clients') },
+		questions: [tile(send('Book a ride for my client'), 'Book for a client'), CHANGE_CHIP, PRICE_CHIP]
 	},
 	sub_travel_agent: {
 		subtitle: 'I can book rides for your clients and change their bookings.',
@@ -179,7 +179,7 @@ export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	},
 	other: {
 		subtitle: 'I can give you a price and answer questions about our rides.',
-		primary: { title: 'Get a price', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a price', 'Get me a quote') },
+		primary: { title: 'Get a Quote', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a quote', 'Get me a quote') },
 		questions: [CANCELLATION_CHIP]
 	}
 };
@@ -279,7 +279,7 @@ export type Refusal = 'off_topic' | 'sign_in' | 'change_elsewhere' | 'book_elsew
 
 const REFUSALS: [RegExp, Refusal][] = [
 	[/^Sorry, I can only help with 1800Limo questions/i, 'off_topic'],
-	[/^Please sign in to (?:book a ride|change a booking) from the chat/i, 'sign_in'],
+	[/^Please sign in to (?:book a ride|edit a booking) from the chat/i, 'sign_in'],
 	[/^I can[’']t change bookings in this chat|^Bookings can[’']t be changed from the chat|^Changing a booking from the chat isn[’']t available/i, 'change_elsewhere'],
 	[/^Rides can[’']t be booked from the chat|^Booking from the chat isn[’']t available/i, 'book_elsewhere']
 ];

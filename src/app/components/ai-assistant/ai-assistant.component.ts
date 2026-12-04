@@ -51,7 +51,8 @@ const TILE_ICONS: [string, RegExp][] = [
 	['search', /find|status|who is/],
 	['calendar', /upcoming|trips|rides|last trip|need work|bookings/],
 	['price', /price|quote/],
-	['car', /book|ride|driv/],
+	['book', /book/],
+	['car', /ride|driv/],
 	['person', /account|profile/]
 ];
 /** Names limoapi fills in when an account has none (AuthController login): not worth greeting. */
@@ -673,7 +674,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			badgeTitle = `Registration: ${done.size} of ${total} steps done. Ask me to finish it with you.`;
 		}
 
-		const hello = type === 'guest' ? 'Hi there' : `Good ${part}`;
+		const hello = type === 'guest' ? '' : `Good ${part}`;
 		return {
 			greeting: name ? `${hello}, ${name}` : hello,
 			subtitle: role.subtitle,

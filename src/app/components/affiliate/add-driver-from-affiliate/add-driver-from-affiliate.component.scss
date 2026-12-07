@@ -237,3 +237,341 @@
 .vehtype_extintwrap .row{
 	align-items: center !important;
 }
+/* ================= Driver document upload cards ================= */
+$doc-navy: #16244a;
+$doc-blue: #2563eb;
+$doc-line: #e3e8f0;
+$doc-muted: #5b6477;
+$doc-red: #d92d20;
+
+/* Two columns whenever each card can get ≥ 380px, otherwise one full-width
+   column — works regardless of whether the sidebar is showing. */
+.doc-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+	gap: 16px;
+}
+
+.doc-card {
+	display: flex;
+	flex-direction: column;
+	background: #fff;
+	border: 1px solid $doc-line;
+	border-radius: 12px;
+	padding: 14px 16px;
+	box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+	transition: border-color 0.2s, box-shadow 0.2s;
+	container-type: inline-size;
+	min-width: 0;
+
+	&--invalid {
+		border-color: rgba($doc-red, 0.55);
+		box-shadow: 0 0 0 3px rgba($doc-red, 0.08);
+	}
+
+	&__head {
+		display: flex;
+		gap: 10px;
+		align-items: flex-start;
+	}
+
+	&__icon {
+		flex: none;
+		width: 34px;
+		height: 34px;
+		border-radius: 50%;
+		background: #eef3fb;
+		display: grid;
+		place-items: center;
+
+		svg {
+			width: 17px;
+			height: 17px;
+			fill: $doc-blue;
+		}
+	}
+
+	&__title {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 600;
+		color: $doc-navy;
+		line-height: 1.3;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 4px 6px;
+	}
+
+	&__tag-group {
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		white-space: nowrap;
+	}
+
+	&__tag {
+		font-size: 11.5px;
+		font-weight: 500;
+		color: $doc-blue;
+		background: #e8f0fe;
+		border-radius: 999px;
+		padding: 1px 8px;
+	}
+
+	&__sub {
+		margin: 2px 0 0;
+		font-size: 12.5px;
+		color: $doc-muted;
+	}
+
+	&__body {
+		flex: 1;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 20px;
+		margin: 14px 0;
+	}
+
+	&__frame {
+		display: block;
+		flex: none;
+		margin: 0;
+		border-radius: 10px;
+		border: 1px solid #d8e2f1;
+		background: #eef3fb;
+		overflow: hidden;
+		cursor: pointer;
+		transition: border-color 0.2s;
+
+		img {
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			display: block;
+		}
+
+		&:hover {
+			border-color: $doc-blue;
+		}
+
+		&--portrait {
+			width: 116px;
+			aspect-ratio: 1 / 1;
+		}
+
+		&--card {
+			width: 174px;
+			aspect-ratio: 3 / 2;
+		}
+
+		&--filled {
+			background: #fff;
+			object-fit: cover;
+		}
+
+		&--card.doc-card__frame--filled {
+			object-fit: contain;
+		}
+	}
+
+	&--invalid &__frame {
+		border-color: rgba($doc-red, 0.6);
+	}
+
+	&__tips {
+		list-style: none;
+		margin: 0;
+		padding: 0 0 0 20px;
+		border-left: 1px solid $doc-line;
+
+		li {
+			position: relative;
+			padding-left: 24px;
+			font-size: 13px;
+			color: #2d3648;
+			line-height: 1.35;
+
+			& + li {
+				margin-top: 8px;
+			}
+
+			&::before {
+				content: "";
+				position: absolute;
+				left: 0;
+				top: 50%;
+				width: 16px;
+				height: 16px;
+				margin-top: -8px;
+				border-radius: 50%;
+				background: #8a93a5 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round' d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 11px no-repeat;
+			}
+		}
+	}
+
+	&__actions {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 10px;
+		flex-wrap: wrap;
+	}
+
+	&__input {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	&__buttons {
+		display: flex;
+		gap: 8px;
+		flex-wrap: wrap;
+	}
+
+	&__hint {
+		font-size: 11.5px;
+		color: #7a8294;
+	}
+
+	&__error {
+		margin-top: 8px;
+		text-align: center;
+		font-size: 12.5px;
+		color: $doc-red;
+	}
+}
+
+.doc-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 7px;
+	height: 36px;
+	padding: 0 14px;
+	margin: 0;
+	border-radius: 8px;
+	font-size: 13.5px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.2s, box-shadow 0.2s;
+	user-select: none;
+	white-space: nowrap;
+
+	svg {
+		width: 16px;
+		height: 16px;
+		fill: currentColor;
+	}
+
+	&--primary {
+		background: $doc-navy;
+		color: #fff;
+		border: 0;
+		box-shadow: 0 2px 6px rgba($doc-navy, 0.18);
+
+		&:hover,
+		&:focus-visible {
+			background: lighten($doc-navy, 8%);
+			color: #fff;
+		}
+	}
+
+	&--ghost {
+		background: #fff;
+		color: $doc-navy;
+		border: 1px solid #cfd6e2;
+
+		&:hover {
+			background: #f4f6fa;
+		}
+	}
+
+	&:focus-visible {
+		outline: 3px solid rgba($doc-blue, 0.35);
+		outline-offset: 2px;
+	}
+}
+
+/* ---- Card-width responsive rules (container queries on .doc-card) ---- */
+
+/* Wide cards (large desktop, iPad Pro landscape single column): bigger preview */
+@container (min-width: 620px) {
+	.doc-card__frame--portrait {
+		width: 140px;
+	}
+
+	.doc-card__frame--card {
+		width: 210px;
+	}
+
+	.doc-card__body {
+		gap: 28px;
+	}
+}
+
+/* Narrow cards (phones, split columns on small tablets): stack the preview
+   above the tips and make the buttons full width. */
+@container (max-width: 440px) {
+	.doc-card__body {
+		flex-direction: column;
+		gap: 14px;
+	}
+
+	.doc-card__frame--portrait {
+		width: 132px;
+	}
+
+	.doc-card__frame--card {
+		width: min(100%, 240px);
+	}
+
+	.doc-card__tips {
+		border-left: 0;
+		padding: 12px 0 0;
+		border-top: 1px solid $doc-line;
+		width: 100%;
+		display: grid;
+		grid-template-columns: 1fr;
+		justify-items: start;
+		max-width: 260px;
+		margin: 0 auto;
+	}
+
+	.doc-card__actions {
+		flex-direction: column;
+		align-items: stretch;
+		gap: 6px;
+	}
+
+	.doc-card__buttons {
+		flex-wrap: nowrap;
+
+		.doc-btn {
+			flex: 1;
+			height: 40px;
+		}
+
+		.doc-btn--ghost {
+			flex: 0 0 auto;
+		}
+	}
+
+	.doc-card__hint {
+		text-align: center;
+	}
+}
+
+@media (max-width: 575px) {
+	.doc-card {
+		padding: 14px;
+	}
+
+	.doc-card__title {
+		font-size: 14.5px;
+	}
+}

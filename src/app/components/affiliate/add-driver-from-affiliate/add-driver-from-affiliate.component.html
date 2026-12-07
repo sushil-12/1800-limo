@@ -188,141 +188,109 @@
 		</p>
 
 		<div class="field-group">
-			<div class="vehtype_extintwrap">
-				<div class="row">
-					<div class="col-md-4" *ngIf="DriverImage; else noDriverImage">
-						<div class="vehtype_extint_potrait">
-							<div style="display: flex;flex-direction: column;align-items: center;">
-								<p>Driver - Head and Shoulder <span class="optionalTextStyle">(portrait) </span> <span
-										class="asterisk">*</span></p>
-								<img src="{{DriverImage}}" (click)="showImageInModal(DriverImage)" tabindex="-1">
-								<ul class="mt-3">
-									<li>
-										<a class="custom-arrow-clockwise-button"
-											(click)="fetchImageBlob(DriverImage ,'DriverImage',DriverImageId)">
-											<i class="bi bi-arrow-clockwise"></i>rotate</a>
-									</li>
-									<li>
-										<button class="changeuploaded" tabindex="1">
-											<input type="file"
-												(change)="vehicleOfficialImagesChange($event,'DriverImage',DriverImageId)"
-												tabindex="-1" accept="image/jpeg, image/png">
-											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-												<path fill="none" d="M0 0h24v24H0V0z" />
-												<circle cx="12" cy="12" r="3" />
-												<path
-													d="M20 4h-3.17l-1.24-1.35c-.37-.41-.91-.65-1.47-.65H9.88c-.56 0-1.1.24-1.48.65L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
-											</svg>
-											Change
-										</button>
-									</li>
-								</ul>
-							</div>
+			<div class="doc-grid">
+				<!-- ===== Driver portrait ===== -->
+				<div class="doc-card" [class.doc-card--invalid]="submittedForm && f.DriverImage.errors?.required">
+					<div class="doc-card__head">
+						<span class="doc-card__icon" aria-hidden="true">
+							<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" /><path d="M3.5 21c.6-4.6 4-7.3 8.5-7.3s7.9 2.7 8.5 7.3z" /></svg>
+						</span>
+						<div>
+							<h3 class="doc-card__title">
+								Driver Head and Shoulder
+								<span class="doc-card__tag-group"><span class="doc-card__tag">Portrait</span><span class="asterisk">*</span></span>
+							</h3>
+							<p class="doc-card__sub">Upload a clear photo of the driver (head and shoulders).</p>
 						</div>
 					</div>
-					<ng-template #noDriverImage>
-						<div class="col-md-4">
-							<div class="vehtype_extint_potrait">
-								<div style="display: flex;flex-direction: column;align-items: center;">
-									<p [class.ng-invalid]="submittedForm && f.DriverImage.errors?.required">Driver - Head
-										and Shoulder <span class="optionalTextStyle">(portrait) </span> <span
-											class="asterisk">*</span></p>
-									<div class="emptyImage">
-										<img src="../../../../assets/images/empty_image_potrait.png" tabindex="-1" />
-									</div>
-									<ul class="mt-3">
-										<li>
-											<button class="adduploaded" tabindex="1">
-												<input type="file"
-													(change)="vehicleOfficialImagesChange($event,'DriverImage',DriverImageId)"
-													tabindex="-1" accept="image/jpeg, image/png">
-												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-													<path fill="none" d="M0 0h24v24H0V0z" />
-													<circle cx="12" cy="12" r="3" />
-													<path
-														d="M20 4h-3.17l-1.24-1.35c-.37-.41-.91-.65-1.47-.65H9.88c-.56 0-1.1.24-1.48.65L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
-												</svg>
-												Add
-											</button>
-										</li>
-									</ul>
-								</div>
-								<div *ngIf="submittedForm && f.DriverImage.errors"
-									class="text-danger margin-bottom-thin my-mat-hint text-center mb-4">
-									<div *ngIf="f.DriverImage.errors.required">
-										The Driver - Head and Shoulder (portrait) is required.
-									</div>
-								</div>
-							</div>
-						</div>
-					</ng-template>
 
-					<div class="col-md-4" *ngIf="DriverLicense; else noDriverLicense">
-						<div class="vehtype_extint">
-							<div>
-								<p>Driver / Chauffeur License <span class="optionalTextStyle">(Front) </span><span
-										class="asterisk">*</span></p>
-								<img src="{{DriverLicense}}" (click)="showImageInModal(DriverLicense)" tabindex="-1">
-								<ul class="mt-3">
-									<li>
-										<a class="custom-arrow-clockwise-button"
-											(click)="fetchImageBlob(DriverLicense ,'DriverLicense',DriverLicenseId)">
-											<i class="bi bi-arrow-clockwise"></i>rotate</a>
-									</li>
-									<li>
-										<button class="changeuploaded" tabindex="1">
-											<input type="file"
-												(change)="vehicleOfficialImagesChange($event,'DriverLicense',DriverLicenseId)"
-												tabindex="-1" accept="image/jpeg, image/png">
-											<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-												<path fill="none" d="M0 0h24v24H0V0z" />
-												<circle cx="12" cy="12" r="3" />
-												<path
-													d="M20 4h-3.17l-1.24-1.35c-.37-.41-.91-.65-1.47-.65H9.88c-.56 0-1.1.24-1.48.65L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
-											</svg>
-											Change
-										</button>
-									</li>
-								</ul>
-							</div>
+					<div class="doc-card__body">
+						<img *ngIf="DriverImage; else portraitEmpty" class="doc-card__frame doc-card__frame--portrait doc-card__frame--filled"
+							[src]="DriverImage" alt="Driver portrait" (click)="showImageInModal(DriverImage)" />
+						<ng-template #portraitEmpty>
+							<label class="doc-card__frame doc-card__frame--portrait" for="driverImageInput">
+								<img src="../../../../assets/images/doc-placeholder-portrait.jpg" alt="Example head and shoulders photo" />
+							</label>
+						</ng-template>
+						<ul class="doc-card__tips">
+							<li>Clear, well-lit photo</li>
+							<li>Head and shoulders visible</li>
+							<li>No sunglasses or hats</li>
+						</ul>
+					</div>
+
+					<div class="doc-card__actions">
+						<input id="driverImageInput" type="file" class="doc-card__input" accept="image/jpeg, image/png"
+							(change)="vehicleOfficialImagesChange($event,'DriverImage',DriverImageId)" />
+						<div class="doc-card__buttons">
+							<label for="driverImageInput" class="doc-btn doc-btn--primary" tabindex="0"
+								(keydown.enter)="driverImageLabel.click()" #driverImageLabel>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" /></svg>
+								{{ DriverImage ? 'Change Photo' : 'Upload Photo' }}
+							</label>
+							<button *ngIf="DriverImage" type="button" class="doc-btn doc-btn--ghost"
+								(click)="fetchImageBlob(DriverImage, 'DriverImage', DriverImageId)">
+								<i class="bi bi-arrow-clockwise"></i> Rotate
+							</button>
+						</div>
+						<small class="doc-card__hint">JPG or PNG</small>
+					</div>
+
+					<div *ngIf="submittedForm && f.DriverImage.errors?.required" class="doc-card__error">
+						Required — please upload the driver's photo.
+					</div>
+				</div>
+
+				<!-- ===== Driver license (front) ===== -->
+				<div class="doc-card" [class.doc-card--invalid]="submittedForm && f.DriverLicense.errors?.required">
+					<div class="doc-card__head">
+						<span class="doc-card__icon" aria-hidden="true">
+							<svg viewBox="0 0 24 24"><path d="M3 5h18a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v10h18V7zm2.5 2h5v6h-5zm7 1h6v1.6h-6zm0 3h4.5v1.6h-4.5z" /></svg>
+						</span>
+						<div>
+							<h3 class="doc-card__title">
+								Driver / Chauffeur License
+								<span class="doc-card__tag-group"><span class="doc-card__tag">Front</span><span class="asterisk">*</span></span>
+							</h3>
+							<p class="doc-card__sub">Upload a clear image of the driver's license (front side).</p>
 						</div>
 					</div>
-					<ng-template #noDriverLicense>
-						<div class="col-md-4">
-							<div class="vehtype_extint">
-								<div>
-									<p [class.ng-invalid]="submittedForm && f.DriverLicense.errors?.required">Driver /
-										Chauffeur License <span class="optionalTextStyle">(Front) </span> <span
-											class="asterisk">*</span></p>
-									<div class="emptyImage">
-										<img src="../../../../assets/images/empty-image.png" tabindex="-1" />
-									</div>
-									<ul class="mt-3">
-										<li>
-											<button class="adduploaded" tabindex="1">
-												<input type="file"
-													(change)="vehicleOfficialImagesChange($event,'DriverLicense',DriverLicenseId)"
-													tabindex="-1" accept="image/jpeg, image/png">
-												<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
-													<path fill="none" d="M0 0h24v24H0V0z" />
-													<circle cx="12" cy="12" r="3" />
-													<path
-														d="M20 4h-3.17l-1.24-1.35c-.37-.41-.91-.65-1.47-.65H9.88c-.56 0-1.1.24-1.48.65L7.17 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 13c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z" />
-												</svg>
-												Add
-											</button>
-										</li>
-									</ul>
-								</div>
-								<div *ngIf="submittedForm && f.DriverLicense.errors"
-									class="text-danger margin-bottom-thin my-mat-hint text-center mb-4">
-									<div *ngIf="f.DriverLicense.errors.required">
-										The Driver / Chauffeur License (Front) is required.
-									</div>
-								</div>
-							</div>
+
+					<div class="doc-card__body">
+						<img *ngIf="DriverLicense; else licenseEmpty" class="doc-card__frame doc-card__frame--card doc-card__frame--filled"
+							[src]="DriverLicense" alt="Driver license front" (click)="showImageInModal(DriverLicense)" />
+						<ng-template #licenseEmpty>
+							<label class="doc-card__frame doc-card__frame--card" for="driverLicenseInput">
+								<img src="../../../../assets/images/doc-placeholder-license.jpg" alt="Example driver license" />
+							</label>
+						</ng-template>
+						<ul class="doc-card__tips">
+							<li>Clear and readable</li>
+							<li>All four corners visible</li>
+							<li>No glare or blur</li>
+						</ul>
+					</div>
+
+					<div class="doc-card__actions">
+						<input id="driverLicenseInput" type="file" class="doc-card__input" accept="image/jpeg, image/png"
+							(change)="vehicleOfficialImagesChange($event,'DriverLicense',DriverLicenseId)" />
+						<div class="doc-card__buttons">
+							<label for="driverLicenseInput" class="doc-btn doc-btn--primary" tabindex="0"
+								(keydown.enter)="driverLicenseLabel.click()" #driverLicenseLabel>
+								<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM14 13v4h-4v-4H7l5-5 5 5h-3z" /></svg>
+								{{ DriverLicense ? 'Change License' : 'Upload License' }}
+							</label>
+							<button *ngIf="DriverLicense" type="button" class="doc-btn doc-btn--ghost"
+								(click)="fetchImageBlob(DriverLicense, 'DriverLicense', DriverLicenseId)">
+								<i class="bi bi-arrow-clockwise"></i> Rotate
+							</button>
 						</div>
-					</ng-template>
+						<small class="doc-card__hint">JPG or PNG</small>
+					</div>
+
+					<div *ngIf="submittedForm && f.DriverLicense.errors?.required" class="doc-card__error">
+						Required — please upload the front of the license.
+					</div>
 				</div>
 			</div>
 		</div>

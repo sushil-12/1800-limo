@@ -227,13 +227,13 @@ export function longestPrefix<T extends { prefix: string }>(items: T[], url: str
 
 /** How to reach a person: what limoagent's support answers give (chat_service.CONTACT_LINE). */
 export const CONTACT = {
-	phone: '1-800-546-6266',
-	tel: 'tel:+18005466266',
+	phone: '+1-708-205-6607',
+	tel: 'tel:+17082056607',
 	email: 'info@1800limo.com'
 };
 
 /** A reply with the contact details in it: they become Call / Email buttons. */
-export const CONTACT_PATTERN = /info@1800limo\.com|800[-.\s]?546[-.\s]?6266|800[-.\s]?5466[-.\s]?266/i;
+export const CONTACT_PATTERN = /info@1800limo\.com|708[-.\s]?205[-.\s]?6607|800[-.\s]?546[-.\s]?6266|800[-.\s]?5466[-.\s]?266/i;
 
 /** Each user's bookings page, where bookings are also changed and cancelled. */
 export const BOOKINGS_PAGES: Partial<Record<UserType, SuggestionLink>> = {

@@ -523,6 +523,24 @@ $panel-w: 460px;
 	display: flex;
 	flex-direction: column;
 	border-top: 1px solid $border;
+
+	// The "no partner nearby" message takes most of the fixed-height panel, which would
+	// squeeze the list (flex: 1, min-height: 0) down to nothing. Scroll the whole area instead.
+	@media (min-width: $desktop) {
+		&.is-fallback {
+			overflow-y: auto;
+			overscroll-behavior: contain;
+
+			.lm-message {
+				flex-shrink: 0;
+			}
+
+			.lm-list {
+				flex: 0 0 auto;
+				overflow: visible;
+			}
+		}
+	}
 }
 
 .lm-summary {

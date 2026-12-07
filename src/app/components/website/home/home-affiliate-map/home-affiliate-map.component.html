@@ -109,7 +109,7 @@
 			</div>
 
 			<!-- Results area -->
-			<div class="lm-results">
+			<div class="lm-results" [class.is-fallback]="geoPlace && geoMeta?.fallback">
 				<ng-container *ngIf="dataError; else notDataError">
 					<div class="lm-message">
 						<h3 class="lm-h3">We couldn't load our partner list.</h3>

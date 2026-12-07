@@ -1,5 +1,5 @@
-<!-- "Back to top", centred above the AI assistant: hidden at the top of the page,
-     shown once the visitor has scrolled down (the down-arrow state is kept but unused) -->
+<!-- Centred above the AI assistant: down arrow near the top of the page,
+     flips to "Back to top" once the visitor has scrolled down -->
 <button type="button" class="scroll-btn" [class.visible]="showScrollTop || showScrollDown" [class.down]="showScrollDown"
         (click)="showScrollDown ? scrollDown() : scrollTop()"
         [attr.aria-label]="showScrollDown ? 'Scroll down' : 'Back to top'"

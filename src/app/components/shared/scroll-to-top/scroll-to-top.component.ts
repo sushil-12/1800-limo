@@ -1,6 +1,6 @@
 import { Component, HostListener, OnInit } from '@angular/core';
 
-/** "Back to top": shown only once the visitor has scrolled down. (scrollDown is kept but not shown.) */
+/** One floating button: "Scroll down" near the top of the page, "Back to top" once scrolled. */
 @Component({
 	selector: 'app-scroll-to-top',
 	templateUrl: './scroll-to-top.component.html',
@@ -31,6 +31,8 @@ export class ScrollToTopComponent implements OnInit
 	ngOnInit(): void
 	{
 		this.updateScrollButtons();
+		// The page is often still short on init (content not rendered yet); re-check once it has grown
+		setTimeout(() => this.updateScrollButtons(), 800);
 	}
 
 	@HostListener('window:scroll')
@@ -38,8 +40,10 @@ export class ScrollToTopComponent implements OnInit
 	updateScrollButtons(): void
 	{
 		const scrollTop = window.pageYOffset || document.documentElement.scrollTop || 0;
-		// Back to top only once the visitor has started scrolling; nothing at the top of the page
+		const pageHeight = Math.max(document.body.scrollHeight, document.documentElement.scrollHeight);
+		const canScroll = pageHeight - window.innerHeight > 300;
+		// One button: down arrow near the top of the page, up arrow once scrolled past the threshold
 		this.showScrollTop = scrollTop > 300;
-		this.showScrollDown = false;
+		this.showScrollDown = !this.showScrollTop && canScroll;
 	}
 }

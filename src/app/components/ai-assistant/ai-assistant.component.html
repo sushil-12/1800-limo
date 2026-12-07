@@ -25,7 +25,7 @@
           [attr.aria-label]="launcherLabel" [title]="!isOpen && !unread && welcome.badgeTitle ? welcome.badgeTitle : ''"
           [attr.aria-expanded]="isOpen">
     <!-- New replies while the chat was closed; otherwise a registration reminder ("4/7") -->
-    <span *ngIf="!isOpen && (unread || welcome.badge)" class="fab-badge" [class.unread]="unread" aria-hidden="true">{{ unread || welcome.badge }}</span>
+    <!-- <span *ngIf="!isOpen && (unread || welcome.badge)" class="fab-badge" [class.unread]="unread" aria-hidden="true">{{ unread || welcome.badge }}</span> -->
     <span class="fab-icon" aria-hidden="true">
       <ng-container *ngIf="!isOpen">
         <img class="fab-avatar" src="assets/images/driver-landing/ai-assistant.png" alt="">

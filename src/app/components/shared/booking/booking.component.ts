@@ -350,7 +350,6 @@ export class BookingComponent implements OnInit, OnDestroy {
 	quoteLoading: boolean = false;
 	confirmMsg: any;
 	hasConfirmed24HourWarning: boolean = false;
-	hasConfirmedPastBookingWarning: boolean = false;
 	pendingSubmitPreview?: boolean;
 	booking_data: any;
 	// Bumped on explicit vehicle/affiliate picks so rates-form re-fetches even when
@@ -8122,47 +8121,33 @@ export class BookingComponent implements OnInit, OnDestroy {
 	}
 
 	/**
-	 * Admins may book in the past (past-date validation is skipped for them), but
-	 * they get a confirmation popup first. True when the pickup (or the return leg
-	 * of a round trip) is before now.
+	 * Admin-only: true when a pickup the admin just picked (outbound, or the return leg
+	 * of a round trip) is before now. Only legs whose date/time control is dirty count,
+	 * so loading an existing past booking for edit (a programmatic patch) stays silent.
+	 * Non-admins are blocked by validatePastDateTime() instead.
 	 */
 	isAdminPastBooking(): boolean {
 		if (!this.isAdminMode || !this.BookingForm) return false;
 		const now = moment();
-		const startOfToday = moment().startOf('day');
 		const timeFormats = ['YYYY-MM-DD hh:mm A', 'YYYY-MM-DD HH:mm', 'YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD h:mm A', 'YYYY-MM-DD h:mm a', 'YYYY-MM-DD hh:mm a'];
 
 		const isLegInPast = (dateControl: string, timeControl: string): boolean => {
-			const dateValue = this.BookingForm.get(dateControl)?.value;
-			const timeValue = this.BookingForm.get(timeControl)?.value;
+			const dateCtrl = this.BookingForm.get(dateControl);
+			const timeCtrl = this.BookingForm.get(timeControl);
+			if (!dateCtrl?.dirty && !timeCtrl?.dirty) return false;
+			const dateValue = dateCtrl?.value;
+			const timeValue = timeCtrl?.value;
 			if (!dateValue) return false;
 			const dateStr = typeof dateValue === 'string' ? dateValue : moment(dateValue).format('YYYY-MM-DD');
 			const day = moment(dateStr, 'YYYY-MM-DD').startOf('day');
-			if (day.isValid() && day.isBefore(startOfToday)) return true;
+			if (day.isValid() && day.isBefore(moment().startOf('day'))) return true;
 			if (!timeValue) return false;
 			const dateTime = moment(`${dateStr} ${timeValue}`, timeFormats);
 			return dateTime.isValid() && dateTime.isBefore(now);
 		};
 
-		if (isLegInPast('pickup_date', 'pickup_time')) return true;
-		return this.Form?.service_type?.value === 'round_trip' && isLegInPast('return_pickup_date', 'return_pickup_time');
-	}
-
-	/** Past-booking popup (admin): proceed with the submit that was held back. */
-	onConfirmPastBooking() {
-		this.hasConfirmedPastBookingWarning = true;
-		$('#pastBookingModal').modal('hide');
-		if (this.pendingSubmitPreview !== undefined) {
-			const previewMode = this.pendingSubmitPreview;
-			this.pendingSubmitPreview = undefined;
-			this.submitForm(previewMode);
-		}
-	}
-
-	onCancelPastBooking() {
-		this.hasConfirmedPastBookingWarning = false;
-		this.pendingSubmitPreview = undefined;
-		$('#pastBookingModal').modal('hide');
+		return isLegInPast('pickup_date', 'pickup_time')
+			|| (this.Form?.service_type?.value === 'round_trip' && isLegInPast('return_pickup_date', 'return_pickup_time'));
 	}
 
 	/** Check if the new booking pickup datetime (or return leg) is within 24 hours from system_time (current datetime). */
@@ -8200,7 +8185,6 @@ export class BookingComponent implements OnInit, OnDestroy {
 	/** Schedule 24-hour warning check after form value changes settle (avoiding race conditions when multiple date/time fields update in sequence). */
 	schedule24HourWarningCheck() {
 		this.hasConfirmed24HourWarning = false;
-		this.hasConfirmedPastBookingWarning = false;
 		if (this.check24HourTimeout) {
 			clearTimeout(this.check24HourTimeout);
 		}
@@ -8211,6 +8195,10 @@ export class BookingComponent implements OnInit, OnDestroy {
 
 	/** Check 24-hour warning and show modal if booking is scheduled within 24 hours. */
 	checkAndShow24HourWarning(): boolean {
+		if (this.isAdminPastBooking()) {
+			$('#pastBookingModal').modal('show');
+			return true;
+		}
 		if (this.isBookingWithin24Hours()) {
 			$('#within24HoursModal').modal('show');
 			return true;
@@ -8543,12 +8531,6 @@ export class BookingComponent implements OnInit, OnDestroy {
 		// Master vehicles have no affiliate — keep affiliate_id empty (set by
 		// onQuoteVehicleSelected/setValueByBookNow) instead of stamping the
 		// subscriber's own account_id on the booking.
-		if (this.isAdminPastBooking() && !this.hasConfirmedPastBookingWarning) {
-			this.pendingSubmitPreview = preview;
-			$('#pastBookingModal').modal('show');
-			return;
-		}
-
 		if (this.isBookingWithin24Hours() && !this.hasConfirmed24HourWarning) {
 			this.pendingSubmitPreview = preview;
 			$('#within24HoursModal').modal('show');

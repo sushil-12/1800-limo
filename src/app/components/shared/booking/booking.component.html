@@ -4829,15 +4829,12 @@
 			</div>
 			<div class="modal-body text-center py-3">
 				<p class="mb-0 font-weight-bold">
-					The pickup date/time for this booking is in the past. Are you sure you want to continue?
+					The pickup date/time you selected is in the past. Please make sure this is correct before continuing.
 				</p>
 			</div>
 			<div class="modal-footer justify-content-center">
-				<button type="button" class="bk-btn bk-btn--secondary" (click)="onCancelPastBooking()">
-					Cancel
-				</button>
-				<button type="button" class="bk-btn bk-btn--primary" (click)="onConfirmPastBooking()">
-					Proceed
+				<button type="button" class="bk-btn bk-btn--primary" data-dismiss="modal">
+					OK
 				</button>
 			</div>
 		</div>

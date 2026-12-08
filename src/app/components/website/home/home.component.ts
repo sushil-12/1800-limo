@@ -2497,20 +2497,25 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 		const stops = this.getExtraStops(isReturn);
 		const emptyIdx = stops.findIndex(s => !s.address || !s.address.trim());
 		if (emptyIdx !== -1) {
-			const selector = isReturn ? '.return-extra-stop-input' : '.extra-stop-input';
-			setTimeout(() => {
-				const inputs = document.querySelectorAll<HTMLInputElement>(selector);
-				const target = inputs[emptyIdx];
-				if (target) {
-					target.focus();
-					target.scrollIntoView({ behavior: 'smooth', block: 'center' });
-				}
-			});
+			this.focusExtraStopInput(emptyIdx, isReturn);
 			return;
 		}
 		stops.push({ address: '', latitude: 0, longitude: 0 });
 		this.refreshExtraStopAutocompletes(isReturn);
 		this.persistQuoteBotState();
+		// Put the cursor in the new stop's field once *ngFor has rendered it.
+		this.focusExtraStopInput(stops.length - 1, isReturn);
+	}
+
+	private focusExtraStopInput(index: number, isReturn: boolean) {
+		const selector = isReturn ? '.return-extra-stop-input' : '.extra-stop-input';
+		setTimeout(() => {
+			const target = document.querySelectorAll<HTMLInputElement>(selector)[index];
+			if (target) {
+				target.focus();
+				target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+			}
+		});
 	}
 
 	removeExtraStop(index: number, isReturn: boolean = false) {

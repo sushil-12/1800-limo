@@ -350,6 +350,7 @@ export class BookingComponent implements OnInit, OnDestroy {
 	quoteLoading: boolean = false;
 	confirmMsg: any;
 	hasConfirmed24HourWarning: boolean = false;
+	hasConfirmedPastBookingWarning: boolean = false;
 	pendingSubmitPreview?: boolean;
 	booking_data: any;
 	// Bumped on explicit vehicle/affiliate picks so rates-form re-fetches even when
@@ -7124,6 +7125,17 @@ export class BookingComponent implements OnInit, OnDestroy {
 
 
 
+	/** "Add stop" button: append a stop, then put the cursor in its address field. */
+	onAddStopClick(is_return: boolean = false) {
+		this.addExtraStop(is_return);
+		// Wait for *ngFor to render the new input before focusing it.
+		setTimeout(() => {
+			const inputs = is_return ? this.returnExtraStopInputs : this.extraStopInputs;
+			const input = inputs?.last?.nativeElement as HTMLInputElement | undefined;
+			input?.focus();
+		});
+	}
+
 	addExtraStop(is_return: boolean = false) {
 		// console.log('Adding Extra Stop ...')
 		if (is_return) {
@@ -8109,6 +8121,50 @@ export class BookingComponent implements OnInit, OnDestroy {
 		}
 	}
 
+	/**
+	 * Admins may book in the past (past-date validation is skipped for them), but
+	 * they get a confirmation popup first. True when the pickup (or the return leg
+	 * of a round trip) is before now.
+	 */
+	isAdminPastBooking(): boolean {
+		if (!this.isAdminMode || !this.BookingForm) return false;
+		const now = moment();
+		const startOfToday = moment().startOf('day');
+		const timeFormats = ['YYYY-MM-DD hh:mm A', 'YYYY-MM-DD HH:mm', 'YYYY-MM-DD HH:mm:ss', 'YYYY-MM-DD h:mm A', 'YYYY-MM-DD h:mm a', 'YYYY-MM-DD hh:mm a'];
+
+		const isLegInPast = (dateControl: string, timeControl: string): boolean => {
+			const dateValue = this.BookingForm.get(dateControl)?.value;
+			const timeValue = this.BookingForm.get(timeControl)?.value;
+			if (!dateValue) return false;
+			const dateStr = typeof dateValue === 'string' ? dateValue : moment(dateValue).format('YYYY-MM-DD');
+			const day = moment(dateStr, 'YYYY-MM-DD').startOf('day');
+			if (day.isValid() && day.isBefore(startOfToday)) return true;
+			if (!timeValue) return false;
+			const dateTime = moment(`${dateStr} ${timeValue}`, timeFormats);
+			return dateTime.isValid() && dateTime.isBefore(now);
+		};
+
+		if (isLegInPast('pickup_date', 'pickup_time')) return true;
+		return this.Form?.service_type?.value === 'round_trip' && isLegInPast('return_pickup_date', 'return_pickup_time');
+	}
+
+	/** Past-booking popup (admin): proceed with the submit that was held back. */
+	onConfirmPastBooking() {
+		this.hasConfirmedPastBookingWarning = true;
+		$('#pastBookingModal').modal('hide');
+		if (this.pendingSubmitPreview !== undefined) {
+			const previewMode = this.pendingSubmitPreview;
+			this.pendingSubmitPreview = undefined;
+			this.submitForm(previewMode);
+		}
+	}
+
+	onCancelPastBooking() {
+		this.hasConfirmedPastBookingWarning = false;
+		this.pendingSubmitPreview = undefined;
+		$('#pastBookingModal').modal('hide');
+	}
+
 	/** Check if the new booking pickup datetime (or return leg) is within 24 hours from system_time (current datetime). */
 	isBookingWithin24Hours(): boolean {
 		if (this.isAdminMode) return false;
@@ -8144,6 +8200,7 @@ export class BookingComponent implements OnInit, OnDestroy {
 	/** Schedule 24-hour warning check after form value changes settle (avoiding race conditions when multiple date/time fields update in sequence). */
 	schedule24HourWarningCheck() {
 		this.hasConfirmed24HourWarning = false;
+		this.hasConfirmedPastBookingWarning = false;
 		if (this.check24HourTimeout) {
 			clearTimeout(this.check24HourTimeout);
 		}
@@ -8486,6 +8543,12 @@ export class BookingComponent implements OnInit, OnDestroy {
 		// Master vehicles have no affiliate — keep affiliate_id empty (set by
 		// onQuoteVehicleSelected/setValueByBookNow) instead of stamping the
 		// subscriber's own account_id on the booking.
+		if (this.isAdminPastBooking() && !this.hasConfirmedPastBookingWarning) {
+			this.pendingSubmitPreview = preview;
+			$('#pastBookingModal').modal('show');
+			return;
+		}
+
 		if (this.isBookingWithin24Hours() && !this.hasConfirmed24HourWarning) {
 			this.pendingSubmitPreview = preview;
 			$('#within24HoursModal').modal('show');

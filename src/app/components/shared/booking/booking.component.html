@@ -1740,7 +1740,7 @@
 				<!-- Add Stop sits under the finished route: a new stop lands just before the
 				     drop-off, which is where it reads as going. -->
 				<div class="bk-route-footer">
-					<button type="button" class="bk-add-stop" (click)="addExtraStop(false)">
+					<button type="button" class="bk-add-stop" (click)="onAddStopClick(false)">
 						<i class="fa fa-plus" aria-hidden="true"></i>
 						<span *ngIf="!willNextStopConvertToCharterTour">Add stop</span>
 						<span *ngIf="willNextStopConvertToCharterTour">Add stop - switches this booking to Charter/Tour</span>
@@ -3796,7 +3796,7 @@
 				<!-- Add Stop sits under the finished route: a new stop lands just before the
 				     drop-off, which is where it reads as going. -->
 				<div class="bk-route-footer">
-					<button type="button" class="bk-add-stop" (click)="addExtraStop(true)">
+					<button type="button" class="bk-add-stop" (click)="onAddStopClick(true)">
 						<i class="fa fa-plus" aria-hidden="true"></i>
 						Add stop
 					</button>
@@ -4811,6 +4811,32 @@
 			</div>
 			<div class="modal-footer justify-content-center">
 				<button type="button" class="bk-btn bk-btn--primary" data-dismiss="modal" (click)="onConfirm24HourBooking()">
+					Proceed
+				</button>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="modal fade" id="pastBookingModal" tabindex="-1" role="dialog" aria-labelledby="pastBookingModalLabel"
+	data-backdrop="static" data-keyboard="false" aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content">
+			<div class="modal-header pb-0 d-flex justify-content-center">
+				<h5 class="modal-title font-weight-bold text-danger" id="pastBookingModalLabel">
+					Warning: Pickup Date/Time Is in the Past
+				</h5>
+			</div>
+			<div class="modal-body text-center py-3">
+				<p class="mb-0 font-weight-bold">
+					The pickup date/time for this booking is in the past. Are you sure you want to continue?
+				</p>
+			</div>
+			<div class="modal-footer justify-content-center">
+				<button type="button" class="bk-btn bk-btn--secondary" (click)="onCancelPastBooking()">
+					Cancel
+				</button>
+				<button type="button" class="bk-btn bk-btn--primary" (click)="onConfirmPastBooking()">
 					Proceed
 				</button>
 			</div>

@@ -1486,6 +1486,18 @@
 	</div>
 </section>
 
+<!-- ===== AFFILIATES MAP SECTION ===== -->
+<section class="affiliates-map-section">
+	<div class="container-fluid">
+		<div class="affiliates-map-inner">
+			<h2 class="section-title text-center mb-2">Chauffeurs <span>Near You</span></h2>
+			<p class="affiliates-map-lede text-center">Every pin is a local operator in our network. We start with the ones
+				closest to you; change the pickup to check any other city.</p>
+			<app-home-affiliate-map (quoteRequested)="scrollToQuoteForm()"></app-home-affiliate-map>
+		</div>
+	</div>
+</section>
+
 <!-- ===== BLOG SLIDER SECTION ===== -->
 <section class="blog-preview-section py-5" *ngIf="blogPosts?.length > 0 || blogLoading">
 	<div class="container-fluid">
@@ -1581,19 +1593,7 @@
 	</div>
 </section>
 
-<!-- ===== AFFILIATES MAP SECTION ===== -->
-<section class="affiliates-map-section">
-	<div class="container-fluid">
-		<div class="affiliates-map-inner">
-			<h2 class="section-title text-center mb-2">Chauffeurs <span>Near You</span></h2>
-			<p class="affiliates-map-lede text-center">Every pin is a local operator in our network. We start with the ones
-				closest to you; change the pickup to check any other city.</p>
-			<app-home-affiliate-map (quoteRequested)="scrollToQuoteForm()"></app-home-affiliate-map>
-		</div>
-	</div>
-</section>
-
-<section class="how-it-works-section">
+<!-- <section class="how-it-works-section">
 	<div class="container-fluid">
 		<h2 class="section-title text-center mb-4">How <span>1-800-LIMO<sub>&bull;</sub>COM</span> Works</h2>
 
@@ -1663,7 +1663,7 @@
 
 		</div>
 	</div>
-</section>
+</section> -->
 
 <!-- DRIVE WITH US -->
 <section class="drive-with-us-section">
@@ -1671,7 +1671,7 @@
 		<div class="drive-with-us-card">
 			<div class="row no-gutters align-items-center">
 				<div class="col-lg-6 drive-with-us-image">
-					<img src="assets/images/driver-landing/hero-chauffeur.webp"
+					<img src="assets/images/driver-landing/hero-chauffeur2.webp"
 						alt="Chauffeur driving for 1-800-LIMO.COM" class="img-fluid" loading="lazy">
 				</div>
 				<div class="col-lg-6 drive-with-us-content">

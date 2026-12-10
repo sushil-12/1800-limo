@@ -358,10 +358,11 @@
           <span class="tile-label">{{ chip.short || chip.label }}</span>
           <svg class="tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
-        <button *ngIf="w.link as link" type="button" class="help-tile" (click)="openLink(link.url)" [title]="link.lead">
+        <button *ngIf="w.partner as chip" type="button" class="help-tile"
+                (click)="onChip(chip)" [disabled]="isStreaming" [title]="chip.label">
           <span class="tile-icon"><ng-container *ngTemplateOutlet="tileIcon; context: { $implicit: 'partner' }"></ng-container></span>
-          <span class="tile-label">{{ link.label }}</span>
-          <svg class="tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+          <span class="tile-label">{{ chip.short || chip.label }}</span>
+          <svg class="tile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6" /></svg>
         </button>
       </div>
 

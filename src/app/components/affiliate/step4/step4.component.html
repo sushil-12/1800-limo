@@ -8,9 +8,12 @@
 				One driver is all you need to get through steps 4 and 5 — add the rest whenever you like.
 			</p>
 		</div>
-		<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
-			<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-		</button>
+		<div class="step-head-actions">
+			<app-ai-step-help [step]="4"></app-ai-step-help>
+			<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+			</button>
+		</div>
 	</div>
 
 	<div class="step-notice step-notice--warn">

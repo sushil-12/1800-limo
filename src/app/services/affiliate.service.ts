@@ -319,12 +319,11 @@ export class AffiliateService {
 	//vehicle rates 
 	getVehicleInfo(vehicleId, relative_vehicle_id: any = null) {
 		if (relative_vehicle_id) {
-			return this.httpClient.get(this.serverUrl + `get-vehicle-info/${vehicleId}?relative_vehicle_id=${relative_vehicle_id}`);
-
+			return this.httpClient.get(this.serverUrl + `get-vehicle-info/${vehicleId}?relative_vehicle_id=${relative_vehicle_id}&v1=0`);
 		}
 		else {
 
-			return this.httpClient.get(this.serverUrl + 'get-vehicle-info/' + vehicleId);
+			return this.httpClient.get(this.serverUrl + `get-vehicle-info/${vehicleId}?v1=0`);
 		}
 	}
 	addVehicleRates(data) {

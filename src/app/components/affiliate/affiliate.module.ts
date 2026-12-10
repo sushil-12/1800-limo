@@ -28,6 +28,7 @@ import { Step3Component } from './step3/step3.component';
 import { Step4Component } from './step4/step4.component';
 import { Step5Component } from './step5/step5.component';
 import { Step6Component } from './step6/step6.component';
+import { AiStepHelpButtonComponent } from './ai-step-help-button/ai-step-help-button.component';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { AddDriverFromAffiliateComponent } from './add-driver-from-affiliate/add-driver-from-affiliate.component';
 import { AddVehicleFromAffiliateComponent } from './add-vehicle-from-affiliate/add-vehicle-from-affiliate.component';
@@ -73,6 +74,7 @@ import { QuillModule } from 'ngx-quill';
 		Step4Component,
 		Step5Component,
 		Step6Component,
+		AiStepHelpButtonComponent,
 		AddDriverFromAffiliateComponent,
 		AddVehicleFromAffiliateComponent,
 		MyBookingsComponent,

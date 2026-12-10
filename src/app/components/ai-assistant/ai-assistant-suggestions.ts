@@ -45,11 +45,6 @@ export interface PrimaryAction {
 	chip: SuggestionChip;
 }
 
-/** A plain-text link under the questions, e.g. "Own a limo company? Become a partner". */
-export interface FooterLink extends SuggestionLink {
-	lead: string;
-}
-
 /**
  * The welcome for one kind of user: one main action, at most three plain questions, and maybe a
  * footer link. No headings or categories: a new visitor should see where to start at a glance.
@@ -59,7 +54,8 @@ export interface RoleSuggestions {
 	subtitle: string;
 	primary: PrimaryAction;
 	questions: SuggestionChip[];
-	link?: FooterLink;
+	/** One more Quick Help tile after the questions, e.g. "Travel partner" for visitors. */
+	partner?: SuggestionChip;
 }
 
 export interface PageSuggestion {
@@ -106,23 +102,28 @@ const prefill = (label: string, text: string): SuggestionChip => ({ label, text,
 /** The same chip with a short name for its Quick Help tile. */
 const tile = (chip: SuggestionChip, short: string): SuggestionChip => ({ ...chip, short });
 
-const PRICE_CHIP = send('Get a quote', 'Get me a quote');
+/** Answered in the chat itself with One-Way / Round-Trip / Charter badges (LOCAL_ANSWERS). */
+export const TRANSFER_QUESTION_TEXT = 'What transfer services do you offer?';
+
+const PRICE_CHIP =send('Get a quote', 'Get me a quote');
 /** Without a number the agent lists the user's bookings to pick from (limoagent booking/edit.py). */
 const CHANGE_CHIP = send('Edit a booking', 'Edit my booking');
 const CANCELLATION_CHIP = tile(send('What is your cancellation policy?'), 'Cancellation policy');
 
-const PARTNER_LINK: FooterLink = { lead: 'Own a limo company?', label: 'Become partner', url: '/login/driver' };
+/** Answered in the chat itself with Transportation Provider / Travel Planner badges (LOCAL_ANSWERS). */
+export const TRAVEL_PARTNER_QUESTION_TEXT = 'How can I become a travel partner?';
+const TRAVEL_PARTNER_CHIP = tile(send(TRAVEL_PARTNER_QUESTION_TEXT), 'Travel partner');
 
 export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	guest: {
 		subtitle: 'Tell me where you\'re going and I\'ll give you a price in seconds.',
 		primary: { title: 'Get a Quote', sub: 'Pickup, drop-off and time is all I need', chip: send('Get a quote', 'Get me a quote') },
 		questions: [
-			tile(send('Do you do airport transfers?'), 'Airport transfers'),
-			tile(send('Which vehicle fits a group of 12?', 'Which vehicle is best for a group of 12?'), 'Group travel'),
+			tile(send(TRANSFER_QUESTION_TEXT), 'Choose Your Transfer'),
+			tile(send('Which vehicles are best for group travel?'), 'Group travel'),
 			CANCELLATION_CHIP
 		],
-		link: PARTNER_LINK
+		partner: TRAVEL_PARTNER_CHIP
 	},
 	individual: {
 		subtitle: 'I can book a ride, give you a price, or help with a trip you\'ve booked.',
@@ -170,11 +171,11 @@ export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 	},
 	admin: {
 		subtitle: 'I can look up bookings, accounts and affiliates. Type / for shortcuts.',
-		primary: { title: 'Bookings that need work', sub: 'Everything waiting on the team', chip: send('Which bookings need work?') },
+		primary: { title: 'Bookings Requiring Attention', chip: send('Show me bookings requiring attention') },
 		questions: [
 			tile(send('Show pending affiliate approvals'), 'Affiliate approvals'),
-			prefill('Find a booking', 'Show booking '),
-			tile(send('Book a ride for a customer'), 'Book for a customer')
+			tile(send('Show pending travel agent approvals'), 'Travel agent approvals'),
+			tile(prefill('Show a booking', 'Show a booking'), 'Show booking')
 		]
 	},
 	other: {
@@ -187,7 +188,8 @@ export const ROLE_SUGGESTIONS: Record<UserType, RoleSuggestions> = {
 const STEP_PAGES: PageSuggestion[] = AFFILIATE_STEPS.map((label, step) => ({
 	prefix: `/affiliate/step${step}`,
 	userTypes: ['affiliate_registering', 'affiliate_rejected'],
-	questions: [tile(send(`Help me with this step (${label})`, `Help me with the ${label.toLowerCase()} step of my registration`), 'Help with this step')]
+	// Answered in the chat with a menu (fill the form, one field, a question): ai-step-help.ts.
+	questions: [tile(send(`Help me with this step (${label})`, 'Help me with this step'), 'Help with this step')]
 }));
 
 export const PAGE_SUGGESTIONS: PageSuggestion[] = [
@@ -198,6 +200,76 @@ export const PAGE_SUGGESTIONS: PageSuggestion[] = [
 		primary: { title: 'How do I become a partner?', sub: 'Join with your limo company', chip: send('How do I become a partner?') }
 	}
 ];
+
+/**
+ * A question the chat answers by itself, with badges under the answer; each badge asks limoagent.
+ * `replyType` marks the answer so its badges come back when the chat is reopened.
+ */
+export interface LocalAnswer {
+	replyType: string;
+	reply: string;
+	chips: SuggestionChip[];
+	/** Badges that open a page instead of asking limoagent (e.g. sign-up, which it can't do for visitors). */
+	links?: SuggestionLink[];
+	matches: (type: UserType, text: string) => boolean;
+}
+
+/**
+ * "Show me bookings requiring attention" (admin). Pending ones are upcoming (they still need
+ * confirming); rejected and finalized ones are all of them, newest pickup first.
+ */
+export const ATTENTION_CHIPS: SuggestionChip[] = [
+	send('Pending', 'Show upcoming pending bookings'),
+	send('Rejected', 'Show the rejected bookings'),
+	send('Finalized', 'Show the finalized bookings')
+];
+const ATTENTION_QUESTION = /\bbookings?\b.*\b(?:requir\w*|need\w*|want\w*)\s+(?:your\s+|my\s+)?attention\b/i;
+
+/**
+ * "What transfer services do you offer?". Each badge starts a quote with the trip type already
+ * set: limoagent reads "one-way", "round-trip" and "charter" from the message (booking/parse.py).
+ */
+/** "How can I become a travel partner?" (visitors): sign-up happens on the website, not in the chat. */
+const TRAVEL_PARTNER_QUESTION = /\btravel\s+partners?\b|\bpartner(?:ship)?\s+with\s+(?:you|us|1800\s*limo)\b/i;
+
+const TRANSFER_QUESTION = /\b(?:transfer|trip|ride|service)\s+(?:services?|options?|types?)\b|\b(?:types?|kinds?)\s+of\s+(?:transfers?|trips?|rides?)\b/i;
+
+export const LOCAL_ANSWERS: LocalAnswer[] = [
+	{
+		replyType: 'attention',
+		reply: 'Which bookings do you want to see?',
+		chips: ATTENTION_CHIPS,
+		matches: (type, text) => type === 'admin' && ATTENTION_QUESTION.test(text)
+	},
+	{
+		replyType: 'transfer_services',
+		reply: 'We offer different transfer options to suit your travel needs:\n\n'
+			+ '- **One-Way:** Pickup to destination.\n'
+			+ '- **Round-Trip:** Outward and return journey.\n'
+			+ '- **Charter:** Vehicle booking on hourly basis.',
+		chips: [
+			send('One-Way', 'Get me a quote for a one-way trip'),
+			send('Round-Trip', 'Get me a quote for a round-trip'),
+			send('Charter', 'Get me a quote for an hourly charter')
+		],
+		matches: (_type, text) => TRANSFER_QUESTION.test(text)
+	},
+	{
+		replyType: 'travel_partner',
+		reply: 'You can join us as a **Transportation Provider** or a **Travel Planner**. We\'d love to partner with you! '
+			+ 'Which type of partnership are you interested in?',
+		chips: [],
+		links: [
+			{ label: 'Transportation Provider', url: '/login/driver' },
+			{ label: 'Travel Planner', url: '/login/travel_agent' }
+		],
+		matches: (type, text) => type === 'guest' && TRAVEL_PARTNER_QUESTION.test(text)
+	}
+];
+
+export function localAnswerFor(type: UserType, text: string): LocalAnswer | undefined {
+	return LOCAL_ANSWERS.find(answer => answer.matches(type, text));
+}
 
 /** Admin shortcuts: typing "/" in the input lists them. */
 export const ADMIN_COMMANDS: AdminCommand[] = [

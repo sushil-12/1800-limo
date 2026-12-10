@@ -10,9 +10,12 @@
 					Your policy details, exactly as they appear on your certificate of insurance.
 				</p>
 			</div>
-			<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
-				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-			</button>
+			<div class="step-head-actions">
+				<app-ai-step-help [step]="3"></app-ai-step-help>
+				<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+					<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+				</button>
+			</div>
 		</div>
 
 		<div class="field-group">

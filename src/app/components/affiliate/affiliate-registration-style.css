@@ -447,6 +447,43 @@ body, body.mat-typography{
 	box-shadow: var(--afr-ring);
 }
 
+/* ---- Step header actions: AI Assistance + Watch Tutorial, top-right ----
+   In the flow (not absolutely placed) so long titles never run under the
+   buttons; they wrap below the title when the row gets narrow. */
+.step-section__head > div:first-child {
+	flex: 1 1 320px;
+	min-width: 0;
+}
+
+.step-head-actions {
+	display: flex;
+	flex: 0 0 auto;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 10px;
+	margin-left: auto;
+}
+
+.step-head-actions .watch-tutorial-btn {
+	position: static !important;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+@media (max-width: 600px) {
+	.step-head-actions {
+		width: 100%;
+		margin-left: 0;
+		justify-content: stretch;
+	}
+
+	.step-head-actions > * {
+		flex: 1 1 150px;
+	}
+}
+
 /* Inside the legacy header the button needs the old spacing back. */
 .section-header .watch-tutorial-btn {
 	margin-bottom: 25px;

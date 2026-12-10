@@ -11,10 +11,11 @@ import { processingSummary } from 'src/app/services/voice/voice-mic';
 import { VoicePhase, VoiceSessionService, VoiceState } from 'src/app/services/voice/voice-session.service';
 import { CardDetails } from '../shared/new-card-form/new-card-form.component';
 import {
-	ADMIN_COMMANDS, AdminCommand, AFFILIATE_STEPS, bookingQuestions, CONTACT, CONTACT_PATTERN, EDIT_TYPES, FooterLink,
-	longestPrefix, MAX_QUESTIONS, PAGE_SUGGESTIONS, refusalOf, replyLinks, ROLE_SUGGESTIONS, SuggestionChip, SuggestionLink,
+	ADMIN_COMMANDS, AdminCommand, AFFILIATE_STEPS, ATTENTION_CHIPS, bookingQuestions, CONTACT, CONTACT_PATTERN, EDIT_TYPES,
+	LOCAL_ANSWERS, localAnswerFor, longestPrefix, MAX_QUESTIONS, PAGE_SUGGESTIONS, refusalOf, replyLinks, ROLE_SUGGESTIONS, SuggestionChip, SuggestionLink,
 	Teaser, TEASERS, UserType
 } from './ai-assistant-suggestions';
+import { bankCountry, parseStepReply, STEP_HELP_QUESTION, stepFromUrl, stepHelpButtons, stepHelpMenu, stepHelpTurn, visibleStepFields } from './ai-step-help';
 
 /** Routes that already have their own chat panel in the same corner. */
 const HIDDEN_ROUTE_PREFIXES = ['/live-ride-tracking'];
@@ -39,6 +40,8 @@ const VOICE_LABELS: Record<VoicePhase, string> = {
 	'ending': 'Saving the conversation…'
 };
 const WAVE_BARS = 32;
+/** The page's form is read again this long after it last changed. */
+const FORM_SETTLE_MS = 100;
 /** Quick Help tile icons, by what the suggestion asks; the first match wins. */
 const TILE_ICONS: [string, RegExp][] = [
 	['steps', /registration|next steps|this step|application|fixing|rejected/],
@@ -64,7 +67,7 @@ export interface AssistantWelcome {
 	subtitle: string;
 	primary: { title: string; sub: string; progress: number | null; chip: SuggestionChip };
 	questions: SuggestionChip[];
-	link?: FooterLink;
+	partner?: SuggestionChip;
 	/** On the launcher while the chat is closed, e.g. "4/7" registration steps; `badgeTitle` explains it. */
 	badge?: string;
 	badgeTitle?: string;
@@ -135,6 +138,10 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 	private currentUrl = '';
 	private welcomeKey = '';
 	private welcomeCache?: AssistantWelcome;
+	/** The fields offered under "Help me with a particular field": those the step's form shows now. */
+	private stepFields: string[] = [];
+	private stepFieldsTimer?: ReturnType<typeof setTimeout>;
+	private formObserver?: MutationObserver;
 	private followUpsKey = '';
 	private followUpsCache: FollowUps | null = null;
 	/** localStorage.currentUser as last read, and parsed: the launcher reads it on every check. */
@@ -175,6 +182,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 
 		this.subs.add(this.assistant.messages$.subscribe(msgs => {
 			this.messages = msgs;
+			this.refreshStepFields();
 			this.shouldScroll = true;
 		}));
 		this.subs.add(this.assistant.isStreaming$.subscribe(v => {
@@ -182,6 +190,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			this.isStreaming = v;
 		}));
 		this.subs.add(this.assistant.prefill$.subscribe(text => this.prefillInput(text)));
+		this.subs.add(this.assistant.stepHelp$.subscribe(step => this.openStepHelp(step)));
 		this.subs.add(this.assistant.isOpen$.subscribe(open => {
 			this.isOpen = open;
 			this.trackViewport(open);
@@ -239,6 +248,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		this.trackViewport(false);
 		this.subs.unsubscribe();
 		clearTimeout(this.teaserTimer);
+		this.watchForm(false);
 		cancelAnimationFrame(this.waveFrame);
 		this.waveFrame = 0;
 		void this.voice.stop();
@@ -368,6 +378,35 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		} catch { /* storage blocked: the choice just isn't remembered */ }
 	}
 
+	/**
+	 * A registration step's "AI Assistance" button: the chat opens wide (without changing the size
+	 * the user chose for the launcher) and asks how to help with that step, unless it just did.
+	 */
+	private openStepHelp(step: number): void {
+		this.dismissTeaser();
+		this.showCapabilities = false;
+		this.expanded = true;
+		this.shouldScroll = true;
+		this.assistant.open();
+		const menu = stepHelpMenu(step);
+		if (this.messages[this.messages.length - 1]?.replyType === menu.replyType) return;
+		this.assistant.answerLocally(STEP_HELP_QUESTION, menu.reply, menu.replyType);
+	}
+
+	/** The registration step the chat is about: the latest step-help answer's, else this page's. */
+	private get helpStep(): number | null {
+		for (let i = this.messages.length - 1; i >= 0; i--) {
+			const reply = parseStepReply(this.messages[i].replyType);
+			if (reply) return reply.step;
+		}
+		return stepFromUrl(this.currentUrl);
+	}
+
+	/** Names the Stripe Banking fields: IFSC code and PAN for India, sort code for the UK... */
+	private get bankCountry(): string {
+		return bankCountry(this.currentUser()?.phoneCountry, stepFromUrl(this.currentUrl) === 2 ? document : null);
+	}
+
 	/** Opens the chat from the balloon or the pill; a chip also asks its question. */
 	openFromTeaser(chip?: SuggestionChip): void {
 		this.dismissTeaser();
@@ -409,6 +448,36 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		this.pageFieldFocused = this.isPageTextField(e.relatedTarget);
 	}
 
+	/**
+	 * While "Which field do you need help with?" is the latest answer, its buttons follow the form:
+	 * an answer on the page (a business card, the bank's country) can add or remove fields.
+	 */
+	private refreshStepFields(): void {
+		const reply = parseStepReply(this.messages[this.messages.length - 1]?.replyType);
+		this.watchForm(reply?.kind === 'fields');
+		if (reply?.kind !== 'fields') return;
+		const onScreen = stepFromUrl(this.currentUrl) === reply.step;
+		const fields = visibleStepFields(reply.step, this.currentUser()?.affiliate_type ?? '', onScreen ? document : null, this.bankCountry);
+		if (fields.join() !== this.stepFields.join()) this.zone.run(() => this.stepFields = fields);
+	}
+
+	private watchForm(on: boolean): void {
+		if (on === !!this.formObserver) return;
+		if (!on) {
+			clearTimeout(this.stepFieldsTimer);
+			this.formObserver?.disconnect();
+			this.formObserver = undefined;
+			return;
+		}
+		this.zone.runOutsideAngular(() => {
+			this.formObserver = new MutationObserver(() => {
+				clearTimeout(this.stepFieldsTimer);
+				this.stepFieldsTimer = setTimeout(() => this.refreshStepFields(), FORM_SETTLE_MS);
+			});
+			this.formObserver.observe(document.body, { childList: true, characterData: true, subtree: true });
+		});
+	}
+
 	private isPageTextField(target: EventTarget | null): boolean {
 		const el = target as HTMLElement | null;
 		if (!el || !el.tagName || this.host.nativeElement.contains(el)) return false;
@@ -437,7 +506,22 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		this.showCapabilities = false;
 		this.locationError = '';
 		this.uploadError = '';
-		this.assistant.send(content);
+		// A button the assistant offered goes back to it, even when the step help has one of the same name:
+		// after an update, "Help me with a particular field" is about the vehicle or page just changed.
+		const last = this.messages[this.messages.length - 1];
+		const offered = !!last && this.isLive(last) && !!last.booking?.replies?.includes(content);
+		const step = offered ? null : stepHelpTurn(content, this.helpStep, last?.replyType, stepFromUrl(this.currentUrl), this.bankCountry);
+		const local = step || offered ? undefined : localAnswerFor(this.userType, content);
+		if (step?.kind === 'send') {
+			this.assistant.send(step.text, step.display);
+		} else if (step) {
+			this.assistant.answerLocally(step.question ?? content, step.reply, step.replyType);
+			if (step.focusInput) setTimeout(() => this.focusInput());
+		} else if (local) {
+			this.assistant.answerLocally(content, local.reply, local.replyType);
+		} else {
+			this.assistant.send(content);
+		}
 		if (text === undefined) {
 			this.newMessageText = '';
 			this.resizeInput();
@@ -738,7 +822,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 			subtitle: role.subtitle,
 			primary: { title: main.title, sub, progress, chip: main.chip },
 			questions,
-			link: role.link,
+			partner: role.partner,
 			badge,
 			badgeTitle
 		};
@@ -777,7 +861,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 
 	/** Ask a Question: the welcome's suggestions as whole questions (the main action last). */
 	askQuestions(w: AssistantWelcome): SuggestionChip[] {
-		return [...w.questions, w.primary.chip];
+		return [...w.questions, ...(w.partner ? [w.partner] : []), w.primary.chip];
 	}
 
 	focusInput(): void {
@@ -814,7 +898,7 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		if (!last || last.role !== 'assistant' || last.streaming || last.failed || this.isStreaming) return null;
 		if (this.voiceState.phase !== 'idle' || !last.content.trim()) return null;
 		const welcome = this.welcome; // also brings welcomeKey up to date
-		const key = [last.id, last.content.length, last.replyType, this.messages.length, this.welcomeKey].join('|');
+		const key = [last.id, last.content.length, last.replyType, this.messages.length, this.welcomeKey, this.stepFields.join()].join('|');
 		if (key !== this.followUpsKey) {
 			this.followUpsKey = key;
 			this.followUpsCache = this.buildFollowUps(last, this.userType, welcome);
@@ -824,6 +908,12 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 
 	private buildFollowUps(m: AiChatMessage, type: UserType, welcome: AssistantWelcome): FollowUps | null {
 		if (m.replyType === 'teach') return null;
+		const stepButtons = stepHelpButtons(m.replyType, this.stepFields);
+		if (stepButtons !== undefined) {
+			return stepButtons && { ...stepButtons, links: [], contact: false, more: false };
+		}
+		const local = LOCAL_ANSWERS.find(a => a.replyType === m.replyType);
+		if (local) return { chips: local.chips, links: local.links ?? [], contact: false, more: false };
 		const b = m.booking;
 		const contact = CONTACT_PATTERN.test(m.content);
 		// Data answers come with active=true too, but only to say their buttons are live.
@@ -851,6 +941,10 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		// A booking just made in the chat can be changed from here. (Lookup answers get their own
 		// "Edit booking N" button from the agent, which leaves it out for bookings that can't change.)
 		const context: SuggestionChip[] = [];
+		// After one status list (Pending, Rejected, Finalized), the other statuses come first.
+		if (question && ATTENTION_CHIPS.some(c => c.text === question.content)) {
+			context.push(...ATTENTION_CHIPS.filter(c => c.text !== question.content));
+		}
 		const booking = b?.booked?.reservation_id;
 		if (booking && EDIT_TYPES.includes(type)) {
 			const edit: SuggestionChip = { label: `Change booking #${booking}`, text: `Edit booking ${booking}`, mode: 'send' };
@@ -1015,6 +1109,12 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		if (!href || !href.startsWith('/') || href.startsWith('//')) return;
 		if (event.ctrlKey || event.metaKey || event.shiftKey || event.button !== 0) return; // new tab/window
 		event.preventDefault();
+		if (href === this.router.url && stepFromUrl(href) !== null) {
+			// "Open Affiliate Settings" after a change saved in the chat, while that page is open: load it
+			// again, or it keeps showing (and could save) the old values.
+			void this.router.navigateByUrl('/', { skipLocationChange: true }).then(() => this.router.navigateByUrl(href));
+			return;
+		}
 		this.router.navigateByUrl(href);
 	}
 

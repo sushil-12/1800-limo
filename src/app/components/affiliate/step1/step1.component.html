@@ -10,9 +10,12 @@
 					Pick what fits best. We'll only ask for the details that apply to you.
 				</p>
 			</div>
-			<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
-				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-			</button>
+			<div class="step-head-actions">
+				<app-ai-step-help [step]="1"></app-ai-step-help>
+				<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+					<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+				</button>
+			</div>
 		</div>
 
 		<div class="choice-grid">
@@ -43,7 +46,7 @@
 	</section>
 
 	<!-- ================= QUESTION 2 — only for own-vehicle drivers ================= -->
-	<section class="step-section" *ngIf="operatorAnswer === 'own_vehicle'" [@expandSection]>
+	<section class="step-section" data-help-field="operate" *ngIf="operatorAnswer === 'own_vehicle'" [@expandSection]>
 		<span class="step-section__eyebrow">Your setup</span>
 		<h2 class="step-section__title">How do you operate?</h2>
 		<p class="field-group__hint">This decides the licensing and insurance we'll ask for later.</p>
@@ -525,7 +528,7 @@
 	</section>
 
 	<!-- ================= BUSINESS CARD PHOTOS ================= -->
-	<section class="step-section user_information" *ngIf="showCompanySection" [@expandSection]>
+	<section class="step-section user_information" data-help-field="business-card" *ngIf="showCompanySection" [@expandSection]>
 		<span class="step-section__eyebrow">Documents</span>
 		<h2 class="step-section__title">Business card photos</h2>
 		<p class="step-section__sub">The front is required — scanning above already adds it for you.</p>

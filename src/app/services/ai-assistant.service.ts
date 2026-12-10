@@ -223,6 +223,13 @@ export class AiAssistantService {
 
 	open(): void { this.syncOwner(); this.isOpen$.next(true); }
 
+	/** A registration step's "AI Assistance" button: the chat opens wide and asks how to help (ai-step-help.ts). */
+	stepHelp$ = new Subject<number>();
+
+	askStepHelp(step: number): void {
+		this.stepHelp$.next(step);
+	}
+
 	/** Opens the chat with `text` in the input, not sent: other pages can suggest a question. */
 	prefill(text: string): void {
 		this.open();
@@ -327,6 +334,23 @@ export class AiAssistantService {
 			const user: AiChatMessage = { id: this.newId(), role: 'user', content, display, image, timestamp: new Date() };
 			this.messages$.next([...this.messages, user]);
 			this.requestReply();
+		});
+	}
+
+	/**
+	 * A question the chat answers by itself, without asking the server (e.g. the admin's "bookings
+	 * requiring attention", answered with status badges). Both messages stay in the history sent later.
+	 */
+	answerLocally(question: string, reply: string, replyType: string): void {
+		const content = question.trim();
+		if (!content || this.isStreaming$.value || this.switching) return;
+		this.syncOwner();
+		this.afterVoice(() => {
+			const now = new Date();
+			const user: AiChatMessage = { id: this.newId(), role: 'user', content, timestamp: now };
+			const answer: AiChatMessage = { id: this.newId(), role: 'assistant', content: reply, timestamp: now, replyType };
+			this.messages$.next([...this.messages, user, answer]);
+			this.persist();
 		});
 	}
 

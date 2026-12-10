@@ -1658,6 +1658,11 @@ $success: #16a34a;
   gap: 8px;
   margin-top: 8px;
 
+  /* A long reply wraps on a narrow phone. */
+  .quick-reply {
+    white-space: normal;
+  }
+
   .quick-reply.subtle {
     border-color: #e5e7eb;
     color: $muted;

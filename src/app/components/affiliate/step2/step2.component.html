@@ -8,9 +8,12 @@
 				Stripe verification can take up to 24 hours. Fix any errors below so payouts can go through.
 			</p>
 		</div>
-		<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
-			<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-		</button>
+		<div class="step-head-actions">
+			<app-ai-step-help [step]="2"></app-ai-step-help>
+			<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+			</button>
+		</div>
 	</div>
 
 	<div class="container px-0" *ngIf="response">
@@ -78,10 +81,13 @@
 					</p>
 				</div>
 			</div>
-			<button *ngIf="!(affiliateId && isStep2Completed)" type="button" (click)="openTutorial()"
-				title="View Tutorial" class="watch-tutorial-btn">
-				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-			</button>
+			<div class="step-head-actions" *ngIf="!(affiliateId && isStep2Completed)">
+				<app-ai-step-help [step]="2"></app-ai-step-help>
+				<button type="button" (click)="openTutorial()"
+					title="View Tutorial" class="watch-tutorial-btn">
+					<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+				</button>
+			</div>
 		</div>
 
 		<!-- The bank's country decides the fields below: only what Stripe requires there -->
@@ -370,7 +376,7 @@
 						</ng-template>
 					</div>
 				</div>
-				<div class="col-md-6" style="margin-top:29px;" *ngIf="rules.showEin">
+				<div class="col-md-6" data-help-field="ein" style="margin-top:29px;" *ngIf="rules.showEin">
 					<div id="ein-container" class="toggle-pair">
 						<div id="ein-no" class="toggle-pair__option" [ngClass]="!f?.haveEin?.value ? 'active' : ''"
 							(click)="changeRadio('haveEin', false)">
@@ -400,7 +406,7 @@
 	</section>
 
 	<!-- ================= OWNER ID (where Stripe needs an ID photo up front, or asked for one later) ================= -->
-	<section class="step-section user_information" *ngIf="rules.showIdDocument || id_front_image || stripeErrors?.length">
+	<section class="step-section user_information" data-help-field="owner-id" *ngIf="rules.showIdDocument || id_front_image || stripeErrors?.length">
 		<div class="step-section__head">
 			<div>
 				<span class="step-section__eyebrow">Verification</span>

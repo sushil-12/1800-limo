@@ -1,0 +1,58 @@
+/* Sized like the step header's Watch Tutorial pill; filled, so the two read as primary + secondary. */
+:host {
+	display: inline-flex;
+	flex: 0 0 auto;
+}
+
+.ai-step-help-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	width: 100%;
+	padding: 9px 20px;
+	border: 1.5px solid transparent;
+	border-radius: 999px;
+	background: linear-gradient(135deg, #f7a04b 0%, #f2811d 55%, #e0700f 100%);
+	color: #fff;
+	font-size: .88rem;
+	font-weight: 600;
+	line-height: 1.5;
+	letter-spacing: .01em;
+	white-space: nowrap;
+	cursor: pointer;
+	box-shadow: 0 4px 12px rgba(242, 129, 29, .28);
+	transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+
+	&:hover {
+		transform: translateY(-1px);
+		filter: brightness(1.04);
+		box-shadow: 0 8px 18px rgba(242, 129, 29, .36);
+	}
+
+	&:active {
+		transform: translateY(0);
+		box-shadow: 0 3px 8px rgba(242, 129, 29, .3);
+	}
+
+	&:focus-visible {
+		outline: none;
+		box-shadow: 0 0 0 3px #fff, 0 0 0 5px #f2811d;
+	}
+}
+
+.ai-step-help-btn__icon {
+	width: 17px;
+	height: 17px;
+	flex-shrink: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.ai-step-help-btn {
+		transition: none;
+
+		&:hover {
+			transform: none;
+		}
+	}
+}

@@ -10,9 +10,12 @@
 				Good photos sell. Add one vehicle now — you can add the rest after approval.
 			</p>
 		</div>
-		<button type="button" *ngIf="!isDriver" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
-			<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-		</button>
+		<div class="step-head-actions">
+			<app-ai-step-help [step]="5"></app-ai-step-help>
+			<button type="button" *ngIf="!isDriver" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+			</button>
+		</div>
 	</div>
 
 	<div class="step-notice step-notice--warn" *ngIf="!isDriver">

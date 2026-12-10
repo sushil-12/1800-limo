@@ -8,9 +8,12 @@
                 We are your local advertising channel and global affiliate directory — not a broker.
             </p>
         </div>
-        <button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
-			<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
-		</button>
+        <div class="step-head-actions">
+        	<app-ai-step-help [step]="0"></app-ai-step-help>
+        	<button type="button" (click)="openTutorial()" title="View Tutorial" class="watch-tutorial-btn">
+				<i class="bi bi-camera-video mr-1"></i> Watch Tutorial
+			</button>
+        </div>
     </div>
 
     <div class="collab-grid">

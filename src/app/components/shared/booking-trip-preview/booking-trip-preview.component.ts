@@ -1190,7 +1190,7 @@ export class BookingTripPreviewComponent implements OnInit {
       return;
     }
     try {
-      const url = `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+      const url = `https://www.google.com/search?q=${encodeURIComponent(`${query} flight status`)}`;
       window.open(url, '_blank');
     } catch (err) {
       console.error('[BookingTripPreview] searchOnGoogle: Failed', { query, err });

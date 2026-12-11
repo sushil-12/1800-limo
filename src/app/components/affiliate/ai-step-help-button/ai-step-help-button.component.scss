@@ -235,6 +235,26 @@ $edge: #b4560a;
 	to { transform: none; opacity: 1; }
 }
 
+/* Beside Watch Tutorial, the tooltip opens under both buttons rather than over the step's title */
+@media (min-width: 601px) {
+	:host(:not(:only-child)) .ai-step-tip {
+		right: auto;
+		left: 0;
+		max-width: 350px; /* the two buttons' width */
+		transform-origin: 80px 0;
+
+		&::after {
+			right: auto;
+			left: 75px;
+		}
+
+		strong {
+			font-size: 14.5px;
+			white-space: normal;
+		}
+	}
+}
+
 /* Phones: the button is on the left of its row, so the tooltip lines up with that side */
 @media (max-width: 600px) {
 	.ai-step-help-btn {
@@ -243,19 +263,50 @@ $edge: #b4560a;
 	}
 
 	.ai-step-tip {
+		top: calc(100% + 16px);
 		right: auto;
 		left: 0;
-		width: 270px;
+		max-width: calc(100vw - 80px); /* the card's inner width */
 		transform-origin: 70px 0;
 
 		&::after {
 			right: auto;
 			left: 64px;
+			border-width: 1.5px 0 0 1.5px;
 		}
 	}
 
-	.ai-step-tip__body strong {
-		white-space: normal;
+	.ai-step-tip__body {
+		gap: 1px;
+		padding: 10px 42px 11px 14px;
+		border-width: 1.5px;
+		border-radius: 14px;
+		box-shadow: 0 8px 22px rgba(17, 24, 39, .16);
+
+		strong {
+			font-size: 14px;
+			white-space: normal;
+		}
+
+		> span:last-child {
+			font-size: 12.5px;
+		}
+	}
+
+	/* Big enough for a thumb */
+	.ai-step-tip__close {
+		top: 4px;
+		right: 4px;
+		width: 34px;
+		height: 34px;
+	}
+}
+
+@media (max-width: 380px) {
+	.ai-step-help-btn {
+		gap: 5px;
+		padding: 10.5px 6px;
+		font-size: .8rem;
 	}
 }
 

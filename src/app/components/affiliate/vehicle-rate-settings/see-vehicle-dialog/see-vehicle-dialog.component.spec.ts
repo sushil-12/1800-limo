@@ -64,7 +64,7 @@ describe('SeeVehicleDialogComponent', () => {
 
 		const names = Array.from(element.querySelectorAll('.vehicle-card__name')).map((name) => name.textContent);
 		expect(names).toEqual(['Vehicle 2', 'Vehicle 330', 'Vehicle 3', 'Vehicle 4']);
-		expect(element.querySelector('.see-vehicle__position').textContent).toContain('#2 of 4');
+		expect(element.querySelector('.vehicle-card--selected .vehicle-card__rank').textContent).toBe('#2');
 	});
 
 	it('highlights only the edited vehicle when the affiliate has several', () => {

@@ -275,5 +275,39 @@ describe('VehicleRateSettingsComponent AI rates', () => {
 			response.error(new Error('AI is down.'));
 			expect(component.aiRatesPending).toBeFalse();
 		}));
+
+		it('hides the preview while rates are added for the first time', fakeAsync(() => {
+			open(MASTER);
+			ai.getVehicleMarketRates.and.returnValue(of(AI));
+			component.ngOnInit();
+			tick(1500);
+			expect(component.canSeeVehicle).toBeFalse();
+
+			// Applying an AI rate saves them, so there is something to see from then on.
+			component.form.minimum_city_rate.setValue(80);
+			component.getAiRates();
+			tick(1500);
+			component.acceptAiRates();
+			tick(1500);
+			expect(component.canSeeVehicle).toBeTrue();
+		}));
+
+		it('hides the preview for a vehicle type without master rates', fakeAsync(() => {
+			open(null);
+			ai.getVehicleMarketRates.and.returnValue(of(AI));
+			component.ngOnInit();
+			tick(1500);
+			expect(component.canSeeVehicle).toBeFalse();
+		}));
+
+		it('hides the preview for a duplicated vehicle, shows it for saved rates', fakeAsync(() => {
+			open(SAVED, undefined, { vehicleId: '400', duplicateVehicleId: '327' });
+			component.ngOnInit();
+			tick(1500);
+			expect(component.canSeeVehicle).toBeFalse();
+
+			component.duplicateVehicleId = null;
+			expect(component.canSeeVehicle).toBeTrue();
+		}));
 	});
 });

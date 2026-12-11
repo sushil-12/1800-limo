@@ -240,7 +240,7 @@ $soft: #f3f4f6;
   flex-direction: column;
   gap: 4px;
   width: 100%;
-  padding: 14px 34px 58px 16px;
+  padding: 14px 34px 16px 16px;
   border: 2px solid $brand;
   border-radius: 18px;
   background: white;
@@ -275,48 +275,6 @@ $soft: #f3f4f6;
 .teaser-spark {
   display: inline-block;
   animation: spark-twinkle 1.8s ease-in-out infinite;
-}
-
-/* One-tap action, laid over the bottom of the balloon */
-.teaser-actions {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 14px;
-  z-index: 2;
-  display: flex;
-  gap: 6px;
-  overflow: hidden;
-}
-
-.teaser-chip {
-  flex: 0 1 auto;
-  min-width: 0;
-  padding: 7px 12px;
-  border: 1px solid rgba(243, 147, 60, 0.55);
-  border-radius: 999px;
-  background: #fff7ed;
-  color: #9a3412;
-  font-size: 13px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  cursor: pointer;
-  transition: background-color 0.15s ease, color 0.15s ease;
-
-  &:first-child {
-    flex-shrink: 0;
-    background: $brand;
-    border-color: $brand;
-    color: white;
-  }
-
-  &:hover {
-    background: $brand-hover;
-    border-color: $brand-hover;
-    color: white;
-  }
 }
 
 .teaser-close {

@@ -407,11 +407,10 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		return bankCountry(this.currentUser()?.phoneCountry, stepFromUrl(this.currentUrl) === 2 ? document : null);
 	}
 
-	/** Opens the chat from the balloon or the pill; a chip also asks its question. */
-	openFromTeaser(chip?: SuggestionChip): void {
+	/** Opens the chat from the balloon or the pill. */
+	openFromTeaser(): void {
 		this.dismissTeaser();
 		this.assistant.open();
-		if (chip) this.onChip(chip);
 	}
 
 	/** The full balloon shrinks to the small pill, which then goes too; at most once per browser session. */
@@ -866,12 +865,6 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 
 	focusInput(): void {
 		this.inputBox?.nativeElement.focus();
-	}
-
-	/** The balloon's one-tap button: this page's main action. */
-	get teaserChip(): SuggestionChip {
-		const { chip, title } = this.welcome.primary;
-		return { ...chip, label: title };
 	}
 
 	/** The input's placeholder: plain and fixed, so it never competes with the suggestions. */

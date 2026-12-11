@@ -462,7 +462,7 @@ body, body.mat-typography{
 	align-items: center;
 	justify-content: flex-end;
 	gap: 10px;
-	margin-left: auto;
+	margin: 0 0 18px auto; /* when they do wrap, they stay off what follows */
 }
 
 .step-head-actions .watch-tutorial-btn {
@@ -480,18 +480,37 @@ body, body.mat-typography{
 
 	.step-head-actions {
 		width: 100%;
-		margin-left: 0;
-		justify-content: stretch;
+		margin: 4px 0 26px;
+		justify-content: flex-start;
 	}
 
 	/* Side by side on phones; one above the other only on the narrowest. */
 	.step-head-actions > * {
-		flex: 1 1 145px;
+		flex: 1 1 auto;
+	}
+
+	/* A button on its own keeps its natural size, lined up with the title. */
+	.step-head-actions > :only-child {
+		flex: 0 0 auto;
+		min-width: 176px;
 	}
 
 	.step-head-actions .watch-tutorial-btn {
 		gap: 4px;
 		padding: 9px 8px !important;
+	}
+}
+
+/* Small phones (iPhone SE and mini, 360px Androids): both buttons still fit on one row. */
+@media (max-width: 380px) {
+	.step-head-actions {
+		gap: 8px;
+	}
+
+	.step-head-actions .watch-tutorial-btn {
+		gap: 2px;
+		padding: 9px 6px !important;
+		font-size: .8rem !important;
 	}
 }
 

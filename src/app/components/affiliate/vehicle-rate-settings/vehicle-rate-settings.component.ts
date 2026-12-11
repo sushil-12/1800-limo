@@ -125,6 +125,13 @@ export class VehicleRateSettingsComponent implements OnInit {
 
 	/** From the "AI Rates" click until the rates are applied (or dismissed): hides "See your vehicle". */
 	aiRatesPending = false;
+	/**
+	 * "See your vehicle" needs saved rates, so it's hidden while rates are added for the first time.
+	 * A duplicated vehicle has none either: its form holds the id of the rates it was copied from.
+	 */
+	get canSeeVehicle(): boolean {
+		return !!this.form.id.value && !this.duplicateVehicleId && !this.aiRatesPending;
+	}
 	/** The "See your vehicle" button blinks until it is used (again after each save). */
 	vehiclePreviewOpened = false;
 

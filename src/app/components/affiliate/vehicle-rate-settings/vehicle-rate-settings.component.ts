@@ -4,13 +4,29 @@ import { FormGroup, FormBuilder, Validators, FormArray, FormControl } from '@ang
 import { Router, ActivatedRoute } from '@angular/router';
 import { NgxSpinnerService } from "ngx-spinner";
 import { StateManagementService } from '../../../services/statemanagement.service';
-import { catchError, debounceTime, finalize } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+import { catchError, debounceTime, finalize, map, switchMap } from 'rxjs/operators';
+import { from, Observable, throwError } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
 import { AiRateScoreService } from '../../../services/ai-rate-score.service';
+import { MarketRateSource, VehicleMarketRates } from '../../../interfaces/ai-rate-score.interface';
+import { SeeVehicleDialogComponent, SeeVehicleDialogData } from './see-vehicle-dialog/see-vehicle-dialog.component';
 
 import { driverOnboardingStep, isAffiliateDriver, vehicleSettingsUrl } from '../../../utils/affiliate-driver';
 declare var $: any;
+
+const MILE_FIELDS = ['milage_rate', 'upto_miles', 'after_mileage_rate'];
+const KILOMETER_FIELDS = ['kilometer_rate', 'upto_km', 'after_kilometer_rate'];
+/** Per mile / per km rates: picked from a dropdown, so AI rates are rounded down to one of its options. */
+const DISTANCE_RATE_FIELDS = ['milage_rate', 'after_mileage_rate', 'kilometer_rate', 'after_kilometer_rate'];
+/** Rates the AI provides. The day rate isn't one: the form calculates it from the hourly rates. */
+const AI_RATE_FIELDS = [
+	'hourly_rate', 'hourly_rate_after_five_hours',
+	...MILE_FIELDS, ...KILOMETER_FIELDS,
+	'minimum_airport_departure_rate', 'minimum_airport_arrival_rate', 'minimum_city_rate',
+	'minimum_cruise_port_arrival_rate', 'minimum_cruise_port_departure_rate',
+	'per_person_group_ride_rate', 'early_late_charges', 'friday_saturday_charges',
+	'in_town_extra_stop', 'outside_town_extra_stop', 'wait_time_cost'
+];
 
 
 
@@ -31,6 +47,8 @@ export class VehicleRateSettingsComponent implements OnInit {
 
 	vehicle_info: any
 	currency_options: any
+	/** Settles once the currency list is in (or failed to load). */
+	private currenciesLoaded: Promise<void> = Promise.resolve()
 	rate_range_object: any = {}
 	thumb_value: number = 0
 	isDriver: boolean = isAffiliateDriver()
@@ -56,6 +74,20 @@ export class VehicleRateSettingsComponent implements OnInit {
 	ngOnInit(): void {
 		console.warn('Inside New Vehicle Rate Settings Page. ')
 		if (this.buildVehicleRateSettingsForm()) {
+			// fetch currencies
+			this.currenciesLoaded = this.currencies.then((data: any) => {
+				this.currency_options = data
+				for (let key in this.currency_options) {
+					const currentUser = JSON.parse(localStorage.getItem('currentUser'))
+					if (key.toLowerCase() == currentUser?.phoneCountry?.toLowerCase()) {
+						this.SetFormValue('currency', this.currency_options[key]['currencyCountry'])
+						this.currency_symbol = this.currency_options[key]['symbol']
+					}
+				}
+			}, (error: string) => {
+				console.error(error)
+			})
+
 			this.$route.queryParams.subscribe((params: any) => {
 				// fetch vehicle info and amenities
 				this.SetFormValue('vehicle_id', params.vehicleId)
@@ -70,21 +102,6 @@ export class VehicleRateSettingsComponent implements OnInit {
 					this.prefillTheForm(params.vehicleId)
 				}
 			})
-
-			// fetch currencies
-			this.currencies.then((data: any) => {
-				this.currency_options = data
-				for (let key in this.currency_options) {
-					const currentUser = JSON.parse(localStorage.getItem('currentUser'))
-					if (key.toLowerCase() == currentUser?.phoneCountry?.toLowerCase()) {
-						this.SetFormValue('currency', this.currency_options[key]['currencyCountry'])
-						this.currency_symbol = this.currency_options[key]['symbol']
-					}
-				}
-			}, (error: string) => {
-				console.error(error)
-			})
-
 		}
 
 	}
@@ -104,92 +121,163 @@ export class VehicleRateSettingsComponent implements OnInit {
 		return (isNaN(a) || a === 0) && (isNaN(d) || d === 0);
 	}
 
-	/** AI rate suggestions shown inline under each field + an accept bar. */
-	aiLoading = false;
-	aiError: string | null = null;
-	aiSuggestions: Record<string, number> | null = null;
-	aiNotes: Record<string, string> | null = null;
-	aiScore: number | null = null;
-	aiSummary = '';
+	/** The "See your vehicle" button blinks until it is used. */
+	vehiclePreviewOpened = false;
 
-	/** Fetch AI-suggested rates for the current form values. */
-	getAiRates(): void {
-		if (!this.VehicleRateSettingsForm) return;
-		this.aiLoading = true;
-		this.aiError = null;
-		this.aiSuggestions = null;
-		this.aiNotes = null;
-		this.aiScore = null;
-		this.aiSummary = '';
-
-		const kmMile = this.VehicleRateSettingsForm.get('km_mile')?.value;
-		const payload = {
-			rates: this.aiRateScoreService.sanitizeRates(this.VehicleRateSettingsForm.value),
-			vehicleType: this.vehicle_info?.vehicleType || 'Vehicle',
-			currency: this.VehicleRateSettingsForm.get('currency')?.value || 'USD',
-			unit: (kmMile === 'kilometer' ? 'kilometer' : 'mile') as 'mile' | 'kilometer',
-		};
-
-		this.aiRateScoreService.calculateScore(payload)
-			.pipe(finalize(() => (this.aiLoading = false)))
-			.subscribe({
-				next: (res) => {
-					this.aiScore = res.score;
-					this.aiSummary = res.summary || '';
-					this.aiSuggestions = res.suggestedRates || {};
-					this.aiNotes = res.rateNotes || {};
-					if (!Object.keys(this.aiSuggestions).length) {
-						this.aiError = 'Your rates look competitive — no changes suggested.';
-					}
-				},
-				error: (err) => {
-					this.aiError = err?.message || 'Could not get AI suggestions. Please try again.';
-				},
-			});
+	/** "See your vehicle" button: preview how this vehicle is listed to customers. */
+	seeYourVehicle(): void {
+		this.vehiclePreviewOpened = true;
+		this.dialog.open<SeeVehicleDialogComponent, SeeVehicleDialogData>(SeeVehicleDialogComponent, {
+			data: {
+				vehicleId: this.form.vehicle_id.value,
+				vehicleTypeId: this.vehicle_info?.vehicle_type_id
+			},
+			width: '900px',
+			maxWidth: '95vw',
+			maxHeight: '90vh',
+			autoFocus: 'dialog'
+		});
 	}
 
-	/** Apply every AI-suggested rate to the form, then clear the bar. */
+	/** AI market rates being fetched. */
+	aiLoading = false;
+	/** True while a new vehicle's rates are being generated; its AI fields are locked meanwhile. */
+	aiPrefilling = false;
+	aiError: string | null = null;
+	aiMessage: string | null = null;
+	/** Market rates that differ from the form, shown as a hint under each field. */
+	aiSuggestions: Record<string, number> | null = null;
+	aiNotes: Record<string, string> | null = null;
+	aiSources: MarketRateSource[] = [];
+	private marketRates: Record<string, number> | null = null;
+
+	/** "AI Rates" button: suggest competitive rates next to the current ones. */
+	getAiRates(): void {
+		this.dismissAiRates();
+		this.fetchMarketRates().subscribe({
+			next: (res) => {
+				this.marketRates = res.rates;
+				this.aiNotes = res.notes;
+				this.aiSources = res.sources;
+				this.refreshAiSuggestions();
+			},
+			error: (err) => {
+				this.aiError = err?.message || 'Could not get AI rates. Please try again.';
+			},
+		});
+	}
+
+	/**
+	 * New vehicle: start from AI market rates instead of the master rates. The
+	 * master rates are only used for what the AI could not provide.
+	 */
+	private prefillWithMarketRates(): void {
+		const controls = AI_RATE_FIELDS.map((field) => this.form[field]);
+		const masterRates: Record<string, any> = {};
+		AI_RATE_FIELDS.forEach((field) => (masterRates[field] = this.form[field].value));
+
+		this.aiPrefilling = true;
+		controls.forEach((control) => {
+			control.setValue(null);
+			control.disable();
+		});
+		const fill = (rates: Record<string, any>) => {
+			controls.forEach((control) => control.enable({ emitEvent: false }));
+			this.applyRates({ ...masterRates, ...rates });
+			this.aiPrefilling = false;
+		};
+
+		this.fetchMarketRates().subscribe({
+			next: (res) => {
+				fill(res.rates);
+				this.aiSources = res.sources;
+				this.aiMessage = 'These AI-generated rates are set slightly below local market prices, after our 25% fee. Review them before saving.';
+			},
+			error: (err) => {
+				fill({});
+				this.aiError = `${err?.message || 'Could not get AI rates.'} Default rates are shown for now.`;
+			},
+		});
+	}
+
+	private fetchMarketRates(): Observable<VehicleMarketRates> {
+		this.aiLoading = true;
+		return from(this.currenciesLoaded).pipe(
+			switchMap(() => this.aiRateScoreService.getVehicleMarketRates(
+				this.form.vehicle_id.value,
+				// The form holds the currency's country (e.g. US), the API needs its code (USD).
+				this.currency_options?.[this.form.currency.value]?.currency || 'USD'
+			)),
+			map((res) => ({ ...res, rates: this.toDropdownRates(res.rates) })),
+			finalize(() => (this.aiLoading = false))
+		);
+	}
+
+	/** Round the per mile / per km rates down to a listed option (the lowest one when they are below it). */
+	private toDropdownRates(rates: Record<string, number>): Record<string, number> {
+		const rounded = { ...rates };
+		DISTANCE_RATE_FIELDS.filter((field) => rates[field] > 0).forEach((field) => {
+			const lower = this.distanceRateOptions.filter((option) => option <= rates[field]);
+			rounded[field] = lower.length ? Math.max(...lower) : this.distanceRateOptions[0];
+		});
+		return rounded;
+	}
+
+	/** Write rates to the form. The hourly rate goes first: changing it resets the after 5 hours rate. */
+	private applyRates(rates: Record<string, any>): void {
+		AI_RATE_FIELDS.forEach((field) => {
+			if (rates[field] !== undefined) {
+				this.form[field].setValue(rates[field]);
+			}
+		});
+		// setValue doesn't fire the inputs' (change) handler, which keeps the rate slider baseline in sync.
+		this.updateRateRangeObject();
+	}
+
+	/** Recompute which market rates differ from the form (for the selected distance unit only). */
+	private refreshAiSuggestions(): void {
+		const otherUnitFields = this.form.km_mile.value === 'mile' ? KILOMETER_FIELDS : MILE_FIELDS;
+		const different = Object.entries(this.marketRates || {}).filter(([field, rate]) =>
+			AI_RATE_FIELDS.includes(field) && !otherUnitFields.includes(field) && Number(this.form[field].value) !== rate
+		);
+		this.aiSuggestions = different.length ? Object.fromEntries(different) : null;
+	}
+
+	/** Apply every AI-suggested rate to the form. */
 	acceptAiRates(): void {
-		if (this.aiSuggestions && Object.keys(this.aiSuggestions).length) {
-			this.VehicleRateSettingsForm.patchValue(this.aiSuggestions);
-			this.VehicleRateSettingsForm.updateValueAndValidity();
-		}
+		// The after 5 hours rate follows the hourly rate, so always send it along.
+		this.applyRates({
+			hourly_rate_after_five_hours: this.marketRates?.hourly_rate_after_five_hours,
+			...this.aiSuggestions
+		});
+		this.VehicleRateSettingsForm.markAsDirty();
 		this.dismissAiRates();
 	}
 
-	/** Apply a single AI-suggested rate to its field and remove it from the suggestions. */
+	/** Apply a single AI-suggested rate to its field. */
 	applyAiRate(field: string): void {
-		const control = this.VehicleRateSettingsForm.get(field);
 		const value = this.aiSuggestions?.[field];
-		if (!control || value === undefined) return;
+		if (value === undefined) return;
 
-		control.setValue(value);
-		control.markAsDirty();
-		control.markAsTouched();
-		// setValue doesn't fire the inputs' (change) handler, which keeps the rate slider baseline in sync.
-		this.updateRateRangeObject();
-
-		// New object so the OnPush hints and accept bar pick up the change.
-		const remaining = { ...this.aiSuggestions };
-		delete remaining[field];
-		this.aiSuggestions = remaining;
-		if (!Object.keys(remaining).length) {
-			this.dismissAiRates();
-		}
+		this.applyRates({ [field]: value });
+		this.form[field].markAsDirty();
+		this.form[field].markAsTouched();
+		this.refreshAiSuggestions();
 	}
 
-	/** True when a dropdown value (e.g. an AI-suggested rate) isn't one of the listed options. */
+	/** True when a dropdown value (e.g. a saved or slider rate) isn't one of the listed options. */
 	isUnlistedDistanceRate(value: any): boolean {
 		return !!value && !this.distanceRateOptions.includes(Number(value));
 	}
 
 	/** Clear the AI suggestions without applying them. */
 	dismissAiRates(): void {
+		this.marketRates = null;
 		this.aiSuggestions = null;
 		this.aiNotes = null;
-		this.aiScore = null;
-		this.aiSummary = '';
+		this.aiSources = [];
 		this.aiError = null;
+		this.aiMessage = null;
 	}
 
 	/**
@@ -203,7 +291,7 @@ export class VehicleRateSettingsComponent implements OnInit {
 					return // end the function
 				}
 				resolve(response)
-			})
+			}, reject)
 		})
 	}
 	Subscriptions() {
@@ -233,6 +321,9 @@ export class VehicleRateSettingsComponent implements OnInit {
 	changeDetection = {
 		radioButton: (form_control: string, value: any) => {
 			this.SetFormValue(form_control, value)
+			if (form_control === 'km_mile' && this.marketRates) {
+				this.refreshAiSuggestions()
+			}
 			if (value == "kilometer") {
 				console.log('set validator for km')
 				this.VehicleRateSettingsForm.get('kilometer_rate')?.setValidators([Validators.required, Validators.pattern("^[0-9]*(\.[0-9]+)?$"), Validators.min(1.72), Validators.max(15)]); // Set back the validator
@@ -345,6 +436,21 @@ export class VehicleRateSettingsComponent implements OnInit {
 		}
 	}
 
+	/**
+	 * Select the currency of a vehicle rates response. Saved rates keep the currency they were
+	 * saved in; master (default) rates are always 'US', so the affiliate's own currency is used.
+	 */
+	private prefillCurrency(response: any): void {
+		const hasSavedRates = response.data && response.data.isMasterVehicleRate !== 'yes'
+		const country = (hasSavedRates && response.data.currency) || response.currency?.currencyCountry
+		this.currenciesLoaded.then(() => {
+			const option = this.currency_options?.[country]
+			if (!option) return
+			this.SetFormValue('currency', option.currencyCountry)
+			this.currency_symbol = option.symbol
+		})
+	}
+
 	prefillTheFormForDuplicateVehicle(duplicateVehicleId: number = 0) {
 		this.VehicleRateSettingsForm.get('hourly_rate').valueChanges.subscribe(
 			value => {
@@ -409,16 +515,9 @@ export class VehicleRateSettingsComponent implements OnInit {
 				return throwError(err)
 			})
 		).subscribe((response: any) => {
+			this.prefillCurrency(response)
 			if (response.data == null) return
 
-			if (this.currency_options) {
-				for (let key in this.currency_options) {
-					if (key == response.data.currency) {
-						this.SetFormValue('currency', this.currency_options[key]['currencyCountry'])
-						this.currency_symbol = this.currency_options[key]['symbol']
-					}
-				}
-			}
 			this.VehicleRateSettingsForm.patchValue({
 				id: response.data.id,
 				// vehicle_id: response.data.vehicle_id,
@@ -543,16 +642,12 @@ export class VehicleRateSettingsComponent implements OnInit {
 				return throwError(err)
 			})
 		).subscribe((response: any) => {
-			if (response.data == null) return
-
-			if (this.currency_options) {
-				for (let key in this.currency_options) {
-					if (key == response.data.currency) {
-						this.SetFormValue('currency', this.currency_options[key]['currencyCountry'])
-						this.currency_symbol = this.currency_options[key]['symbol']
-					}
-				}
+			this.prefillCurrency(response)
+			if (response.data == null) {
+				this.prefillWithMarketRates()
+				return
 			}
+
 			this.VehicleRateSettingsForm.patchValue({
 				// A master (default) rate is not this vehicle's own rate yet, so it must be added, not edited
 				id: response.data.isMasterVehicleRate === 'yes' ? '' : response.data.id,
@@ -613,6 +708,9 @@ export class VehicleRateSettingsComponent implements OnInit {
 			console.groupEnd()
 			this.changeDetection.radioButton('km_mile', response.data.km_mile ?? 'mile')
 			this.updateRateRangeObject();
+			if (response.data.isMasterVehicleRate === 'yes') {
+				this.prefillWithMarketRates()
+			}
 		})
 		this.initRateRangeObject();
 	}
@@ -708,6 +806,7 @@ export class VehicleRateSettingsComponent implements OnInit {
 	}
 
 	submitForm() {
+		if (this.aiPrefilling) return
 		this.form.km_mile.value == 'mile' ? this.SetFormValue('kilometer_rate', 0) : this.SetFormValue('milage_rate', 0)
 		let currentUser = JSON.parse(localStorage.getItem('currentUser'))
 		// With acc_id + stepCompleted the API overwrites the company's registration steps,

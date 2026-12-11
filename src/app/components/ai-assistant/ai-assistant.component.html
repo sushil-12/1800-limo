@@ -1,5 +1,5 @@
 <ng-container *ngIf="!hidden">
-  <!-- Speech balloon from the avatar: a page-specific greeting with two one-tap actions.
+  <!-- Speech balloon from the avatar: a page-specific greeting with one one-tap action.
        Pops up once per session, then shrinks to the small "Need help? Ask AI" pill below. -->
   <div *ngIf="teaserMode === 'full' && !isOpen && teaser as t" class="ai-teaser" [class.typing-hidden]="pageFieldFocused" role="status">
     <button type="button" class="teaser-close" (click)="dismissTeaser()" aria-label="Hide message">×</button>
@@ -9,8 +9,7 @@
       <span>{{ t.text }}</span>
     </button>
     <div class="teaser-actions">
-      <button *ngFor="let chip of teaserChips; trackBy: trackByLabel" type="button" class="teaser-chip"
-              (click)="openFromTeaser(chip)">{{ chip.label }}</button>
+      <button type="button" class="teaser-chip" (click)="openFromTeaser(teaserChip)">{{ teaserChip.label }}</button>
     </div>
   </div>
 

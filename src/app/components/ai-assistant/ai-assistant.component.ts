@@ -868,10 +868,10 @@ export class AiAssistantComponent implements OnInit, AfterViewChecked, OnDestroy
 		this.inputBox?.nativeElement.focus();
 	}
 
-	/** Two one-tap actions in the balloon: this page's main action and its first question. */
-	get teaserChips(): SuggestionChip[] {
-		const w = this.welcome;
-		return [{ ...w.primary.chip, label: w.primary.title }, ...w.questions.slice(0, 1)];
+	/** The balloon's one-tap button: this page's main action. */
+	get teaserChip(): SuggestionChip {
+		const { chip, title } = this.welcome.primary;
+		return { ...chip, label: title };
 	}
 
 	/** The input's placeholder: plain and fixed, so it never competes with the suggestions. */

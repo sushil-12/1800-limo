@@ -9,13 +9,34 @@
 				</p>
 			</div>
 			<!-- AI rate suggestions trigger (per-field hints render under each input) -->
-			<button type="button" class="ai-rate-score-fab" *ngIf="!aiLoading && !aiSuggestions && !aiError"
-				(click)="getAiRates()" title="Get AI-suggested rates based on the market"
-				aria-label="Get AI-suggested rates">
-				<i class="bi bi-stars"></i>
-				<span class="fab-label">AI Rates (BETA)</span>
-			</button>
+			<div class="ai-rate-actions">
+				<button type="button" class="see-vehicle-button" [class.attention]="vehicle_info && !vehiclePreviewOpened"
+					[disabled]="!vehicle_info" (click)="seeYourVehicle()" title="See how customers see your vehicle">
+					<i class="bi bi-eye-fill"></i>
+					<span>See your vehicle</span>
+				</button>
+				<button type="button" class="ai-rate-score-fab" *ngIf="!aiSuggestions" [disabled]="aiLoading"
+					(click)="getAiRates()" title="Get AI-suggested rates based on the market">
+					<i class="bi bi-stars"></i>
+					<span class="fab-label">{{ aiLoading ? 'Getting market rates…' : 'AI Rates (BETA)' }}</span>
+				</button>
+				<ng-container *ngIf="aiSuggestions">
+					<button type="button" class="ai-rate-score-fab" (click)="acceptAiRates()">
+						<i class="bi bi-check2-circle"></i>
+						<span class="fab-label">Apply all AI rates</span>
+					</button>
+					<button type="button" class="ai-rate-dismiss" (click)="dismissAiRates()">Dismiss</button>
+				</ng-container>
+			</div>
 		</div>
+		<!-- <div class="step-notice mb-3" role="status" *ngIf="aiLoading || aiError"
+			[ngClass]="aiError ? 'step-notice--warn' : 'step-notice--info'">
+			{{ aiLoading ? 'Checking local market prices for your vehicle. This can take about 20 seconds…' : aiError || aiMessage }}
+			<div class="ai-rate-sources" *ngIf="!aiLoading && aiSources.length">
+				Local prices found:
+				<a *ngFor="let source of aiSources" [href]="source.url" target="_blank" rel="noopener noreferrer nofollow">{{ source.operator }} ({{ source.price }})</a>
+			</div>
+		</div> -->
 		<div class="container">
 			<!-- PAGE HEADER -->
 			<div class="row imageSection">
@@ -126,7 +147,7 @@
 					<mat-select formControlName="milage_rate" tabindex="1"
 						(onSelectionChange)="updateRateRangeObject()">
 						<mat-option value="">Choose Per Mile</mat-option>
-						<mat-option *ngIf="isUnlistedDistanceRate(form.milage_rate.value)" [value]="form.milage_rate.value">{{ form.milage_rate.value }}</mat-option>
+						<mat-option *ngIf="isUnlistedDistanceRate(form.milage_rate.value)" [value]="form.milage_rate.value">{{ form.milage_rate.value | number: '1.0-2' }}</mat-option>
 						<mat-option [value]="2.50">2.50</mat-option>
 						<mat-option [value]="2.75">2.75</mat-option>
 						<mat-option [value]="3">3</mat-option>
@@ -212,6 +233,7 @@
 					<!-- <input matInput placeholder="Milage Rate" type="number" formControlName="milage_rate" tabindex="1"
 						value="0" (focus)="$event.target.select()" (change)="updateRateRangeObject()" /> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="upto_miles" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="''" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="form.upto_miles.errors && (form.upto_miles.touched || form.upto_miles.errors)"
 					class="text-danger margin-bottom-thin my-mat-hint">
 					<div *ngIf="form.upto_miles.errors.required">This field is required</div>
@@ -243,6 +265,7 @@
 					<mat-select formControlName="after_mileage_rate" tabindex="1"
 						(onSelectionChange)="updateRateRangeObject()">
 						<mat-option value="">Choose Per Mile</mat-option>
+						<mat-option *ngIf="isUnlistedDistanceRate(form.after_mileage_rate.value)" [value]="form.after_mileage_rate.value">{{ form.after_mileage_rate.value | number: '1.0-2' }}</mat-option>
 						<mat-option [value]="2.50">2.50</mat-option>
 						<mat-option [value]="2.75">2.75</mat-option>
 						<mat-option [value]="3">3</mat-option>
@@ -279,6 +302,7 @@
 					<!-- <input matInput placeholder="Milage Rate" type="number" formControlName="after_mileage_rate" tabindex="1"
 						value="0" (focus)="$event.target.select()" (change)="updateRateRangeObject()" /> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="after_mileage_rate" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="form.after_mileage_rate.errors && (form.after_mileage_rate.touched || form.after_mileage_rate.errors)"
 					class="text-danger margin-bottom-thin my-mat-hint">
 					<div *ngIf="form.after_mileage_rate.errors.required">This field is required</div>
@@ -315,7 +339,7 @@
 						<mat-select formControlName="kilometer_rate" tabindex="1"
 							(onSelectionChange)="updateRateRangeObject()">
 							<mat-option value="">Choose Per Km</mat-option>
-							<mat-option *ngIf="isUnlistedDistanceRate(form.kilometer_rate.value)" [value]="form.kilometer_rate.value">{{ form.kilometer_rate.value }}</mat-option>
+							<mat-option *ngIf="isUnlistedDistanceRate(form.kilometer_rate.value)" [value]="form.kilometer_rate.value">{{ form.kilometer_rate.value | number: '1.0-2' }}</mat-option>
 							<mat-option [value]="2.50">2.50</mat-option>
 							<mat-option [value]="2.75">2.75</mat-option>
 							<mat-option [value]="3">3</mat-option>
@@ -403,6 +427,7 @@
 						<!-- <input matInput placeholder="Kilometer Rate" type="number" formControlName="kilometer_rate"
 							tabindex="1" (focus)="$event.target.select()" (change)="updateRateRangeObject()" /> -->
 					</mat-form-field>
+					<app-ai-rate-hint field="upto_km" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="''" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 					<div *ngIf="form.kilometer_rate.errors && (form.kilometer_rate.touched || form.kilometer_rate.errors)"
 						class="text-danger margin-bottom-thin my-mat-hint">
 						<div *ngIf="form.kilometer_rate.errors.required">This field is required</div>
@@ -436,6 +461,7 @@
 						<mat-select formControlName="after_kilometer_rate" tabindex="1"
 							(onSelectionChange)="updateRateRangeObject()">
 							<mat-option value="">Choose Per Km</mat-option>
+							<mat-option *ngIf="isUnlistedDistanceRate(form.after_kilometer_rate.value)" [value]="form.after_kilometer_rate.value">{{ form.after_kilometer_rate.value | number: '1.0-2' }}</mat-option>
 							<mat-option [value]="2.50">2.50</mat-option>
 							<mat-option [value]="2.75">2.75</mat-option>
 							<mat-option [value]="3">3</mat-option>
@@ -472,6 +498,7 @@
 						<!-- <input matInput placeholder="Kilometer Rate" type="number" formControlName="after_kilometer_rate"
 							tabindex="1" (focus)="$event.target.select()" (change)="updateRateRangeObject()" /> -->
 					</mat-form-field>
+					<app-ai-rate-hint field="after_kilometer_rate" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 					<div *ngIf="form.after_kilometer_rate.errors && (form.after_kilometer_rate.touched || form.after_kilometer_rate.errors)"
 						class="text-danger margin-bottom-thin my-mat-hint">
 						<div *ngIf="form.after_kilometer_rate.errors.required">This field is required</div>
@@ -640,6 +667,7 @@
 						(focus)="$event.target.select()" formControlName="minimum_cruise_port_arrival_rate" tabindex="1"
 						(change)="updateRateRangeObject()" />
 				</mat-form-field>
+				<app-ai-rate-hint field="minimum_cruise_port_arrival_rate" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted &&
 							form.minimum_cruise_port_arrival_rate.errors) ||
@@ -687,6 +715,7 @@
 						(focus)="$event.target.select()" formControlName="minimum_cruise_port_departure_rate"
 						tabindex="1" (change)="updateRateRangeObject()" />
 				</mat-form-field>
+				<app-ai-rate-hint field="minimum_cruise_port_departure_rate" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted &&
 							form.minimum_cruise_port_departure_rate.errors) ||
@@ -779,6 +808,7 @@
 						formControlName="hourly_rate_after_five_hours" tabindex="1" (change)="updateRateRangeObject()"
 						(focus)="$event.target.select()" />
 				</mat-form-field>
+				<app-ai-rate-hint field="hourly_rate_after_five_hours" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted &&
 							form.hourly_rate_after_five_hours.errors) ||
@@ -830,7 +860,6 @@
 					<input type="number" matInput placeholder="Day Rate Extension" formControlName="day_rate"
 						tabindex="1" (change)="updateRateRangeObject()" (focus)="$event.target.select()" />
 				</mat-form-field>
-				<app-ai-rate-hint field="day_rate" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted && form.day_rate.errors) ||
 						(form.day_rate.touched && form.day_rate.errors)
@@ -856,6 +885,7 @@
 						formControlName="per_person_group_ride_rate" (focus)="$event.target.select()"
 						(change)="updateRateRangeObject()" tabindex="1" /> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="per_person_group_ride_rate" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted &&
 							form.per_person_group_ride_rate.errors) ||
@@ -917,6 +947,7 @@
 						formControlName="early_late_charges" (focus)="$event.target.select()"
 						(change)="updateRateRangeObject()" tabindex="1" /> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="early_late_charges" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted &&
 							form.early_late_charges.errors) ||
@@ -943,6 +974,7 @@
 						formControlName="friday_saturday_charges" (focus)="$event.target.select()"
 						(change)="updateRateRangeObject()" tabindex="1" /> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="friday_saturday_charges" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="
 						(is_form_submitted &&
 							form.friday_saturday_charges.errors) ||
@@ -968,6 +1000,7 @@
 						(change)="updateRateRangeObject()" formControlName="in_town_extra_stop" tabindex="1"
 						(focus)="$event.target.select()"> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="in_town_extra_stop" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="is_form_submitted && form.in_town_extra_stop.errors || form.in_town_extra_stop.touched && form.in_town_extra_stop.errors"
 					class="text-danger margin-bottom-thin my-mat-hint">
 					<div *ngIf="form.in_town_extra_stop.errors.pattern">Enter Numbers only</div>
@@ -987,6 +1020,7 @@
 						(change)="updateRateRangeObject()" formControlName="outside_town_extra_stop" tabindex="1"
 						(focus)="$event.target.select()"> -->
 				</mat-form-field>
+				<app-ai-rate-hint field="outside_town_extra_stop" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="is_form_submitted && form.outside_town_extra_stop.errors || form.outside_town_extra_stop.touched && form.outside_town_extra_stop.errors"
 					class="text-danger margin-bottom-thin my-mat-hint">
 					<div *ngIf="form.outside_town_extra_stop.errors.pattern">Enter Numbers only</div>
@@ -1005,6 +1039,7 @@
 						(change)="updateRateRangeObject()" formControlName="wait_time_cost" tabindex="1"
 						(focus)="$event.target.select()" />
 				</mat-form-field>
+				<app-ai-rate-hint field="wait_time_cost" [suggestions]="aiSuggestions" [notes]="aiNotes" [symbol]="currency_symbol" (apply)="applyAiRate($event)"></app-ai-rate-hint>
 				<div *ngIf="is_form_submitted && form.wait_time_cost.errors || form.wait_time_cost.touched && form.wait_time_cost.errors"
 					class="text-danger margin-bottom-thin my-mat-hint">
 					<div *ngIf="form.wait_time_cost.errors.pattern">Enter Numbers only</div>
@@ -1586,28 +1621,14 @@
 								fill="#fff" stroke="#fff" />
 						</svg>
 					</button>
-					<button class="custom-filled-reset-button m-2" (click)="resetForm()" tabIndex="2">
+					<button class="custom-filled-reset-button m-2" (click)="resetForm()" [disabled]="aiPrefilling" tabIndex="2">
 						RESET
 					</button>
-					<button type="submit" class="custom-filled-button m-2" (click)="submitForm()" tabIndex="1">
+					<button type="submit" class="custom-filled-button m-2" (click)="submitForm()" [disabled]="aiPrefilling" tabIndex="1">
 						SAVE
 					</button>
 				</div>
 			</div>
 		</div>
 	</div>
-
-	<!-- AI rate suggestions: bottom accept bar (trigger lives in the sticky header) -->
-	<app-ai-rate-accept-bar
-		[loading]="aiLoading"
-		[error]="aiError"
-		[suggestions]="aiSuggestions"
-		[notes]="aiNotes"
-		[score]="aiScore"
-		[summary]="aiSummary"
-		[symbol]="currency_symbol"
-		(accept)="acceptAiRates()"
-		(dismiss)="dismissAiRates()"
-		(retry)="getAiRates()"
-	></app-ai-rate-accept-bar>
 </form>

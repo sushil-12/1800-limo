@@ -1,5 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { map, shareReplay } from 'rxjs/operators';
 
 export interface AirportRecord {
 	id: number;
@@ -24,6 +26,14 @@ export interface LocalAirportOption {
 	localAirport: AirportRecord;
 }
 
+/** Straight line distance between two coordinates. */
+export function distanceInMeters(lat1: number, lng1: number, lat2: number, lng2: number): number {
+	const radians = (degrees: number) => (degrees * Math.PI) / 180;
+	const a = Math.sin(radians(lat2 - lat1) / 2) ** 2
+		+ Math.cos(radians(lat1)) * Math.cos(radians(lat2)) * Math.sin(radians(lng2 - lng1) / 2) ** 2;
+	return 2 * 6371000 * Math.asin(Math.sqrt(a));
+}
+
 @Injectable({ providedIn: 'root' })
 export class AirportIndexService {
 	private byCode = new Map<string, AirportRecord>();
@@ -31,13 +41,14 @@ export class AirportIndexService {
 	/** token → set of airport indices in this.airports */
 	private invertedIndex = new Map<string, Set<number>>();
 	private loaded = false;
+	private airports$ = this.http.get<AirportRecord[]>('/assets/json/airports.json').pipe(shareReplay(1));
 
 	constructor(private http: HttpClient) {
 		this.load();
 	}
 
 	private load(): void {
-		this.http.get<AirportRecord[]>('/assets/json/airports.json').subscribe({
+		this.airports$.subscribe({
 			next: (data) => {
 				this.airports = Array.isArray(data) ? data : [];
 				this.airports.forEach((airport, idx) => {
@@ -85,6 +96,25 @@ export class AirportIndexService {
 	/** O(1) lookup by IATA code */
 	findByCode(code: string): AirportRecord | null {
 		return this.byCode.get(code.toUpperCase()) ?? null;
+	}
+
+	/** Closest airport to a location. Waits for the airports to be loaded. */
+	findNearest(lat: number, lng: number): Observable<AirportRecord | null> {
+		return this.airports$.pipe(
+			map((airports) => {
+				let nearest: AirportRecord | null = null;
+				let shortest = Infinity;
+				for (const airport of airports) {
+					if (!airport.lat || !airport.long) continue;
+					const distance = distanceInMeters(lat, lng, airport.lat, airport.long);
+					if (distance < shortest) {
+						nearest = airport;
+						shortest = distance;
+					}
+				}
+				return nearest;
+			})
+		);
 	}
 
 	/** Token-scored fuzzy search. Returns up to `limit` results. */

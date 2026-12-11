@@ -10,6 +10,7 @@ import { AddClientAccountComponent } from '../travel-agent/add-client-account/ad
 import { SubTravelAgentGuardGuard } from '../../guards/sub-travel-agent-guard.guard'
 import { CardsComponent } from '../travel-agent/cards/cards.component';
 import { AddCardComponent } from '../travel-agent/add-card/add-card.component';
+import { TravelAgentBookingHostComponent } from '../travel-agent/create-new-booking-v2/travel-agent-booking-host.component';
 
 const routes: Routes = [
   {
@@ -30,6 +31,13 @@ const routes: Routes = [
   {
     path:'create-new-booking',
     component:CreateBookingComponent,
+    canActivate: [SubTravelAgentGuardGuard],
+  },
+  {
+    // Must be declared here: TravelAgentModule's routes are also registered under this portal, and its
+    // own create-new-booking-v2 is guarded for travel_agent only, which sends sub agents to /home.
+    path:'create-new-booking-v2',
+    component:TravelAgentBookingHostComponent,
     canActivate: [SubTravelAgentGuardGuard],
   },
   {

@@ -473,14 +473,25 @@ body, body.mat-typography{
 }
 
 @media (max-width: 600px) {
+	/* The header is a column here, so the 320px above would be a height. */
+	.step-section__head > div:first-child {
+		flex: 0 0 auto;
+	}
+
 	.step-head-actions {
 		width: 100%;
 		margin-left: 0;
 		justify-content: stretch;
 	}
 
+	/* Side by side on phones; one above the other only on the narrowest. */
 	.step-head-actions > * {
-		flex: 1 1 150px;
+		flex: 1 1 145px;
+	}
+
+	.step-head-actions .watch-tutorial-btn {
+		gap: 4px;
+		padding: 9px 8px !important;
 	}
 }
 

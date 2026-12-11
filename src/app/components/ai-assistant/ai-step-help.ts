@@ -71,7 +71,7 @@ const STEP_FIELDS: StepField[][] = [
 	],
 	// 2 · Stripe Banking
 	[
-		{ name: 'Bank country', help: 'The country your bank account is in. The form then asks only for what Stripe needs there.', on: control('country') },
+		// { name: 'Bank country', help: 'The country your bank account is in. The form then asks only for what Stripe needs there.', on: control('country') },
 		{ name: 'Bank name & address', help: 'The name of your bank and the address of your branch.', on: control('BankName') },
 		{ name: 'Account holder name', help: 'First and last name exactly as they appear on the bank account.', on: control('AccountHolderFirstName') },
 		{ name: 'Account number', help: 'Copy it from a cheque or your online banking, exactly as your bank shows it.', on: control('AccountNumber') },
@@ -105,14 +105,14 @@ const STEP_FIELDS: StepField[][] = [
 		{ name: 'Driver cell & e-mail', help: 'The driver\'s own mobile number and email; trip details are sent to them.', ask: ['Driver mobile', 'Driver email'] },
 		{ name: 'Languages', help: 'Tick every language the driver speaks with passengers.', ask: ['Languages'] },
 		{ name: 'Star rating', help: 'Choose the driver\'s rideshare rating and upload a screenshot of it. It must be **4.5 or higher**.', onlyFor: ['gig_operator'] },
-		{ name: 'Certifications', help: 'Tick only what applies (Veteran, DoD clearance, FOID card, child/school bus, background certified, ex-police). You may be asked for proof.' },
+		// { name: 'Certifications', help: 'Tick only what applies (Veteran, DoD clearance, FOID card, child/school bus, background certified, ex-police). You may be asked for proof.' },
 		{ name: 'Driver photo & documents', help: 'A clear, professional photo of the driver and their license/documents. Only one driver is needed to finish steps 4 and 5.', ask: ['Driver photo', 'Driver license'] }
 	],
 	// 5 · Vehicle Settings/Rates
 	[
-		{ name: 'Vehicle Type', help: 'The category the vehicle fits (e.g. sedan, SUV, van, bus). Rates are set per type.', ask: ['Vehicle type'] },
+		// { name: 'Vehicle Type', help: 'The category the vehicle fits (e.g. sedan, SUV, van, bus). Rates are set per type.', ask: ['Vehicle type'] },
 		{ name: 'Make, model, year & color', help: 'As on the vehicle registration, e.g. Cadillac Escalade 2023, black.', ask: ['Make', 'Model', 'Year', 'Color'] },
-		{ name: 'Number of vehicles', help: 'How many identical vehicles of this make and model you have.' },
+		{ name: 'Number of vehicles', help: 'How many identical vehicles of this make and model you have. Rideshare and taxi operators can have 1 vehicle, black car/limo operators 2 in total, transportation companies any number.', ask: ['Number of vehicles'] },
 		{ name: 'Seats & luggage', help: 'Passenger seats with seat belts (not counting the driver), and how many suitcases fit.', ask: ['Seats', 'Luggage'] },
 		// { name: 'Cancel policies', help: 'How long before pickup a customer can cancel free: one for airport/city/cruise trips, one for hourly charters.' },
 		{ name: 'License plate', help: 'The vehicle\'s plate number, as registered.', ask: ['License plate'] },

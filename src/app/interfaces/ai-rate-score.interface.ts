@@ -14,6 +14,22 @@ export interface AiRateScoreRequest {
 	unit: 'mile' | 'kilometer';
 }
 
+/** AI-generated competitive rates for a vehicle, keyed by rate form control name. */
+export interface VehicleMarketRates {
+	rates: Record<string, number>;
+	/** Short "why" per rate; not every rate has one. */
+	notes: Record<string, string>;
+	summary: string;
+	/** Published local prices the rates are based on. */
+	sources: MarketRateSource[];
+}
+
+export interface MarketRateSource {
+	operator: string;
+	price: string;
+	url: string;
+}
+
 /** Single category breakdown from AI analysis */
 export interface AiRateScoreBreakdown {
 	/** Human-readable category name */

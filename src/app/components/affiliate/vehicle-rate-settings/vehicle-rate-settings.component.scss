@@ -12,6 +12,92 @@
 	margin-bottom: 0;
 }
 
+/* 3D like the AI Assistance button: light from above, a darker bottom edge it sinks onto when pressed */
+.see-vehicle-button {
+	position: relative;
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	padding: 0.7rem 1.25rem;
+	background: linear-gradient(180deg, #fba550 0%, #f2811d 48%, #de6c0c 100%);
+	color: #fff;
+	border: none;
+	border-radius: 50px;
+	box-shadow:
+		inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
+		inset 0 -2px 3px rgba(140, 62, 4, 0.3),
+		0 4px 0 #b4560a,
+		0 9px 16px rgba(180, 86, 10, 0.35);
+	font-size: 0.9rem;
+	font-weight: 600;
+	text-shadow: 0 1px 1px rgba(120, 53, 4, 0.45);
+	white-space: nowrap;
+	cursor: pointer;
+	transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
+
+	&:hover:not(:disabled) {
+		transform: translateY(-1px);
+		filter: brightness(1.05);
+	}
+
+	&:active:not(:disabled) {
+		transform: translateY(3px);
+		box-shadow:
+			inset 0 2px 4px rgba(140, 62, 4, 0.4),
+			0 1px 0 #b4560a,
+			0 3px 6px rgba(180, 86, 10, 0.3);
+	}
+
+	&:focus-visible {
+		outline: 2px solid #f2811d;
+		outline-offset: 5px;
+	}
+
+	&:disabled {
+		opacity: 0.6;
+		cursor: default;
+	}
+}
+
+/* Blinks, with a ring spreading out, until the button is used. Holds still under the pointer. */
+.see-vehicle-button.attention {
+	animation: see-vehicle-blink 1.4s ease-in-out infinite;
+
+	&::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		pointer-events: none;
+		animation: see-vehicle-ring 1.4s ease-out infinite;
+	}
+
+	&:hover,
+	&:focus-visible,
+	&:hover::before,
+	&:focus-visible::before {
+		animation: none;
+	}
+}
+
+@keyframes see-vehicle-blink {
+	0%, 100% { transform: none; filter: brightness(1); }
+	50% { transform: translateY(-2px) scale(1.05); filter: brightness(1.25); }
+}
+
+@keyframes see-vehicle-ring {
+	0% { box-shadow: 0 0 0 0 rgba(242, 129, 29, 0.7); }
+	75%, 100% { box-shadow: 0 0 0 14px rgba(242, 129, 29, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.see-vehicle-button.attention,
+	.see-vehicle-button.attention::before {
+		animation: none;
+	}
+}
+
 .input-container {
 	margin-top: 0;
 }
@@ -471,6 +557,37 @@ div#rate-manager-slider {
 	min-width: 0;
 }
 
+.ai-rate-actions {
+	flex-shrink: 0;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 0.75rem;
+}
+
+.ai-rate-sources {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.25rem 0.75rem;
+	margin-top: 0.35rem;
+	font-size: 0.82rem;
+
+	a {
+		text-decoration: underline;
+	}
+}
+
+.ai-rate-dismiss {
+	padding: 0.5rem 0.85rem;
+	background: #fff;
+	color: #4b5563;
+	border: 1px solid #d1d5db;
+	border-radius: 50px;
+	font-size: 0.82rem;
+	cursor: pointer;
+}
+
 .ai-rate-score-fab {
 	flex-shrink: 0;
 	display: flex;
@@ -487,9 +604,14 @@ div#rate-manager-slider {
 	cursor: pointer;
 	transition: transform 0.2s, box-shadow 0.2s;
 
-	&:hover {
+	&:hover:not(:disabled) {
 		transform: scale(1.05);
 		box-shadow: 0 6px 16px rgba(99, 102, 241, 0.5);
+	}
+
+	&:disabled {
+		opacity: 0.7;
+		cursor: default;
 	}
 
 	.bi-cpu {
@@ -501,19 +623,22 @@ div#rate-manager-slider {
 	}
 }
 
-// The shared head stacks into a column here; keep the button top-right, level with the eyebrow.
+// The shared head stacks into a column here: the buttons get their own row under the text.
 @media (max-width: 600px) {
 	.rates-sticky-head {
 		align-items: flex-start;
 	}
 
+	.ai-rate-actions {
+		justify-content: flex-start;
+		margin-bottom: 4px; // room for the 3D edge
+	}
+
+	.see-vehicle-button,
 	.ai-rate-score-fab {
-		position: absolute;
-		top: 6px;
-		right: 0;
 		gap: 0.3rem;
-		padding: 0.35rem 0.8rem;
-		font-size: 0.78rem;
+		padding: 0.5rem 0.9rem;
+		font-size: 0.8rem;
 	}
 }
 

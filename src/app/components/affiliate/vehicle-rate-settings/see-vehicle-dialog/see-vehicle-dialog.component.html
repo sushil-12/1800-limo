@@ -1,0 +1,54 @@
+<div class="see-vehicle">
+	<div class="see-vehicle__head">
+		<div>
+			<h2 mat-dialog-title class="see-vehicle__title">See your vehicle</h2>
+			<!-- <p class="see-vehicle__sub">How customers see vehicles of this type on a one-way trip to your nearest airport. Prices use saved rates.</p> -->
+			<p *ngIf="trip" class="see-vehicle__trip">
+				<span><strong>From:</strong> {{ trip.pickup.address || 'Your company address' }}</span>
+				<span><strong>To:</strong> {{ airportLabel(trip) }}</span>
+				<!-- <span><strong>Distance:</strong> {{ trip.route.distance.text }}</span> -->
+			</p>
+			<p *ngIf="selectedVehicle" class="see-vehicle__position">
+				Your vehicle is <strong>#{{ position }} of {{ vehicles.length }}</strong>, from lowest to highest price.
+			</p>
+		</div>
+		<button type="button" class="see-vehicle__close" mat-dialog-close aria-label="Close">
+			<i class="bi bi-x-lg"></i>
+		</button>
+	</div>
+
+	<mat-dialog-content class="see-vehicle__body">
+		<p *ngIf="isLoading" class="see-vehicle__message" role="status">Loading vehicles…</p>
+		<p *ngIf="error" class="see-vehicle__message" role="alert">{{ error }}</p>
+
+		<ng-container *ngIf="!isLoading && !error">
+			<p *ngIf="!vehicles.length" class="see-vehicle__message">No vehicles found.</p>
+			<p *ngIf="vehicles.length && !selectedVehicle" class="see-vehicle__notice">
+				Your vehicle is not in this list. It appears once its rates are saved and your account is approved.
+			</p>
+
+			<div class="see-vehicle__grid">
+				<article *ngFor="let vehicle of vehicles; let i = index" class="vehicle-card" [class.vehicle-card--selected]="vehicle === selectedVehicle">
+					<span *ngIf="vehicle === selectedVehicle" class="vehicle-card__badge">
+						<i class="bi bi-check-circle-fill"></i> Your vehicle
+					</span>
+					<span class="vehicle-card__rank">#{{ i + 1 }}</span>
+					<div class="vehicle-card__photo">
+						<img *ngIf="vehicle.vehicle_images?.[0] as image; else noPhoto" [src]="image" [alt]="vehicle.name" />
+						<ng-template #noPhoto>No photo</ng-template>
+					</div>
+					<div class="vehicle-card__body">
+						<h3 class="vehicle-card__name">{{ vehicle.name }}</h3>
+						<p *ngIf="!vehicle.is_master_vehicle" class="vehicle-card__meta">
+							{{ vehicle.vehicle_details?.year }} {{ vehicle.vehicle_details?.make }} {{ vehicle.vehicle_details?.model }}
+						</p>
+						<p class="vehicle-card__meta">{{ vehicle.passenger }} passengers · {{ vehicle.luggage }} luggage</p>
+						<p *ngIf="vehicle.rate_breakdown_one_way?.grand_total as price" class="vehicle-card__price">
+							{{ currencySymbol }}{{ price | number: '1.2-2' }}
+						</p>
+					</div>
+				</article>
+			</div>
+		</ng-container>
+	</mat-dialog-content>
+</div>

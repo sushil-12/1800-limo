@@ -1,11 +1,13 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError, map, timeout } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { SILENT_ERRORS_HEADER } from '../interceptors/http-config.interceptor';
 import {
 	AiRateScoreRequest,
 	AiRateScoreResponse,
+	VehicleMarketRates,
 } from '../interfaces/ai-rate-score.interface';
 
 /** Result envelope returned by the backend AI API (POST /api/ai/generate). */
@@ -71,6 +73,32 @@ export class AiRateScoreService {
 					return this.normalizeResponse(output);
 				}),
 				catchError((err) => throwError(() => new Error(this.toErrorMessage(err))))
+			);
+	}
+
+	/**
+	 * Competitive rates for a vehicle, based on what it is and where its company
+	 * operates (the backend looks both up, and searches the web for local prices:
+	 * allow ~20 seconds). Works for affiliates and their drivers.
+	 * Errors are left to the caller: the rates are optional, so no error dialog.
+	 */
+	getVehicleMarketRates(vehicleId: number | string, currency: string): Observable<VehicleMarketRates> {
+		return this.http
+			.get<ApiResponse<VehicleMarketRates>>(
+				`${environment.serverUrl}affiliate/vehicle-market-rates/${vehicleId}`,
+				{ params: { currency }, headers: { [SILENT_ERRORS_HEADER]: '1' } }
+			)
+			.pipe(
+				timeout(60000),
+				map((res) => ({
+					rates: this.toNumberMap(res?.data?.rates),
+					notes: this.toStringMap(res?.data?.notes),
+					summary: res?.data?.summary || '',
+					sources: res?.data?.sources || [],
+				})),
+				catchError((err) => throwError(() => new Error(
+					err?.name === 'TimeoutError' ? 'AI rates are taking too long. Please try again.' : this.toErrorMessage(err)
+				)))
 			);
 	}
 

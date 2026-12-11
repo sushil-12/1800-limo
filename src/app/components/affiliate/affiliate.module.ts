@@ -47,6 +47,7 @@ import { ProfileComponent } from './profile/profile.component';
 import { InvoiceSummaryComponent } from './invoice-summary/invoice-summary.component';
 import { FarmOutComponent } from './farm-out/farm-out.component';
 import { VehicleRateSettingsComponent } from './vehicle-rate-settings/vehicle-rate-settings.component';
+import { SeeVehicleDialogComponent } from './vehicle-rate-settings/see-vehicle-dialog/see-vehicle-dialog.component';
 import { AffiliateFinalizeComponent } from './affiliate-finalize/affiliate-finalize.component';
 import { AffiliateFinalizeRatesComponent } from './affiliate-finalize-rates/affiliate-finalize-rates.component';
 import { NewBookingComponent } from './new-booking/new-booking.component';
@@ -90,6 +91,7 @@ import { QuillModule } from 'ngx-quill';
 		InvoiceSummaryComponent,
 		FarmOutComponent,
 		VehicleRateSettingsComponent,
+		SeeVehicleDialogComponent,
 		AffiliateFinalizeComponent,
 		AffiliateFinalizeRatesComponent,
 		NewBookingComponent,

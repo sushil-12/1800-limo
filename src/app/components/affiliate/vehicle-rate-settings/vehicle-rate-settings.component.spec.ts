@@ -4,6 +4,7 @@ import { ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { NgxSpinnerService } from 'ngx-spinner';
+import { ToastrService } from 'ngx-toastr';
 import { of, Subject, throwError } from 'rxjs';
 
 import { VehicleMarketRates } from '../../../interfaces/ai-rate-score.interface';
@@ -31,10 +32,13 @@ describe('VehicleRateSettingsComponent AI rates', () => {
 	let component: VehicleRateSettingsComponent;
 	let ai: jasmine.SpyObj<AiRateScoreService>;
 	let api: jasmine.SpyObj<AffiliateService>;
+	let toastr: jasmine.SpyObj<ToastrService>;
 
-	function open(vehicleRates: any, currency?: any): void {
+	function open(vehicleRates: any, currency?: any, params: any = { vehicleId: '327' }): void {
+		toastr = jasmine.createSpyObj('ToastrService', ['success', 'warning']);
 		ai = jasmine.createSpyObj('AiRateScoreService', ['getVehicleMarketRates']);
 		api = jasmine.createSpyObj('AffiliateService', ['getCurrencies', 'getVehicleRates', 'getVehicleInfo', 'editVehicleRates']);
+		api.editVehicleRates.and.returnValue(of({ data: { id: 55 } }) as any);
 		api.getCurrencies.and.returnValue(of({ US: { currency: 'USD', currencyCountry: 'US', symbol: '$' }, GB }) as any);
 		api.getVehicleInfo.and.returnValue(of({ data: {} }) as any);
 		api.getVehicleRates.and.returnValue(of({ data: vehicleRates, currency }) as any);
@@ -45,11 +49,12 @@ describe('VehicleRateSettingsComponent AI rates', () => {
 			providers: [
 				{ provide: AffiliateService, useValue: api },
 				{ provide: AiRateScoreService, useValue: ai },
-				{ provide: ActivatedRoute, useValue: { queryParams: of({ vehicleId: '327' }) } },
+				{ provide: ActivatedRoute, useValue: { queryParams: of(params) } },
 				{ provide: Router, useValue: {} },
 				{ provide: NgxSpinnerService, useValue: { show() {}, hide() {} } },
 				{ provide: MatDialog, useValue: {} },
 				{ provide: StateManagementService, useValue: {} },
+				{ provide: ToastrService, useValue: toastr },
 			],
 		});
 		// Only the class is under test; the template needs the whole Material setup.
@@ -166,4 +171,109 @@ describe('VehicleRateSettingsComponent AI rates', () => {
 		expect(value('currency')).toBe('US');
 		expect(component.currency_symbol).toBe('$');
 	}));
+
+	describe('saving applied AI rates', () => {
+		const SAVED = { ...MASTER, isMasterVehicleRate: 'no' };
+		const getAiRates = (rates = AI) => {
+			ai.getVehicleMarketRates.and.returnValue(of(rates));
+			component.ngOnInit();
+			tick(1500);
+			component.getAiRates();
+			tick(1500);
+		};
+		const lastSave = () => api.editVehicleRates.calls.mostRecent().args;
+
+		it('hides the preview from the AI Rates click until the applied rates are saved', fakeAsync(() => {
+			open(SAVED);
+			expect(component.aiRatesPending).toBeFalse();
+			getAiRates();
+			expect(component.aiRatesPending).toBeTrue();
+			expect(api.editVehicleRates).not.toHaveBeenCalled();
+
+			const response = new Subject<any>();
+			api.editVehicleRates.and.returnValue(response);
+			component.acceptAiRates();
+			tick(1500);
+			expect(component.aiRatesPending).toBeTrue();
+			response.next({ data: { id: 6 } });
+			response.complete();
+			expect(api.editVehicleRates).toHaveBeenCalledTimes(1);
+			const [payload] = lastSave();
+			expect(payload).toEqual(jasmine.objectContaining({ id: 6, vehicle_id: '327', hourly_rate: 120, milage_rate: 4.75, kilometer_rate: 0 }));
+			// These would complete the registration step.
+			expect('acc_id' in payload).toBeFalse();
+			expect('stepCompleted' in payload).toBeFalse();
+			expect(component.aiRatesPending).toBeFalse();
+		}));
+
+		it('saves a single applied rate', fakeAsync(() => {
+			open(SAVED);
+			getAiRates();
+			component.applyAiRate('minimum_city_rate');
+			tick(1500);
+
+			expect(lastSave()[0]).toEqual(jasmine.objectContaining({ minimum_city_rate: 120, hourly_rate: 35 }));
+			expect(component.aiRatesPending).toBeFalse();
+			expect(component.aiSuggestions['hourly_rate']).toBe(120);
+		}));
+
+		it('adds the rates of a duplicated vehicle once, then edits them', fakeAsync(() => {
+			open(SAVED, undefined, { vehicleId: '400', duplicateVehicleId: '327' });
+			getAiRates();
+			component.applyAiRate('minimum_city_rate');
+			tick(1500);
+			expect(lastSave()[0]).toEqual(jasmine.objectContaining({ id: '', vehicle_id: '400' }));
+			expect(lastSave()[1]).toBe('327');
+
+			component.acceptAiRates();
+			tick(1500);
+			expect(lastSave()[0].id).toBe(55);
+			expect(lastSave()[1]).toBeNull();
+		}));
+
+		it('brings the preview back when the save fails', fakeAsync(() => {
+			open(SAVED);
+			api.editVehicleRates.and.returnValue(throwError(() => new Error('500')));
+			getAiRates();
+			component.acceptAiRates();
+			tick(1500);
+
+			expect(component.aiRatesPending).toBeFalse();
+		}));
+
+		it('does not save an incomplete form', fakeAsync(() => {
+			open({ ...SAVED, minimum_airport_departure_rate: 0 });
+			getAiRates();
+			component.acceptAiRates();
+			tick(1500);
+
+			expect(api.editVehicleRates).not.toHaveBeenCalled();
+			expect(component.aiRatesPending).toBeFalse();
+			expect(toastr.warning).toHaveBeenCalled();
+		}));
+
+		it('brings the preview back when the rates already match', fakeAsync(() => {
+			open(SAVED);
+			getAiRates({ ...AI, rates: { hourly_rate: 35 } });
+
+			expect(component.aiSuggestions).toBeNull();
+			expect(api.editVehicleRates).not.toHaveBeenCalled();
+			expect(component.aiRatesPending).toBeFalse();
+		}));
+
+		it('brings the preview back on dismiss and when the AI fails', fakeAsync(() => {
+			open(SAVED);
+			getAiRates();
+			component.dismissAiRates();
+			expect(component.aiRatesPending).toBeFalse();
+
+			const response = new Subject<VehicleMarketRates>();
+			ai.getVehicleMarketRates.and.returnValue(response);
+			component.getAiRates();
+			tick(1500);
+			expect(component.aiRatesPending).toBeTrue();
+			response.error(new Error('AI is down.'));
+			expect(component.aiRatesPending).toBeFalse();
+		}));
+	});
 });

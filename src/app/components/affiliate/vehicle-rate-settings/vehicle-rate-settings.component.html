@@ -10,7 +10,7 @@
 			</div>
 			<!-- AI rate suggestions trigger (per-field hints render under each input) -->
 			<div class="ai-rate-actions">
-				<button type="button" class="see-vehicle-button" [class.attention]="vehicle_info && !vehiclePreviewOpened"
+				<button type="button" class="see-vehicle-button" *ngIf="!aiRatesPending" [class.attention]="vehicle_info && !vehiclePreviewOpened"
 					[disabled]="!vehicle_info" (click)="seeYourVehicle()" title="See how customers see your vehicle">
 					<i class="bi bi-eye-fill"></i>
 					<span>See your vehicle</span>

@@ -144,7 +144,7 @@ $edge: #b4560a;
 	top: calc(100% + 18px);
 	right: 0;
 	z-index: 20;
-	width: 270px;
+	width: max-content; /* as wide as its line, whatever the step's name */
 	max-width: calc(100vw - 48px);
 	text-align: left;
 	transform-origin: calc(100% - 70px) 0;
@@ -182,6 +182,7 @@ $edge: #b4560a;
 	strong {
 		font-size: 15.5px;
 		line-height: 1.3;
+		white-space: nowrap;
 		color: #111827;
 	}
 
@@ -244,12 +245,17 @@ $edge: #b4560a;
 	.ai-step-tip {
 		right: auto;
 		left: 0;
+		width: 270px;
 		transform-origin: 70px 0;
 
 		&::after {
 			right: auto;
 			left: 64px;
 		}
+	}
+
+	.ai-step-tip__body strong {
+		white-space: normal;
 	}
 }
 

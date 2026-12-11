@@ -7,6 +7,7 @@ import { StateManagementService } from '../../../services/statemanagement.servic
 import { catchError, debounceTime, finalize, map, switchMap } from 'rxjs/operators';
 import { from, Observable, throwError } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
+import { ToastrService } from 'ngx-toastr';
 import { AiRateScoreService } from '../../../services/ai-rate-score.service';
 import { MarketRateSource, VehicleMarketRates } from '../../../interfaces/ai-rate-score.interface';
 import { SeeVehicleDialogComponent, SeeVehicleDialogData } from './see-vehicle-dialog/see-vehicle-dialog.component';
@@ -68,7 +69,8 @@ export class VehicleRateSettingsComponent implements OnInit {
 		private $spinner: NgxSpinnerService,
 		private dialog: MatDialog,
 		private aiRateScoreService: AiRateScoreService,
-		private stateManagementService: StateManagementService
+		private stateManagementService: StateManagementService,
+		private toastr: ToastrService
 	) { }
 
 	ngOnInit(): void {
@@ -121,7 +123,9 @@ export class VehicleRateSettingsComponent implements OnInit {
 		return (isNaN(a) || a === 0) && (isNaN(d) || d === 0);
 	}
 
-	/** The "See your vehicle" button blinks until it is used. */
+	/** From the "AI Rates" click until the rates are applied (or dismissed): hides "See your vehicle". */
+	aiRatesPending = false;
+	/** The "See your vehicle" button blinks until it is used (again after each save). */
 	vehiclePreviewOpened = false;
 
 	/** "See your vehicle" button: preview how this vehicle is listed to customers. */
@@ -154,15 +158,19 @@ export class VehicleRateSettingsComponent implements OnInit {
 	/** "AI Rates" button: suggest competitive rates next to the current ones. */
 	getAiRates(): void {
 		this.dismissAiRates();
+		this.aiRatesPending = true;
 		this.fetchMarketRates().subscribe({
 			next: (res) => {
 				this.marketRates = res.rates;
 				this.aiNotes = res.notes;
 				this.aiSources = res.sources;
 				this.refreshAiSuggestions();
+				// Nothing to apply when the rates already match.
+				this.aiRatesPending = !!this.aiSuggestions;
 			},
 			error: (err) => {
 				this.aiError = err?.message || 'Could not get AI rates. Please try again.';
+				this.aiRatesPending = false;
 			},
 		});
 	}
@@ -243,7 +251,7 @@ export class VehicleRateSettingsComponent implements OnInit {
 		this.aiSuggestions = different.length ? Object.fromEntries(different) : null;
 	}
 
-	/** Apply every AI-suggested rate to the form. */
+	/** Apply every AI-suggested rate to the form and save them. */
 	acceptAiRates(): void {
 		// The after 5 hours rate follows the hourly rate, so always send it along.
 		this.applyRates({
@@ -252,9 +260,10 @@ export class VehicleRateSettingsComponent implements OnInit {
 		});
 		this.VehicleRateSettingsForm.markAsDirty();
 		this.dismissAiRates();
+		this.saveAiRates();
 	}
 
-	/** Apply a single AI-suggested rate to its field. */
+	/** Apply a single AI-suggested rate to its field and save it. */
 	applyAiRate(field: string): void {
 		const value = this.aiSuggestions?.[field];
 		if (value === undefined) return;
@@ -263,6 +272,48 @@ export class VehicleRateSettingsComponent implements OnInit {
 		this.form[field].markAsDirty();
 		this.form[field].markAsTouched();
 		this.refreshAiSuggestions();
+		this.saveAiRates();
+	}
+
+	/**
+	 * Save the rates right after AI rates are applied, staying on the page, so "See your vehicle"
+	 * shows the new price. Unlike SAVE this doesn't complete the registration step: without
+	 * acc_id and stepCompleted the API only stores the rates.
+	 */
+	private saveAiRates(): void {
+		if (this.VehicleRateSettingsForm.invalid || this.bothCruisePortRatesZero()) {
+			this.aiRatesPending = false;
+			this.VehicleRateSettingsForm.markAllAsTouched();
+			this.toastr.warning('AI rates applied but not saved. Please complete the highlighted rates, then click SAVE.');
+			return;
+		}
+
+		const { acc_id, ...rates } = this.VehicleRateSettingsForm.value;
+		rates[rates.km_mile === 'mile' ? 'kilometer_rate' : 'milage_rate'] = 0;
+		if (this.duplicateVehicleId) {
+			rates.id = ''; // the form holds the id of the rates it was copied from
+		}
+
+		// The preview shows saved prices, so it comes back once the save is done.
+		this.aiRatesPending = true;
+		this.$spinner.show();
+		this.$api.editVehicleRates(rates, this.duplicateVehicleId)
+			.pipe(finalize(() => {
+				this.$spinner.hide();
+				this.aiRatesPending = false;
+			}))
+			.subscribe({
+				next: (response: any) => {
+					// The vehicle has its own rates now: later saves must edit them, not add them again.
+					this.form.id.setValue(response?.data?.id ?? rates.id);
+					this.duplicateVehicleId = null;
+					this.VehicleRateSettingsForm.markAsPristine();
+					this.vehiclePreviewOpened = false;
+					this.toastr.success('AI rates saved. Click "See your vehicle" to see your new price.');
+				},
+				// The HTTP interceptor already shows the API's message.
+				error: (err) => console.error('Could not save the AI rates', err)
+			});
 	}
 
 	/** True when a dropdown value (e.g. a saved or slider rate) isn't one of the listed options. */
@@ -272,6 +323,7 @@ export class VehicleRateSettingsComponent implements OnInit {
 
 	/** Clear the AI suggestions without applying them. */
 	dismissAiRates(): void {
+		this.aiRatesPending = false;
 		this.marketRates = null;
 		this.aiSuggestions = null;
 		this.aiNotes = null;

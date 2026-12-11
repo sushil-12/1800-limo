@@ -1,6 +1,7 @@
 import { Component, Input, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { AiAssistantService } from 'src/app/services/ai-assistant.service';
+import { AFFILIATE_STEPS } from '../../ai-assistant/ai-assistant-suggestions';
 
 /** Set once the user closes the tooltip or uses the button: it isn't shown again this session. */
 const TIP_SEEN_KEY = 'ai_step_help_tip_seen';
@@ -35,9 +36,8 @@ const POPUP_CHECK_MS = 500;
 		<div *ngIf="tip" class="ai-step-tip" role="status">
 			<button type="button" class="ai-step-tip__close" (click)="closeTip()" aria-label="Hide message">×</button>
 			<button type="button" class="ai-step-tip__body" (click)="open()">
-				<span class="ai-step-tip__kicker"><span class="ai-step-tip__spark" aria-hidden="true">✦</span> AI assistant</span>
-				<strong>Need help? Ask our AI</strong>
-				<span>I can guide you through this step or explain any field.</span>
+				<strong>Need help with {{ stepName }}?</strong>
+				<span>I can guide you</span>
 			</button>
 		</div>
 	`,
@@ -54,6 +54,11 @@ export class AiStepHelpButtonComponent implements OnInit, OnDestroy {
 	private chatOpen = new Subscription();
 
 	constructor(private assistant: AiAssistantService) { }
+
+	/** The step's name, as the sidebar and the assistant call it. */
+	get stepName(): string {
+		return AFFILIATE_STEPS[Number(this.step)] ?? '';
+	}
 
 	ngOnInit(): void {
 		this.timer = setTimeout(() => this.whenUncovered(() => this.attract()), POPUP_CHECK_MS);

@@ -81,7 +81,7 @@
 }
 
 .vehicle-card--selected {
-	border-color: #15803d;
+	border: 4px solid #1f63e0;
 }
 
 .vehicle-card__badge {
@@ -89,7 +89,7 @@
 	top: 8px;
 	left: 8px;
 	padding: 0.2rem 0.6rem;
-	background: #15803d;
+	background: #1f63e0;
 	color: #fff;
 	border-radius: 50px;
 	font-size: 0.78rem;

@@ -20,18 +20,18 @@
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.7rem 1.25rem;
-	background: linear-gradient(180deg, #fba550 0%, #f2811d 48%, #de6c0c 100%);
+	background: linear-gradient(180deg, #4a85ee 0%, #1f63e0 48%, #1650c0 100%);
 	color: #fff;
 	border: none;
 	border-radius: 50px;
 	box-shadow:
 		inset 0 1.5px 0 rgba(255, 255, 255, 0.55),
-		inset 0 -2px 3px rgba(140, 62, 4, 0.3),
-		0 4px 0 #b4560a,
-		0 9px 16px rgba(180, 86, 10, 0.35);
+		inset 0 -2px 3px rgba(12, 40, 100, 0.3),
+		0 4px 0 #123f96,
+		0 9px 16px rgba(18, 63, 150, 0.35);
 	font-size: 0.9rem;
 	font-weight: 600;
-	text-shadow: 0 1px 1px rgba(120, 53, 4, 0.45);
+	text-shadow: 0 1px 1px rgba(10, 35, 90, 0.45);
 	white-space: nowrap;
 	cursor: pointer;
 	transition: transform 0.15s, box-shadow 0.15s, filter 0.15s;
@@ -44,13 +44,13 @@
 	&:active:not(:disabled) {
 		transform: translateY(3px);
 		box-shadow:
-			inset 0 2px 4px rgba(140, 62, 4, 0.4),
-			0 1px 0 #b4560a,
-			0 3px 6px rgba(180, 86, 10, 0.3);
+			inset 0 2px 4px rgba(12, 40, 100, 0.4),
+			0 1px 0 #123f96,
+			0 3px 6px rgba(18, 63, 150, 0.3);
 	}
 
 	&:focus-visible {
-		outline: 2px solid #f2811d;
+		outline: 2px solid #1f63e0;
 		outline-offset: 5px;
 	}
 
@@ -87,8 +87,8 @@
 }
 
 @keyframes see-vehicle-ring {
-	0% { box-shadow: 0 0 0 0 rgba(242, 129, 29, 0.7); }
-	75%, 100% { box-shadow: 0 0 0 14px rgba(242, 129, 29, 0); }
+	0% { box-shadow: 0 0 0 0 rgba(31, 99, 224, 0.7); }
+	75%, 100% { box-shadow: 0 0 0 14px rgba(31, 99, 224, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -594,7 +594,7 @@ div#rate-manager-slider {
 	align-items: center;
 	gap: 0.5rem;
 	padding: 0.75rem 1.25rem;
-	background: #0cb513;
+	background: var(--orange-color);
 	color: white;
 	border: none;
 	border-radius: 50px;

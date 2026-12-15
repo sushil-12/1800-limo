@@ -10316,6 +10316,8 @@ export class BookingComponent implements OnInit, OnDestroy {
 					this.BookingForm.get('vehicle_color_name').setValue('')
 					this.BookingForm.updateValueAndValidity();
 				}
+				// Carry the vehicle picked under Affiliate over, by name.
+				this.applyVehicleNamesToLoose(false);
 			}
 			else {
 				this.BookingForm.get('lose_affiliate_name').clearValidators()
@@ -10401,6 +10403,7 @@ export class BookingComponent implements OnInit, OnDestroy {
 					this.BookingForm.get('return_vehicle_color_name').setValue('')
 					this.BookingForm.updateValueAndValidity();
 				}
+				this.applyVehicleNamesToLoose(true);
 			}
 			else {
 				this.BookingForm.get('return_lose_affiliate_name').clearValidators()
@@ -11010,8 +11013,110 @@ export class BookingComponent implements OnInit, OnDestroy {
 		return baseRateValue > 0 || amountValue > 0;
 	}
 
+	/**
+	 * Vehicle preferences (by name) captured when the admin switches a leg from
+	 * Affiliate / In-Progress to Loose Affiliate. The affiliate's vehicle ids
+	 * belong to its own vehicle list, so the loose-affiliate dropdowns are
+	 * refilled by matching these names, not by reusing the ids.
+	 */
+	private looseVehicleCarryOver: { outbound: Record<string, any> | null; return: Record<string, any> | null } = { outbound: null, return: null };
+
+	private captureVehicleNamesForLoose(isReturn: boolean): Record<string, any> | null {
+		const p = isReturn ? 'return_' : '';
+		const v = this.BookingForm.getRawValue();
+		const names = {
+			type: this.resolveVehicleTypeName(v[`${p}vehicle_type_name`], v[`${p}vehicle_type`], isReturn),
+			make: this.resolveVehicleMakeName(v[`${p}vehicle_make_name`], v[`${p}vehicle_make`], isReturn),
+			model: this.resolveVehicleModelName(v[`${p}vehicle_model_name`], v[`${p}vehicle_model`], isReturn),
+			year: this.resolveVehicleYearName(v[`${p}vehicle_year_name`], v[`${p}vehicle_year`], isReturn),
+			color: this.resolveVehicleColorName(v[`${p}vehicle_color_name`], v[`${p}vehicle_color`], isReturn),
+			license_plate: v[`${p}vehicle_license_plate`],
+			seats: v[`${p}vehicle_seats`]
+		};
+		if (!Object.values(names).some((val) => val !== null && val !== undefined && val !== '')) {
+			return null;
+		}
+		// Ids are kept only as a fallback: an affiliate's own make/model (created_by the
+		// affiliate) isn't in the admin's BigData lists, so no name match is found there.
+		return {
+			...names,
+			type_id: v[`${p}vehicle_type`],
+			make_id: v[`${p}vehicle_make`],
+			model_id: v[`${p}vehicle_model`],
+			year_id: v[`${p}vehicle_year`],
+			color_id: v[`${p}vehicle_color`]
+		};
+	}
+
+	/**
+	 * Find the BigData option for `name` and return its id. When the list has no such
+	 * name, add the carried-over option (same table id, so it still saves) so the
+	 * loose-affiliate dropdown can show it.
+	 */
+	private ensureLooseVehicleOption(listName: string, name: any, fallbackId: any, extra: Record<string, any> = {}, scope?: (item: any) => boolean): any {
+		const label = (name ?? '').toString().trim();
+		if (!label || !this.BigData) return null;
+		const full: any[] = this.BigData_COPY?.[listName] || this.BigData[listName] || [];
+		const sameName = (item: any) => (item?.name ?? '').toString().trim().toLowerCase() === label.toLowerCase();
+		const match = (scope ? full.find((item) => scope(item) && sameName(item)) : null) || full.find(sameName);
+		if (match) return match.id;
+
+		const id = fallbackId !== null && fallbackId !== undefined && fallbackId !== '' ? fallbackId : label;
+		const option = { id, name: label, ...extra };
+		if (this.BigData_COPY) {
+			this.BigData_COPY[listName] = [...(this.BigData_COPY[listName] || []), option];
+		}
+		// Shallow copy: this.BigData is the object cached in the admin service.
+		this.BigData = { ...this.BigData, [listName]: [...(this.BigData[listName] || []), option] };
+		return id;
+	}
+
+	private applyVehicleNamesToLoose(isReturn: boolean): void {
+		const key = isReturn ? 'return' : 'outbound';
+		const names = this.looseVehicleCarryOver[key];
+		this.looseVehicleCarryOver[key] = null;
+		if (!names) return;
+
+		const p = isReturn ? 'return_' : '';
+		const set = (control: string, value: any) => {
+			if (value === null || value === undefined || value === '') return;
+			this.BookingForm.get(`${p}${control}`)?.setValue(value);
+		};
+
+		set('vehicle_type', this.ensureLooseVehicleOption('vehicleCategories', names.type, names.type_id));
+		set('vehicle_type_name', names.type);
+
+		const makeId = this.ensureLooseVehicleOption('vehicleMakes', names.make, names.make_id);
+		// Model before make: setting the make filters BigData.vehicleModels from
+		// BigData_COPY, so the model option must already be in the copy.
+		const modelId = this.ensureLooseVehicleOption(
+			'vehicleModels', names.model, names.model_id,
+			{ make_id: makeId, make_name: names.make || '' },
+			(item) => makeId !== null && item?.make_id == makeId
+		);
+		set('vehicle_make', makeId);
+		set('vehicle_make_name', names.make);
+		set('vehicle_model', modelId);
+		set('vehicle_model_name', names.model);
+
+		set('vehicle_year', this.ensureLooseVehicleOption('vehicleYears', names.year, names.year_id));
+		set('vehicle_year_name', names.year);
+		set('vehicle_color', this.ensureLooseVehicleOption('vehicleColors', names.color, names.color_id));
+		set('vehicle_color_name', names.color);
+		set('vehicle_license_plate', names.license_plate);
+		set('vehicle_seats', names.seats);
+	}
+
 	resetDriverAndVehicle(affiliate_type: string) {
 		this.selectedPendingAffiliate = null;
+
+		// The radio's (click) runs before the form control changes, so the current
+		// type is still the one being left. Snapshot the vehicle by name; the
+		// affiliate_type valueChanges handler refills the loose-affiliate fields.
+		if (affiliate_type === 'loose_affiliate' && this.Form.affiliate_type.value !== 'loose_affiliate') {
+			const names = this.captureVehicleNamesForLoose(false);
+			if (names) this.looseVehicleCarryOver.outbound = names;
+		}
 
 		const fieldsToReset = [
 			'affiliate_id',
@@ -11059,6 +11164,10 @@ export class BookingComponent implements OnInit, OnDestroy {
 
 	resetReturnDriverAndVehicle(return_affiliate_type: string) {
 		this.selectedReturnPendingAffiliate = null;
+		if (return_affiliate_type === 'loose_affiliate' && this.Form.return_affiliate_type.value !== 'loose_affiliate') {
+			const names = this.captureVehicleNamesForLoose(true);
+			if (names) this.looseVehicleCarryOver.return = names;
+		}
 		const fieldsToReset = [
 			'return_affiliate_id',
 			'return_loose_affiliate_id',

@@ -55,12 +55,26 @@
 					</tr>
 				</thead>
 				<tbody>
-					<tr role="row" class="odd" *ngFor="let driver of driverList">
+					<ng-container *ngFor="let driver of driverList">
+					<tr role="row" class="odd" [class.driver-row--expanded]="expandedDriverId === driver.id">
 						<td class="tableWidth">
-							<button class="custom-filled-button" id="navbarDropdownUserImage"
-								(click)="clickEditDriver(driver.id)">
-								Edit Driver
-							</button>
+							<a class="driver-actions-toggle dropdown-toggle" data-toggle="dropdown"
+								id="driverActions_{{driver.id}}" href="javascript:void(0);" role="button"
+								aria-haspopup="true" aria-expanded="false" tabindex="1">
+								<span>View</span>
+							</a>
+							<div class="dropdown-menu border-0 shadow animated--fade-in-up"
+								[attr.aria-labelledby]="'driverActions_' + driver.id">
+								<a class="dropdown-item driver-actions-item" href="javascript:void(0);"
+									(click)="clickEditDriver(driver.id)">
+									Edit Driver
+								</a>
+								<a class="dropdown-item driver-actions-item" href="javascript:void(0);"
+									*ngIf="driver.associated_vehicles > 0"
+									(click)="toggleDriverVehicles(driver.id)">
+									{{ expandedDriverId === driver.id ? 'Hide Vehicle' : 'View Vehicle' }}
+								</a>
+							</div>
 						</td>
 						<td><img class="rounded-circle" src="{{driver.DriverImage.image}}"></td>
 						<td class="vehicleFontDesign">{{driver.FirstName}}
@@ -92,6 +106,75 @@
 							</div>
 						</td>
 					</tr>
+
+					<!-- Vehicles of this driver, opened from "View Vehicle" -->
+					<tr class="driver-vehicles-row" *ngIf="expandedDriverId === driver.id">
+						<td colspan="7">
+							<div class="driver-vehicles">
+								<h4 class="driver-vehicles__title">
+									<i class="bi bi-car-front mr-1" aria-hidden="true"></i>
+									Vehicles of {{ driver.FirstName }} {{ driver.LastName }}
+									<span class="driver-vehicles__count"
+										*ngIf="driverVehicles[driver.id]?.vehicles?.length">({{ driverVehicles[driver.id].vehicles.length }})</span>
+								</h4>
+								<p class="driver-vehicles__status" *ngIf="driverVehicles[driver.id]?.loading">
+									<i class="fa fa-spinner fa-spin mr-1" aria-hidden="true"></i> Loading vehicles...
+								</p>
+								<div class="step-notice step-notice--danger mb-0" role="alert"
+									*ngIf="driverVehicles[driver.id]?.error">
+									{{ driverVehicles[driver.id].error }}
+									<button type="button" class="invite-list__retry"
+										(click)="loadDriverVehicles(driver.id)">Try again</button>
+								</div>
+								<p class="driver-vehicles__status"
+									*ngIf="driverVehicles[driver.id] && !driverVehicles[driver.id].loading && !driverVehicles[driver.id].error && !driverVehicles[driver.id].vehicles.length">
+									No vehicles assigned to this driver.
+								</p>
+
+								<div class="table-responsive" *ngIf="driverVehicles[driver.id]?.vehicles?.length">
+									<table class="table driver-vehicles__table">
+										<thead>
+											<tr>
+												<th>Image</th>
+												<th>Vehicle Type</th>
+												<th># of Vehicles</th>
+												<th>Seats</th>
+												<th>Year</th>
+												<th>Make</th>
+												<th>Model</th>
+												<th>Color</th>
+												<th>Amenities</th>
+												<th>Plate #</th>
+											</tr>
+										</thead>
+										<tbody>
+											<tr *ngFor="let vehicle of driverVehicles[driver.id].vehicles">
+												<td><img class="driver-vehicles__img" [src]="vehicle?.vehicleImage"
+														[alt]="vehicle?.vehicleType"></td>
+												<td class="vehicleFontDesign">{{ vehicle?.vehicleType }}</td>
+												<td class="vehicleFontDesign">{{ vehicle?.numberOfVehicles }}</td>
+												<td class="vehicleFontDesign">{{ vehicle?.seats }}</td>
+												<td class="vehicleFontDesign">{{ vehicle?.year }}</td>
+												<td class="vehicleFontDesign">{{ vehicle?.make }}</td>
+												<td class="vehicleFontDesign">{{ vehicle?.model }}</td>
+												<td class="vehicleFontDesign">{{ vehicle?.color }}</td>
+												<td>
+													<button type="button" class="custom-filled-button"
+														style="color: #fff !important;"
+														[disabled]="!vehicle?.amenities?.length"
+														(click)="showAmenities(vehicle?.amenities)">
+														Amenities
+													</button>
+												</td>
+												<td class="vehicleFontDesign">{{ vehicle?.licensePlate || '-' }}</td>
+											</tr>
+										</tbody>
+									</table>
+								</div>
+							</div>
+						</td>
+					</tr>
+					</ng-container>
 				</tbody>
 			</table>
 		</div>
@@ -241,6 +324,23 @@
 					</button>
 				</div>
 			</form>
+		</div>
+	</div>
+</div>
+
+<!-- Amenities of a driver's vehicle -->
+<div class="modal fade" id="driverAmenityListModal" tabindex="-1" role="dialog" aria-label="Amenities"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered modal-md" role="document">
+		<div class="modal-content">
+			<div class="modal-body">
+				<ul class="mb-0">
+					<li *ngFor="let amenity of amenityList">{{ amenity }}</li>
+				</ul>
+			</div>
+			<div class="modal-footer py-0">
+				<button type="button" class="custom-btn button2" data-dismiss="modal">OK</button>
+			</div>
 		</div>
 	</div>
 </div>

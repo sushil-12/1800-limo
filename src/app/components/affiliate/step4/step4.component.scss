@@ -5,9 +5,94 @@
    first by this component. Only step-4-specific rules belong here.
    ========================================================================== */
 
+/* Actions dropdown in each driver row (Edit Driver / View Vehicle). */
+.driver-actions-toggle {
+	display         : inline-block;
+	background-color: var(--green);
+	color           : #fff !important;
+	border-radius   : 1rem;
+	padding         : 0.6rem 1rem;
+	letter-spacing  : 0.5px;
+	text-decoration : none !important;
+	white-space     : nowrap;
+}
+
 .tableWidth .dropdown-menu {
-	width: 0 !important;
-	left : 15px !important;
+	min-width: 12rem;
+}
+
+.driver-actions-item {
+	padding  : 0.65rem 1.5rem !important;
+	font-size: 18px !important;
+	cursor   : pointer;
+}
+
+/* Row opened under a driver that lists the driver's vehicles. */
+.driver-row--expanded > td {
+	border-bottom: 0;
+}
+
+.driver-vehicles-row > td {
+	padding   : 0 0.5rem 0.5rem !important;
+	border-top: 0;
+}
+
+.driver-vehicles {
+	background   : #f8f9fa;
+	border       : 1px solid #e3e6ea;
+	border-radius: 0.5rem;
+	padding      : 0.5rem 0.75rem;
+}
+
+.driver-vehicles__title {
+	margin     : 0 0 0.4rem;
+	font-size  : 1rem;
+	font-weight: 600;
+	text-align : left;
+}
+
+.driver-vehicles__count {
+	color      : #6c757d;
+	font-weight: 500;
+}
+
+.driver-vehicles__status {
+	margin: 0;
+	color : #6c757d;
+}
+
+.driver-vehicles__table {
+	margin-bottom: 0;
+	background   : transparent;
+
+	th,
+	td {
+		vertical-align: middle;
+		text-align    : center;
+		padding       : 0.35rem 0.5rem !important;
+		white-space   : nowrap;
+	}
+
+	th {
+		font-size  : 0.9rem;
+		line-height: 1.2;
+	}
+
+	td.vehicleFontDesign {
+		font-size: 0.95rem;
+	}
+
+	.custom-filled-button {
+		padding  : 0.2rem 0.7rem;
+		font-size: 0.9rem;
+	}
+}
+
+.driver-vehicles__img {
+	width        : 4.5rem;
+	height       : 3rem;
+	border-radius: 0.3rem;
+	object-fit   : cover;
 }
 
 /* Row of table-level actions (Add Driver) sitting between the notice and the

@@ -266,6 +266,11 @@ export class AffiliateService {
 		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
 		return this.httpClient.post<any>(this.serverUrl + 'driver-invites', data, { headers });
 	}
+	getDriverVehicles(driverId) {
+		// Silent: the drivers table shows its own error inline.
+		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
+		return this.httpClient.get<any>(this.serverUrl + 'get-driver-vehicles/' + driverId, { headers });
+	}
 	getDriverInvites(page = 1, perPage = 10) {
 		// Silent: the invite list shows its own error inline.
 		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });

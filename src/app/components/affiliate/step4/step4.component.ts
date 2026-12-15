@@ -71,6 +71,12 @@ export class Step4Component implements OnInit, OnDestroy {
 	private inviteToDelete: number | null = null;
 	private inviteActionRequest: Subscription;
 
+	// Vehicles shown in the row under a driver
+	public expandedDriverId: number | null = null;
+	public driverVehicles: { [driverId: number]: { loading: boolean; error: string; vehicles: any[] } } = {};
+	private driverVehiclesRequest: Subscription;
+	public amenityList: string[] = [];
+
 	constructor(
 		private affiliateService: AffiliateService,
 		private router: Router,
@@ -321,6 +327,7 @@ export class Step4Component implements OnInit, OnDestroy {
 		this.inviteRequest?.unsubscribe();
 		this.inviteActionRequest?.unsubscribe();
 		this.inviteListRequest?.unsubscribe();
+		this.driverVehiclesRequest?.unsubscribe();
 		this.inviteTelInput?.destroy();
 		// Leaving the page with the popup open would otherwise strand its backdrop.
 		$('#inviteDriverModal').removeClass('fade').modal('hide');
@@ -328,6 +335,44 @@ export class Step4Component implements OnInit, OnDestroy {
 
 	clickEditDriver(driverId) {
 		this.router.navigate(['/affiliate/step4/add-driver'], { queryParams: { driverId: driverId } });
+	}
+
+	// Opens the row of vehicles under a driver, or closes it if already open.
+	toggleDriverVehicles(driverId: number) {
+		if (this.expandedDriverId === driverId) {
+			this.expandedDriverId = null;
+			return;
+		}
+		this.expandedDriverId = driverId;
+		const cached = this.driverVehicles[driverId];
+		// A load cut short by opening another driver is still marked loading, so retry it.
+		if (!cached || cached.error || cached.loading) {
+			this.loadDriverVehicles(driverId);
+		}
+	}
+
+	loadDriverVehicles(driverId: number) {
+		this.driverVehiclesRequest?.unsubscribe();
+		this.driverVehicles[driverId] = { loading: true, error: '', vehicles: [] };
+		this.driverVehiclesRequest = this.affiliateService.getDriverVehicles(driverId).subscribe({
+			next: res => {
+				this.driverVehicles[driverId] = { loading: false, error: '', vehicles: res?.data?.vehicleList || [] };
+			},
+			error: err => {
+				this.driverVehicles[driverId] = {
+					loading: false,
+					error: err?.status === 401 || err?.status === 440
+						? 'Session expired. Please log in again.'
+						: 'Vehicles could not be loaded.',
+					vehicles: []
+				};
+			}
+		});
+	}
+
+	showAmenities(amenities: string[]) {
+		this.amenityList = amenities || [];
+		$('#driverAmenityListModal').modal('show');
 	}
 
 	enableDisableClicked(id) {

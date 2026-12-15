@@ -50,6 +50,7 @@
 							<th>Actions</th>
 							<th>Image</th>
 							<th>Vehicle Type</th>
+							<th>Associated Driver</th>
 							<th *ngIf="!isDriver"># of Vehicles</th>
 							<th *ngIf="!isDriver">Seats</th>
 							<th>Year</th>
@@ -112,6 +113,7 @@
 							</td>
 							<td><img src="{{vehicle?.vehicleImage}}"></td>
 							<td class="vehicleFontDesign">{{vehicle?.vehicleType}}</td>
+							<td class="vehicleFontDesign">{{vehicle?.associated_driver}}</td>
 							<td class="vehicleFontDesign" *ngIf="!isDriver">{{vehicle?.numberOfVehicles}}</td>
 							<td class="vehicleFontDesign" *ngIf="!isDriver">{{vehicle?.seats}}</td>
 							<td class="vehicleFontDesign">{{vehicle?.year}}</td>

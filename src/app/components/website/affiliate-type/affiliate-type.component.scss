@@ -1,0 +1,147 @@
+@import '../auth-shell/auth-shell';
+
+.affiliate-type {
+	gap: 22px;
+
+	&__intro .auth-title {
+		margin-top: 6px;
+	}
+}
+
+.type-options {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 14px;
+}
+
+.type-option {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	width: 100%;
+	text-align: left;
+	padding: 18px 18px;
+	background: #fff;
+	border: 1.5px solid $auth-border;
+	border-radius: $auth-radius;
+	box-shadow: 0 4px 0 #e6e6f0, $auth-shadow;
+	color: $auth-navy;
+	cursor: pointer;
+	transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+	-webkit-tap-highlight-color: transparent;
+
+	&:hover {
+		transform: translateY(-1px);
+	}
+
+	&:focus-visible {
+		outline: 3px solid rgba(239, 122, 53, 0.35);
+		outline-offset: 2px;
+	}
+
+	&__icon {
+		flex: 0 0 auto;
+		width: 64px;
+		height: 64px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 16px;
+		background: #f3f3f7;
+		font-size: 26px;
+		color: $auth-navy;
+
+		// two cars, slightly offset
+		&--fleet {
+			position: relative;
+
+			i {
+				position: absolute;
+				font-size: 22px;
+			}
+
+			i:first-child {
+				transform: translate(-7px, -4px);
+				opacity: 0.55;
+			}
+
+			i:last-child {
+				transform: translate(6px, 4px);
+			}
+		}
+	}
+
+	&__text {
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+
+	&__title {
+		display: block;
+		font-size: 17px;
+		font-weight: 700;
+		margin-bottom: 4px;
+	}
+
+	&__desc {
+		display: block;
+		font-size: 14.5px;
+		line-height: 1.45;
+		color: $auth-navy-soft;
+	}
+
+	&__radio {
+		flex: 0 0 auto;
+		width: 28px;
+		height: 28px;
+		border-radius: 50%;
+		border: 2px solid #b9bccb;
+		background: #fff;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+	}
+
+	&.is-selected {
+		border-color: $auth-orange;
+		background: $auth-orange-soft;
+		box-shadow: 0 4px 0 $auth-orange, $auth-shadow;
+
+		.type-option__icon {
+			background: #fff;
+			color: $auth-orange;
+		}
+
+		.type-option__radio {
+			border-color: $auth-orange;
+			box-shadow: inset 0 0 0 6px #fff;
+			background: $auth-orange;
+		}
+	}
+}
+
+/* Same single column on iPad and desktop, just a little roomier */
+@media (min-width: 768px) {
+	.type-options {
+		gap: 16px;
+	}
+
+	.type-option {
+		padding: 20px 22px;
+	}
+}
+
+@media (max-width: 380px) {
+	.type-option {
+		gap: 12px;
+		padding: 14px;
+
+		&__icon {
+			width: 52px;
+			height: 52px;
+			font-size: 22px;
+		}
+
+		&__desc {
+			font-size: 13.5px;
+		}
+	}
+}

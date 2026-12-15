@@ -45,6 +45,28 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	private inviteCode: string = null;
 	private readonly existRoles = ['admin', 'driver', 'sub_admin', 'travel_agent', 'master_user', 'sub_travel_agent', 'individual', 'sub_affiliate', 'subscriber'];
 
+	// Role picker cards. Sub roles highlight their parent card.
+	readonly roleCards = [
+		{ role: 'individual', title: 'Individual', sub: 'Book rides', icon: 'assets/images/login/role-individual.png' },
+		{ role: 'driver', title: 'Affiliate', sub: 'Driver', icon: 'assets/images/login/role-affiliate.png' },
+		{ role: 'travel_agent', title: 'Travel Agent', sub: 'Book for clients', icon: 'assets/images/login/role-travel-agent.png' },
+	];
+
+	private readonly parentRole: { [role: string]: string } = {
+		sub_travel_agent: 'travel_agent',
+		sub_affiliate: 'driver',
+	};
+
+	private readonly roleCopyMap: { [role: string]: { eyebrow: string; title: string; lead: string } } = {
+		individual: { eyebrow: 'Welcome, traveler', title: 'Sign in or join today!', lead: 'Book chauffeured rides for you, your family and friends.' },
+		driver: { eyebrow: 'Welcome, affiliate', title: 'Sign in or join today!', lead: 'Get more bookings for your vehicles and drivers.' },
+		sub_affiliate: { eyebrow: 'Welcome, sub affiliate', title: 'Sign in or join today!', lead: 'Sign in under your main affiliate account.' },
+		travel_agent: { eyebrow: 'Welcome, travel advisor', title: 'Sign in or join today!', lead: 'Book chauffeured rides for your clients.' },
+		sub_travel_agent: { eyebrow: 'Welcome, sub advisor', title: 'Sign in or join today!', lead: 'Book rides for your clients under your main agency.' },
+		admin: { eyebrow: 'Welcome, admin', title: 'Sign in', lead: 'Sign in to manage 1-800-LIMO.COM.' },
+		sub_admin: { eyebrow: 'Welcome, sub admin', title: 'Sign in', lead: 'Sign in to manage 1-800-LIMO.COM.' },
+	};
+
 	constructor(private formBuilder: FormBuilder,
 		private recaptchaService: ReCaptchaService,
 		private router: Router,
@@ -123,6 +145,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 		if (this.phoneInput) {
 			const telOptions: any = this.commonServices.getTelInputOptions();
 			this.countryChangeObject = intlTelInput(this.phoneInput.nativeElement, telOptions);
+			this.syncPhonePadding();
 		}
 
 
@@ -132,6 +155,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 			const countryData = this.countryChangeObject.getSelectedCountryData();
 			console.log("in country change", countryData)
 			this.onCountryChange(countryData)
+			this.syncPhonePadding();
 			this.loginForm?.get('phone')?.updateValueAndValidity();
 			this.validatePhone();
 		});
@@ -264,6 +288,60 @@ export class LoginComponent implements OnInit, AfterViewInit {
 		} catch {
 			return String(raw).trim();
 		}
+	}
+
+	get roleCopy() {
+		return this.roleCopyMap[this.Role]
+			|| { eyebrow: `Welcome, ${this.format(this.Role)}`, title: 'Sign in or join today!', lead: 'Sign in with your cell phone number.' };
+	}
+
+	get showRoleCards(): boolean {
+		return this.Role !== 'admin' && this.Role !== 'sub_admin';
+	}
+
+	get isSubRole(): boolean {
+		return !!this.parentRole[this.Role];
+	}
+
+	isCardSelected(role: string): boolean {
+		return this.Role === role || this.parentRole[this.Role] === role;
+	}
+
+	// The outlined button under "or": switch to the sub role, or back to the main one.
+	get subRoleToggle(): { role: string; label: string; hint: string; icon: string } | null {
+		switch (this.Role) {
+			case 'travel_agent':
+				return { role: 'sub_travel_agent', label: 'Sign in as Sub Agent', hint: 'Booking under a main agency? Use this.', icon: 'bi-people' };
+			case 'sub_travel_agent':
+				return { role: 'travel_agent', label: 'Sign in as Travel Agent', hint: 'Not under a main agency? Use this.', icon: 'bi-person' };
+			case 'driver':
+				return { role: 'sub_affiliate', label: 'Sign in as Sub Affiliate', hint: 'Working under a main affiliate? Use this.', icon: 'bi-people' };
+			case 'sub_affiliate':
+				return { role: 'driver', label: 'Sign in as Affiliate', hint: 'Not under a main affiliate? Use this.', icon: 'bi-person' };
+			default:
+				return null;
+		}
+	}
+
+	get phoneInvalid(): boolean {
+		const phone = this.f?.phone;
+		return !!(phone?.errors && (phone.touched || phone.dirty || this.submitted));
+	}
+
+	// The number must start after the dial-code button, whose width depends on the
+	// country (+1 vs +971). A global rule in styles.scss forces 90px !important on
+	// these inputs, and intl-tel-input rewrites the inline padding on every country
+	// change, so the measured width goes into a CSS variable on the wrapper instead
+	// (login.component.scss applies it). The divider spacing lives in the scss.
+	private syncPhonePadding() {
+		requestAnimationFrame(() => {
+			const input: HTMLElement = this.phoneInput?.nativeElement;
+			const wrapper = input?.closest('.phone-field') as HTMLElement;
+			const flag = wrapper?.querySelector('.iti__selected-flag') as HTMLElement;
+			if (wrapper && flag && flag.offsetWidth) {
+				wrapper.style.setProperty('--dial-code-width', `${flag.offsetWidth}px`);
+			}
+		});
 	}
 
 	loginSubTravelAgent() {
@@ -482,6 +560,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 		this.associatedAccounts = [];
 		this.loggingInAccount = null;
 		this.showProgressBar = false;
+		this.syncPhonePadding();
 	}
 
 	accountTitle(account: any): string {

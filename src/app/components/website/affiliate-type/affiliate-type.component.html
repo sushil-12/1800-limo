@@ -1,0 +1,42 @@
+<div class="auth-page">
+	<div class="auth-layout affiliate-type">
+
+		<!-- <div class="auth-brand">
+			<a class="auth-brand__link" routerLink="/home">
+				<span class="auth-brand__name">1-800-LIMO.COM</span>
+				<span class="auth-brand__tag">Bringing Back Chauffeur Values</span>
+				<span class="auth-dashes" aria-hidden="true"><span></span><span></span><span></span></span>
+			</a>
+			<a class="auth-icon-btn" routerLink="/home" aria-label="Back to home" title="Back to home">
+				<i class="bi bi-chevron-left"></i>
+			</a>
+		</div> -->
+
+		<div class="affiliate-type__intro">
+			<span class="auth-success"><i class="bi bi-check-lg"></i> Signed In </span>
+			<h1 class="auth-title">What kind of affiliate are you?</h1>
+			<p class="auth-sub">Pick the one that fits best. You can add vehicles after.</p>
+		</div>
+
+		<div class="type-options" role="radiogroup" aria-label="Affiliate type">
+			<button type="button" class="type-option" *ngFor="let option of options" role="radio"
+				[class.is-selected]="selected === option.value" [attr.aria-checked]="selected === option.value"
+				(click)="select(option.value)">
+				<span class="type-option__icon" [class.type-option__icon--fleet]="option.value === 'fleet_operator'"
+					aria-hidden="true">
+					<i class="bi" [ngClass]="option.icon"></i>
+					<i *ngIf="option.value === 'fleet_operator'" class="bi" [ngClass]="option.icon"></i>
+				</span>
+				<span class="type-option__text">
+					<span class="type-option__title">{{ option.title }}</span>
+					<span class="type-option__desc">{{ option.description }}</span>
+				</span>
+				<span class="type-option__radio" aria-hidden="true"></span>
+			</button>
+		</div>
+
+		<button type="button" class="btn-cta" [disabled]="!selected" (click)="continue()">
+			Continue <i class="bi bi-arrow-right" *ngIf="selected"></i>
+		</button>
+	</div>
+</div>

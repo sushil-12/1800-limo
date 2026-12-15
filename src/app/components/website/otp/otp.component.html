@@ -1,65 +1,74 @@
-<div class="loginwrapper loginfadeInDown">
-   <div id="formContent">
-      <a [routerLink]="backLink">
-         <svg class="back-svg mb-3" xmlns="http://www.w3.org/2000/svg" width="50px" viewBox="0 0 32 32">
-            <g data-name="back">
-               <path d="M16,3A13,13,0,1,0,29,16,13,13,0,0,0,16,3Zm0,24A11,11,0,1,1,27,16,11,11,0,0,1,16,27Z" />
-               <path
-                  d="M22,12H17V11a1,1,0,0,0-1.58-.81l-7,5a1,1,0,0,0,0,1.62l7,5A.94.94,0,0,0,16,22a1.07,1.07,0,0,0,.46-.11A1,1,0,0,0,17,21V20h5a1,1,0,0,0,1-1V13A1,1,0,0,0,22,12Zm-1,6H16a1,1,0,0,0-1,1v.06L10.72,16,15,12.94V13a1,1,0,0,0,1,1h5Z" />
-            </g>
-         </svg>
-      </a>
-      <!-- Tabs Titles -->
-      <!-- Icon -->
-      <div class="fadeIn first">
-         <img src="assets/images/limo-home-new-black-logo.png" id="icon" alt="User Icon" [routerLink]="['/home']" />
-         <h2>Hello, Sign in.</h2>
-      </div>
-      <!-- Login Form -->
-      <form [formGroup]="otpForm">
-         <!-- <h3 class="addveh_top d-md-flex justify-content-between align-items-center mb-0 ml-1 mt-2">
-            <label class="alert alert-danger"
-               style="padding :0.85rem 1.25rem; color: #000 !important; font-weight: 700;font-size: 17px;">NOTE: Please
-               call us at +17082056607 to obtain the OTP. We apologize for any inconvenience this may have caused. The
-               SMS service
-               will resume shortly.</label>
-         </h3> -->
+<div class="auth-page">
+   <div class="auth-layout">
 
-         <h3>Enter Your OTP Number</h3>
-         <!-- <h3>For a temporary basis,Please check your {{email ? email : 'info@1800limo.com'}} for OTP</h3> -->
-         <!-- progress bar -->
-         <mat-progress-bar class="my-color my-4" mode="indeterminate" *ngIf="showProgressBar"></mat-progress-bar>
-         <!-- <mat-form-field appearance="outline">
-            <mat-label>OTP</mat-label>
-            <input matInput placeholder="OTP Number" formControlName="otp">
-         </mat-form-field> -->
-         <ng-otp-input #otpInput id="otpInput" appAutoDetectOtp
-            [config]="{length:6,allowNumbersOnly:true,disableAutoFocus:false}"
-            (onInputChange)="onOtpChange($event)"></ng-otp-input>
-         <div *ngIf="submitted && f.otp.errors" class="text-danger">
-            <div *ngIf="f.otp.errors.required">The OTP is required</div>
-            <div *ngIf="f.otp.errors.pattern; else phoneNumberError">The OTP is not valid</div>
-            <ng-template #phoneNumberError>
-               <div *ngIf="f.otp.errors.minlength">OTP should contain at least 6 characters</div>
-               <div *ngIf="f.otp.errors.maxlength">OTP should contain maximum of 6 characters</div>
-            </ng-template>
-         </div>
-         <button class="custom-filled-button my-3" (click)="otpCheck()" [disabled]="disableSubmit">VERIFY</button>
-         <p *ngIf="secondsToDday>0"><button class="timerButton">{{secondsToDday}}</button></p>
-         <p *ngIf="resendOtpVisible" class="resend-otp" (click)="resendOtp()">Resend OTP</p>
-      </form>
-      <!-- Remind Passowrd -->
-      <div id="formFooter">
-         <p class="firebaseui-tos firebaseui-phone-tos">By tapping Verify, you are indicating that you accept our <a
-               routerLink="/client-terms-condition" class="common-anchor" target="_blank">Terms of Service</a> and
-            <a routerLink="/privacy-policy" class="common-anchor" target="_blank">Privacy Policy</a>. An SMS may be
-            sent. Message &amp; data rates may apply.
+      <!-- ================= HERO ================= -->
+      <header class="auth-hero">
+         <span class="auth-hero__eyebrow">Almost there</span>
+         <h1 class="auth-hero__title">Verify your number</h1>
+         <span class="auth-hero__bar"></span>
+      </header>
+
+      <main class="auth-main">
+         <p class="auth-lead">We sent a 6-digit code by SMS to your cell phone.</p>
+
+         <form class="auth-card otp-card" [formGroup]="otpForm" novalidate>
+            <div class="otp-card__head">
+               <div>
+                  <h2 class="auth-title">Enter your code</h2>
+                  <p class="auth-sub">Type the 6-digit code from the SMS.</p>
+               </div>
+               <a class="auth-icon-btn" [routerLink]="backLink" aria-label="Back to sign in" title="Back to sign in">
+                  <i class="bi bi-chevron-left"></i>
+               </a>
+            </div>
+
+            <mat-progress-bar class="my-color auth-progress" mode="indeterminate"
+               *ngIf="showProgressBar"></mat-progress-bar>
+
+            <div class="otp-boxes">
+               <ng-otp-input #otpInput id="otpInput" appAutoDetectOtp
+                  [config]="{length:6,allowNumbersOnly:true,disableAutoFocus:false}"
+                  (onInputChange)="onOtpChange($event)"></ng-otp-input>
+            </div>
+
+            <div class="field-error text-center" aria-live="polite">
+               <ng-container *ngIf="submitted && f.otp.errors">
+                  <div *ngIf="f.otp.errors.required">The OTP is required</div>
+                  <div *ngIf="f.otp.errors.pattern; else otpLengthError">The OTP is not valid</div>
+                  <ng-template #otpLengthError>
+                     <div *ngIf="f.otp.errors.minlength">OTP should contain at least 6 characters</div>
+                     <div *ngIf="f.otp.errors.maxlength">OTP should contain maximum of 6 characters</div>
+                  </ng-template>
+               </ng-container>
+            </div>
+
+            <button type="submit" class="btn-cta" (click)="otpCheck()" [disabled]="disableSubmit">
+               Verify <i class="bi bi-arrow-right"></i>
+            </button>
+
+            <div class="otp-resend">
+               <span *ngIf="secondsToDday > 0 && !resendOtpVisible">
+                  Didn't get it? Resend in <strong>{{ resendCountdown }}</strong>
+               </span>
+               <ng-container *ngIf="resendOtpVisible">
+                  Didn't get it?
+                  <button type="button" class="btn-link" (click)="resendOtp()" [disabled]="disableSubmit">Resend
+                     code</button>
+               </ng-container>
+            </div>
+         </form>
+
+         <p class="auth-tos">
+            By continuing you accept our
+            <a routerLink="/client-terms-condition" target="_blank">Terms of Service</a> and
+            <a routerLink="/privacy-policy" target="_blank">Privacy Policy</a>.
+            An SMS may be sent. Message &amp; data rates may apply.
          </p>
-      </div>
+      </main>
    </div>
 </div>
 
-<!-- Instructions modal -->
+<!-- Resend confirmation -->
 <div class="modal fade" id="resendOtpModal" tabindex="-1" role="dialog" aria-labelledby="resendOtpModal"
    aria-hidden="true">
    <div class="modal-dialog modal-dialog-centered" role="document">

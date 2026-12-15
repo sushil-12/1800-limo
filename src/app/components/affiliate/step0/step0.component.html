@@ -7,6 +7,11 @@
             <p class="field-group__hint">
                 We are your local advertising channel and global affiliate directory — not a broker.
             </p>
+            <div class="chosen-type" *ngIf="chosenAffiliateType">
+                <i class="bi bi-check-circle-fill"></i>
+                <span>Registering as <strong>{{ chosenAffiliateType.title }}</strong></span>
+                <a routerLink="/affiliate-type" class="chosen-type__change" *ngIf="canChangeAffiliateType">Change</a>
+            </div>
         </div>
         <div class="step-head-actions">
         	<app-ai-step-help [step]="0"></app-ai-step-help>

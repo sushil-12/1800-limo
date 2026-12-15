@@ -4,6 +4,7 @@ import { AffiliateService } from '../../../services/affiliate.service';
 import { NgxSpinnerService } from "ngx-spinner";
 import { catchError } from 'rxjs/operators';
 import { throwError } from 'rxjs';
+import { AffiliateTypeOption, affiliateTypeOption, getStoredAffiliateType } from '../../../utils/affiliate-type-choice';
 declare var $: any;
 
 @Component({
@@ -20,6 +21,11 @@ export class Step0Component implements OnInit {
 	public Step0Information: boolean = true;
 	public selectedStep: string;
 	public modalImage: string;
+	// answer from "What kind of affiliate are you?" (or the type already on the account)
+	private accountAffiliateType: string | undefined = JSON.parse(localStorage.getItem('currentUser') || 'null')?.affiliate_type;
+	public chosenAffiliateType: AffiliateTypeOption | undefined = affiliateTypeOption(this.accountAffiliateType || getStoredAffiliateType());
+	// once the type is saved on the account, it is changed in step 1 instead
+	public canChangeAffiliateType = !this.accountAffiliateType;
 	public features: Array<String> = [
 		'Free Advertising',
 		'All-inclusive rates',

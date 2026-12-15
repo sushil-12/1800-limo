@@ -1,9 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { AdminService } from '../../../services/admin.service';
 import { NgxSpinnerService } from "ngx-spinner";
 import { Router, ActivatedRoute } from '@angular/router';
 import { catchError } from 'rxjs/operators';
-import { throwError } from 'rxjs';
+import { Subscription, throwError } from 'rxjs';
 import { ThemePalette } from '@angular/material/core';
 import { StateManagementService } from '../../../services/statemanagement.service';
 declare var $: any;
@@ -13,7 +13,7 @@ declare var $: any;
 	templateUrl: './affiliate-step4.component.html',
 	styleUrls: ['./affiliate-step4.component.scss']
 })
-export class AffiliateStep4Component implements OnInit {
+export class AffiliateStep4Component implements OnInit, OnDestroy {
 
 	color: ThemePalette = 'accent';
 	checked = false;
@@ -44,6 +44,12 @@ export class AffiliateStep4Component implements OnInit {
 	public lastPageUrl: string;
 	public prevPageUrl: string;
 	public nextPageUrl: string;
+
+	// Vehicles shown in the row under a driver
+	public expandedDriverId: number | null = null;
+	public driverVehicles: { [driverId: number]: { loading: boolean; error: string; vehicles: any[] } } = {};
+	private driverVehiclesRequest: Subscription;
+	public amenityList: string[] = [];
 
 	constructor(
 		private adminService: AdminService,
@@ -90,6 +96,48 @@ export class AffiliateStep4Component implements OnInit {
 
 	clickEditDriver(driverId) {
 		this.router.navigate(['/admin/affiliate/step4/add-driver'], { queryParams: { driverId: driverId } });
+	}
+
+	// Opens the row of vehicles under a driver, or closes it if already open.
+	toggleDriverVehicles(driverId: number) {
+		if (this.expandedDriverId === driverId) {
+			this.expandedDriverId = null;
+			return;
+		}
+		this.expandedDriverId = driverId;
+		const cached = this.driverVehicles[driverId];
+		// A load cut short by opening another driver is still marked loading, so retry it.
+		if (!cached || cached.error || cached.loading) {
+			this.loadDriverVehicles(driverId);
+		}
+	}
+
+	loadDriverVehicles(driverId: number) {
+		this.driverVehiclesRequest?.unsubscribe();
+		this.driverVehicles[driverId] = { loading: true, error: '', vehicles: [] };
+		this.driverVehiclesRequest = this.adminService.getDriverVehicles(driverId).subscribe({
+			next: res => {
+				this.driverVehicles[driverId] = { loading: false, error: '', vehicles: res?.data?.vehicleList || [] };
+			},
+			error: err => {
+				this.driverVehicles[driverId] = {
+					loading: false,
+					error: err?.status === 401 || err?.status === 440
+						? 'Session expired. Please log in again.'
+						: 'Vehicles could not be loaded.',
+					vehicles: []
+				};
+			}
+		});
+	}
+
+	showAmenities(amenities: string[]) {
+		this.amenityList = amenities || [];
+		$('#driverAmenityListModal').modal('show');
+	}
+
+	ngOnDestroy(): void {
+		this.driverVehiclesRequest?.unsubscribe();
 	}
 	// Suspend or continue driver
 	accountStatus(accountStatus) {

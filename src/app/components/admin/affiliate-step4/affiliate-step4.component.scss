@@ -1,6 +1,120 @@
+/* Actions dropdown in each driver row (Edit Driver / View Vehicle).
+   Same look as the global `table #navbarDropdownUserImage` button, which is
+   keyed by id; each row here needs its own id, so a class carries it instead. */
+.driver-actions-toggle {
+	background-color: var(--orange-color);
+	border-color    : var(--orange-color);
+	color           : #000;
+	padding         : 8px 15px !important;
+	border-radius   : 3rem !important;
+}
+
+@media only screen and (min-width: 1199px) {
+	.driver-actions-toggle:hover {
+		background-color: #28b24b;
+	}
+
+	.driver-actions-toggle:focus {
+		transform       : scale(1.1, 1.1);
+		background-color: #28b24b;
+	}
+}
+
 .tableWidth .dropdown-menu {
-	width: 0 !important;
-	left : 15px !important;
+	min-width: 12rem;
+}
+
+.driver-actions-item {
+	padding  : 0.65rem 1.5rem !important;
+	font-size: 18px !important;
+	cursor   : pointer;
+}
+
+/* Row opened under a driver that lists the driver's vehicles. */
+.driver-row--expanded > td {
+	border-bottom: 0;
+}
+
+.driver-vehicles-row > td {
+	padding   : 0 0.5rem 0.5rem !important;
+	border-top: 0;
+}
+
+.driver-vehicles {
+	background   : #f8f9fa;
+	border       : 1px solid #e3e6ea;
+	border-radius: 0.5rem;
+	padding      : 0.5rem 0.75rem;
+}
+
+.driver-vehicles__title {
+	margin     : 0 0 0.4rem;
+	font-size  : 1rem;
+	font-weight: 600;
+	text-align : left;
+}
+
+.driver-vehicles__count {
+	color      : #6c757d;
+	font-weight: 500;
+}
+
+.driver-vehicles__status {
+	margin: 0;
+	color : #6c757d;
+}
+
+.driver-vehicles__retry {
+	margin-left    : 0.5rem;
+	border         : 0;
+	background     : none;
+	padding        : 0;
+	color          : inherit;
+	font-weight    : 600;
+	text-decoration: underline;
+}
+
+.driver-vehicles__table {
+	margin-bottom: 0;
+	background   : transparent;
+
+	/* The drivers table is striped; keep that off the nested vehicle rows. */
+	tbody tr {
+		background-color: transparent !important;
+	}
+
+	th,
+	td {
+		vertical-align: middle;
+		text-align    : center;
+		padding       : 0.35rem 0.5rem !important;
+		white-space   : nowrap;
+	}
+
+	th {
+		font-size  : 0.9rem;
+		line-height: 1.2;
+	}
+
+	td.vehicleFontDesign {
+		font-size: 0.95rem;
+	}
+
+	.custom-filled-button {
+		padding  : 0.2rem 0.7rem;
+		font-size: 0.9rem;
+	}
+}
+
+.driver-vehicles__img {
+	display      : block;
+	margin       : 0 auto;
+	overflow     : hidden;
+	font-size    : 0.75rem;
+	width        : 4.5rem;
+	height       : 3rem;
+	border-radius: 0.3rem;
+	object-fit   : cover;
 }
 
 .pointer {

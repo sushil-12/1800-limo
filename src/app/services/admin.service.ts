@@ -7,6 +7,7 @@ import * as moment from 'moment';
 
 import { BehaviorSubject, Observable } from 'rxjs';
 import { AmenitiesService } from './amenities.service';
+import { SILENT_ERRORS_HEADER } from '../interceptors/http-config.interceptor';
 import { AffiliateLookupParams, buildAffiliateLookupParams } from '../utils/affiliate-lookup';
 
 @Injectable({
@@ -875,6 +876,11 @@ export class AdminService {
 	async driverList(id) {
 		const result = await this.httpClient.get(this.serverUrl + 'affiliate-drivers/' + id).toPromise();
 		return result;
+	}
+	getDriverVehicles(driverId) {
+		// Silent: the drivers table shows its own error inline.
+		const headers = new HttpHeaders({ [SILENT_ERRORS_HEADER]: '1' });
+		return this.httpClient.get<any>(this.serverUrl + 'admin/get-driver-all-vehicles/' + driverId, { headers });
 	}
 	addDriver(data) {
 		if (data.id)//edit affiliate

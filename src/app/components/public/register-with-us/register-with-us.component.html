@@ -1,0 +1,330 @@
+<main class="register-page">
+	<!-- <header class="register-header">
+		<a routerLink="/home" class="register-logo">1-800-LIMO.com</a>
+		<h1>Register With Us</h1>
+		<p>Join our chauffeur network. Complete each section below to register your vehicle.</p>
+	</header> -->
+
+	<div class="register-shell">
+
+		<!-- Success state -->
+		<div class="register-success" *ngIf="submitted">
+			<div class="success-icon"><i class="fa-solid fa-check"></i></div>
+			<h2>Registration received</h2>
+			<p>Thank you for registering with 1-800-LIMO.com. Our team will review your details and contact you shortly.</p>
+			<div class="success-actions">
+				<button type="button" class="btn-register reg-btn-outline" (click)="resetForm()">Register another affiliate</button>
+				<a routerLink="/home" class="btn-register reg-btn-primary">Back to home</a>
+			</div>
+		</div>
+
+		<ng-container *ngIf="!submitted">
+			<!-- Stepper: same structure and state classes as the admin affiliate steps template -->
+			<div class="md-stepper-horizontal orange" tabindex="-1">
+				<div>
+					<a *ngFor="let step of steps; let i = index" [className]="stepClass(i)" (click)="stepClicked(i)">
+						<div class="md-step-circle">
+							<i *ngIf="stepState(i) === 'completed' && currentStep !== i" class="fa-solid fa-check"></i>
+							<i *ngIf="stepState(i) === 'error' && currentStep !== i" class="fa-solid fa-exclamation"></i>
+							<span *ngIf="stepState(i) === 'uncompleted' || currentStep === i">{{ i + 1 }}</span>
+						</div>
+						<div class="md-step-title">{{ step.title }}</div>
+						<div class="md-step-optional">{{ step.subtitle }}</div>
+						<div class="md-step-bar-left"></div>
+						<div class="md-step-bar-right"></div>
+					</a>
+				</div>
+			</div>
+			<div class="progress-track">
+				<div class="progress-fill" [style.width.%]="progress"></div>
+			</div>
+
+			<form class="register-form" [formGroup]="registerForm" (ngSubmit)="isLastStep ? submit() : next()" novalidate>
+
+				<!-- Section heading -->
+				<div class="section-head">
+					<div class="section-icon"><i [class]="currentStepInfo.icon"></i></div>
+					<div class="section-text">
+						<span class="section-eyebrow">Section {{ currentStep + 1 }} of {{ steps.length }}</span>
+						<h2>{{ currentStepInfo.subtitle }}</h2>
+						<p>{{ currentStepInfo.description }}</p>
+					</div>
+				</div>
+
+				<div class="section-body">
+
+					<!-- SECTION 1: DRIVER INFORMATION -->
+					<div *ngIf="currentStep === 0" formGroupName="driverInfo" class="field-grid cols-2">
+						<div class="form-field">
+							<label for="fullName">Full name <span class="req">*</span></label>
+							<div class="input-icon">
+								<i class="fa-solid fa-user"></i>
+								<input id="fullName" type="text" formControlName="fullName" placeholder="First and last name"
+									autocomplete="name" [class.invalid]="showError('driverInfo.fullName')">
+							</div>
+							<small class="field-error" *ngIf="showError('driverInfo.fullName')">Full name is required.</small>
+						</div>
+
+						<div class="form-field">
+							<label for="companyName">Company name <span class="optional">Optional</span></label>
+							<div class="input-icon">
+								<i class="fa-solid fa-building"></i>
+								<input id="companyName" type="text" formControlName="companyName"
+									placeholder="Your transportation company" autocomplete="organization">
+							</div>
+						</div>
+
+						<div class="form-field">
+							<label for="cellPhone">Cell phone number <span class="req">*</span></label>
+							<div class="input-icon">
+								<i class="fa-solid fa-phone"></i>
+								<input id="cellPhone" type="tel" formControlName="cellPhone" placeholder="(555) 555-5555"
+									autocomplete="tel" [class.invalid]="showError('driverInfo.cellPhone')">
+							</div>
+							<small class="field-error" *ngIf="showError('driverInfo.cellPhone')">
+								{{ hasError('driverInfo.cellPhone', 'required') ? 'Cell phone number is required.' : 'Enter a valid phone number.' }}
+							</small>
+						</div>
+
+						<div class="form-field">
+							<label for="dispatchEmail">24-hour dispatch email <span class="req">*</span></label>
+							<div class="input-icon">
+								<i class="fa-solid fa-envelope"></i>
+								<input id="dispatchEmail" type="email" formControlName="dispatchEmail"
+									placeholder="dispatch@yourcompany.com" autocomplete="email"
+									[class.invalid]="showError('driverInfo.dispatchEmail')">
+							</div>
+							<small class="field-hint" *ngIf="!showError('driverInfo.dispatchEmail')">Ride requests are sent here, so it should be monitored around the clock.</small>
+							<small class="field-error" *ngIf="showError('driverInfo.dispatchEmail')">
+								{{ hasError('driverInfo.dispatchEmail', 'required') ? 'Dispatch email is required.' : 'Enter a valid email address.' }}
+							</small>
+						</div>
+					</div>
+
+					<!-- SECTION 2: SERVICE LOCATION -->
+					<div *ngIf="currentStep === 1" formGroupName="serviceLocation" class="field-grid cols-3">
+						<div class="form-field">
+							<label for="city">City <span class="req">*</span></label>
+							<input id="city" type="text" formControlName="city" placeholder="City"
+								autocomplete="address-level2" [class.invalid]="showError('serviceLocation.city')">
+							<small class="field-error" *ngIf="showError('serviceLocation.city')">City is required.</small>
+						</div>
+
+						<div class="form-field">
+							<label for="state">State <span class="req">*</span></label>
+							<input id="state" type="text" formControlName="state" placeholder="State"
+								autocomplete="address-level1" [class.invalid]="showError('serviceLocation.state')">
+							<small class="field-error" *ngIf="showError('serviceLocation.state')">State is required.</small>
+						</div>
+
+						<div class="form-field">
+							<label for="zipCode">ZIP code</label>
+							<input id="zipCode" type="text" inputmode="numeric" formControlName="zipCode" placeholder="ZIP code"
+								autocomplete="postal-code" [class.invalid]="showError('serviceLocation.zipCode')">
+							<small class="field-error" *ngIf="showError('serviceLocation.zipCode')">Enter a valid ZIP code (e.g. 12345).</small>
+						</div>
+
+						<div class="form-field span-all">
+							<label for="additionalCities">Additional service cities <span class="optional">Optional</span></label>
+							<div class="input-icon">
+								<i class="fa-solid fa-map"></i>
+								<input id="additionalCities" type="text" formControlName="additionalCities"
+									placeholder="Other cities or service areas">
+							</div>
+							<small class="field-hint">Separate multiple cities with commas.</small>
+						</div>
+					</div>
+
+					<!-- SECTION 3: VEHICLE INFORMATION -->
+					<div *ngIf="currentStep === 2" formGroupName="vehicleInfo">
+						<div class="form-field">
+							<label>Vehicle type <span class="req">*</span></label>
+							<div class="tile-grid" [class.invalid]="showError('vehicleInfo.vehicleType')">
+								<label class="tile" *ngFor="let type of vehicleTypes"
+									[class.selected]="registerForm.get('vehicleInfo.vehicleType').value === type.label">
+									<input type="radio" formControlName="vehicleType" [value]="type.label">
+									<i [class]="type.icon"></i>
+									<span>{{ type.label }}</span>
+								</label>
+							</div>
+							<small class="field-error" *ngIf="showError('vehicleInfo.vehicleType')">Select a vehicle type.</small>
+						</div>
+
+						<div class="field-grid cols-3">
+							<div class="form-field">
+								<label for="make">Vehicle make <span class="req">*</span></label>
+								<input id="make" type="text" formControlName="make" placeholder="Cadillac, Lincoln, Mercedes-Benz..."
+									[class.invalid]="showError('vehicleInfo.make')">
+								<small class="field-error" *ngIf="showError('vehicleInfo.make')">Vehicle make is required.</small>
+							</div>
+
+							<div class="form-field">
+								<label for="model">Model <span class="req">*</span></label>
+								<input id="model" type="text" formControlName="model" placeholder="Escalade, Navigator, S-Class..."
+									[class.invalid]="showError('vehicleInfo.model')">
+								<small class="field-error" *ngIf="showError('vehicleInfo.model')">Model is required.</small>
+							</div>
+
+							<div class="form-field">
+								<label for="year">Year <span class="req">*</span></label>
+								<input id="year" type="text" inputmode="numeric" maxlength="4" formControlName="year" placeholder="2025"
+									[class.invalid]="showError('vehicleInfo.year')">
+								<small class="field-error" *ngIf="showError('vehicleInfo.year')">
+									{{ hasError('vehicleInfo.year', 'required') ? 'Year is required.' : 'Enter a valid year (1980–' + maxYear + ').' }}
+								</small>
+							</div>
+
+							<div class="form-field">
+								<label for="exteriorColor">Exterior color</label>
+								<input id="exteriorColor" type="text" formControlName="exteriorColor" placeholder="Black, white, silver...">
+							</div>
+
+							<div class="form-field">
+								<label for="seatingCapacity">Seating capacity <span class="req">*</span></label>
+								<div class="input-suffix">
+									<input id="seatingCapacity" type="number" min="1" formControlName="seatingCapacity"
+										placeholder="Number of passengers" [class.invalid]="showError('vehicleInfo.seatingCapacity')">
+									<span>passengers</span>
+								</div>
+								<small class="field-error" *ngIf="showError('vehicleInfo.seatingCapacity')">
+									{{ hasError('vehicleInfo.seatingCapacity', 'required') ? 'Seating capacity is required.' : 'Enter a whole number of at least 1.' }}
+								</small>
+							</div>
+
+							<div class="form-field">
+								<label for="luggageCapacity">Luggage capacity <span class="req">*</span></label>
+								<div class="input-suffix">
+									<input id="luggageCapacity" type="number" min="0" formControlName="luggageCapacity"
+										placeholder="Standard suitcases" [class.invalid]="showError('vehicleInfo.luggageCapacity')">
+									<span>suitcases</span>
+								</div>
+								<small class="field-error" *ngIf="showError('vehicleInfo.luggageCapacity')">
+									{{ hasError('vehicleInfo.luggageCapacity', 'required') ? 'Luggage capacity is required.' : 'Enter a whole number.' }}
+								</small>
+							</div>
+						</div>
+					</div>
+
+					<!-- SECTION 4: YOUR RATES -->
+					<div *ngIf="currentStep === 3" formGroupName="rates" class="field-grid cols-3">
+						<div class="form-field">
+							<label for="minimumTripRate">Minimum trip rate <span class="req">*</span></label>
+							<div class="input-prefix input-suffix">
+								<b>$</b>
+								<input id="minimumTripRate" type="number" min="0" step="0.01" formControlName="minimumTripRate"
+									placeholder="0.00" [class.invalid]="showError('rates.minimumTripRate')">
+								<span>per trip</span>
+							</div>
+							<small class="field-error" *ngIf="showError('rates.minimumTripRate')">Enter a valid minimum trip rate.</small>
+						</div>
+
+						<div class="form-field">
+							<label for="hourlyRate">Hourly rate <span class="req">*</span></label>
+							<div class="input-prefix input-suffix">
+								<b>$</b>
+								<input id="hourlyRate" type="number" min="0" step="0.01" formControlName="hourlyRate"
+									placeholder="0.00" [class.invalid]="showError('rates.hourlyRate')">
+								<span>per hour</span>
+							</div>
+							<small class="field-error" *ngIf="showError('rates.hourlyRate')">Enter a valid hourly rate.</small>
+						</div>
+
+						<div class="form-field">
+							<label for="mileageRate">Mileage rate <span class="req">*</span></label>
+							<div class="input-prefix input-suffix">
+								<b>$</b>
+								<input id="mileageRate" type="number" min="0" step="0.01" formControlName="mileageRate"
+									placeholder="0.00" [class.invalid]="showError('rates.mileageRate')">
+								<span>per mile</span>
+							</div>
+							<small class="field-error" *ngIf="showError('rates.mileageRate')">Enter a valid mileage rate.</small>
+						</div>
+					</div>
+
+					<!-- SECTION 5: SUBMISSION (review + confirm) -->
+					<div *ngIf="currentStep === 4" formGroupName="submission">
+						<div class="review-grid" *ngIf="registerForm.value as v">
+							<div class="review-card">
+								<div class="review-head">
+									<span><i class="fa-solid fa-user"></i> Driver Information</span>
+									<button type="button" class="link-btn" (click)="stepClicked(0)">Edit</button>
+								</div>
+								<dl>
+									<dt>Full name</dt><dd>{{ v.driverInfo.fullName || '—' }}</dd>
+									<dt>Company</dt><dd>{{ v.driverInfo.companyName || '—' }}</dd>
+									<dt>Cell phone</dt><dd>{{ v.driverInfo.cellPhone || '—' }}</dd>
+									<dt>Dispatch email</dt><dd>{{ v.driverInfo.dispatchEmail || '—' }}</dd>
+								</dl>
+							</div>
+
+							<div class="review-card">
+								<div class="review-head">
+									<span><i class="fa-solid fa-location-dot"></i> Service Location</span>
+									<button type="button" class="link-btn" (click)="stepClicked(1)">Edit</button>
+								</div>
+								<dl>
+									<dt>City</dt><dd>{{ v.serviceLocation.city || '—' }}</dd>
+									<dt>State</dt><dd>{{ v.serviceLocation.state || '—' }}</dd>
+									<dt>ZIP code</dt><dd>{{ v.serviceLocation.zipCode || '—' }}</dd>
+									<dt>Other areas</dt><dd>{{ v.serviceLocation.additionalCities || '—' }}</dd>
+								</dl>
+							</div>
+
+							<div class="review-card">
+								<div class="review-head">
+									<span><i class="fa-solid fa-car"></i> Vehicle</span>
+									<button type="button" class="link-btn" (click)="stepClicked(2)">Edit</button>
+								</div>
+								<dl>
+									<dt>Type</dt><dd>{{ v.vehicleInfo.vehicleType || '—' }}</dd>
+									<dt>Vehicle</dt><dd>{{ v.vehicleInfo.year }} {{ v.vehicleInfo.make }} {{ v.vehicleInfo.model }}</dd>
+									<dt>Color</dt><dd>{{ v.vehicleInfo.exteriorColor || '—' }}</dd>
+									<dt>Capacity</dt><dd>{{ v.vehicleInfo.seatingCapacity }} passengers · {{ v.vehicleInfo.luggageCapacity }} suitcases</dd>
+								</dl>
+							</div>
+
+							<div class="review-card">
+								<div class="review-head">
+									<span><i class="fa-solid fa-dollar-sign"></i> Rates</span>
+									<button type="button" class="link-btn" (click)="stepClicked(3)">Edit</button>
+								</div>
+								<dl>
+									<dt>Minimum trip</dt><dd>{{ v.rates.minimumTripRate | currency:'USD' }}</dd>
+									<dt>Hourly</dt><dd>{{ v.rates.hourlyRate | currency:'USD' }}</dd>
+									<dt>Mileage</dt><dd>{{ v.rates.mileageRate | currency:'USD' }} / mile</dd>
+								</dl>
+							</div>
+						</div>
+
+						<label class="confirm-box" [class.selected]="registerForm.get('submission.confirm').value"
+							[class.invalid]="showError('submission.confirm')">
+							<input type="checkbox" formControlName="confirm">
+							<span class="confirm-mark"><i class="fa-solid fa-check"></i></span>
+							<span>I confirm that the information submitted is accurate and authorize 1-800-LIMO.com to contact me
+								about transportation opportunities.</span>
+						</label>
+						<small class="field-error" *ngIf="showError('submission.confirm')">Please confirm to submit your registration.</small>
+					</div>
+				</div>
+
+				<!-- Previous / Next -->
+				<div class="register-actions">
+					<button type="button" class="btn-register reg-btn-outline" (click)="previous()" [disabled]="currentStep === 0">
+						<i class="fa-solid fa-arrow-left"></i> Previous
+					</button>
+					<span class="step-counter">Step {{ currentStep + 1 }} of {{ steps.length }}</span>
+					<button *ngIf="!isLastStep" type="submit" class="btn-register reg-btn-primary">
+						Next <i class="fa-solid fa-arrow-right"></i>
+					</button>
+					<button *ngIf="isLastStep" type="submit" class="btn-register reg-btn-primary"
+						[disabled]="!registerForm.get('submission.confirm').value">
+						Submit Registration <i class="fa-solid fa-paper-plane"></i>
+					</button>
+				</div>
+			</form>
+
+		</ng-container>
+	</div>
+
+	<!-- <p class="register-footer" *ngIf="!submitted">Already registered? <a routerLink="/login">Log in</a></p> -->
+</main>

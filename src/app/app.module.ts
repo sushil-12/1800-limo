@@ -91,6 +91,7 @@ import { RideChatComponent } from './components/public/live-ride-tracking/ride-c
 import { AiAssistantComponent } from './components/ai-assistant/ai-assistant.component';
 import { StatesTestComponent } from './components/public/states-test/states-test.component';
 import { AppLinkFallbackComponent } from './components/public/app-link-fallback/app-link-fallback.component';
+import { RegisterWithUsComponent } from './components/public/register-with-us/register-with-us.component';
 import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
 import { BsDatepickerModule } from 'ngx-bootstrap/datepicker';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
@@ -160,6 +161,7 @@ import { NotificationBellComponent } from './components/admin/admin-notification
 		AiAssistantComponent,
 		StatesTestComponent,
 		AppLinkFallbackComponent,
+		RegisterWithUsComponent,
 		PrivacyPolicyComponent,
 		DeliveryMembershipTCComponent,
 		ClientTCComponent,

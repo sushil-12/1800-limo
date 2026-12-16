@@ -50,7 +50,7 @@
 						<th>Name</th>
 						<th>Cell</th>
 						<th>Email</th>
-						<th>Delete</th>
+						<!-- <th>Delete</th> -->
 						<th [hidden]="affiliateType != 'fleet_operator'">Account Status</th>
 					</tr>
 				</thead>
@@ -61,7 +61,7 @@
 							<a class="driver-actions-toggle dropdown-toggle" data-toggle="dropdown"
 								id="driverActions_{{driver.id}}" href="javascript:void(0);" role="button"
 								aria-haspopup="true" aria-expanded="false" tabindex="1">
-								<span>View</span>
+								<span>Action</span>
 							</a>
 							<div class="dropdown-menu border-0 shadow animated--fade-in-up"
 								[attr.aria-labelledby]="'driverActions_' + driver.id">
@@ -86,11 +86,11 @@
 						<td class="pointer vehicleFontDesign"><a href="mailto:{{driver.Email}}"
 								tabindex="-1">{{driver.Email}}</a>
 						</td>
-						<td>
+						<!-- <td>
 							<i class="fa fa-trash pointer" style="font-size: x-large; color:#d64646"
 								(click)="enableDisableClicked(driver.id)" data-toggle="modal"
 								data-target="#deleteConfirmationModal"></i>
-						</td>
+						</td> -->
 						<td [hidden]="affiliateType != 'fleet_operator'">
 							<div class="status-toggle">
 								<a class="status-btn btn-ctn btn-shadow" id="Continue_{{driver.id}}"

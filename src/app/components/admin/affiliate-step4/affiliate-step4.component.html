@@ -114,10 +114,10 @@
 								<td colspan="7">
 									<div class="driver-vehicles">
 										<h4 class="driver-vehicles__title">
-											<i class="bi bi-car-front mr-1" aria-hidden="true"></i>
+											<i class="bi bi-car-front" aria-hidden="true"></i>
 											Vehicles of {{ driver.FirstName }} {{ driver.LastName }}
 											<span class="driver-vehicles__count"
-												*ngIf="driverVehicles[driver.id]?.vehicles?.length">({{ driverVehicles[driver.id].vehicles.length }})</span>
+												*ngIf="driverVehicles[driver.id]?.vehicles?.length">{{ driverVehicles[driver.id].vehicles.length }}</span>
 										</h4>
 										<p class="driver-vehicles__status" *ngIf="driverVehicles[driver.id]?.loading">
 											<i class="fa fa-spinner fa-spin mr-1" aria-hidden="true"></i> Loading vehicles...
@@ -137,41 +137,56 @@
 											<table class="table driver-vehicles__table">
 												<thead>
 													<tr>
-														<th>Image</th>
-														<th>Vehicle Type</th>
+														<th class="dv-col--vehicle">Vehicle</th>
 														<th># of Vehicles</th>
 														<th>Seats</th>
 														<th>Year</th>
 														<th>Make</th>
 														<th>Model</th>
 														<th>Color</th>
-														<th>Amenities</th>
 														<th>Plate #</th>
+														<th>Amenities</th>
 													</tr>
 												</thead>
 												<tbody>
 													<tr *ngFor="let vehicle of driverVehicles[driver.id].vehicles">
-														<td><img class="driver-vehicles__img" [src]="vehicle?.vehicleImage"
-																[alt]="vehicle?.vehicleType"></td>
-														<td class="vehicleFontDesign">{{ vehicle?.vehicleType }}</td>
-														<td class="vehicleFontDesign">{{ vehicle?.numberOfVehicles }}</td>
-														<td class="vehicleFontDesign">{{ vehicle?.seats }}</td>
-														<td class="vehicleFontDesign">{{ vehicle?.year }}</td>
-														<td class="vehicleFontDesign">{{ vehicle?.make }}</td>
-														<td class="vehicleFontDesign">{{ vehicle?.model }}</td>
-														<td class="vehicleFontDesign">{{ vehicle?.color }}</td>
+														<td class="dv-col--vehicle">
+															<div class="dv-vehicle">
+																<div class="dv-vehicle__thumb">
+																	<img *ngIf="vehicle?.vehicleImage && !vehicle.imageFailed" [src]="vehicle.vehicleImage"
+																		[alt]="vehicle?.vehicleType" (error)="vehicle.imageFailed = true">
+																	<i *ngIf="!vehicle?.vehicleImage || vehicle.imageFailed" class="bi bi-car-front"
+																		aria-hidden="true"></i>
+																</div>
+																<span class="dv-vehicle__type">{{ vehicle?.vehicleType || '-' }}</span>
+															</div>
+														</td>
+														<td>{{ vehicle?.numberOfVehicles ?? '-' }}</td>
+														<td>{{ vehicle?.seats ?? '-' }}</td>
+														<td>{{ vehicle?.year || '-' }}</td>
+														<td>{{ vehicle?.make || '-' }}</td>
+														<td>{{ vehicle?.model || '-' }}</td>
 														<td>
-															<button type="button" class="custom-filled-button"
-																style="color: #fff !important;"
+															<span class="dv-color" *ngIf="vehicle?.color; else noValue">
+																<span class="dv-color__dot" [style.background-color]="vehicle.color"></span>
+																{{ vehicle.color }}
+															</span>
+														</td>
+														<td>
+															<span class="dv-plate" *ngIf="vehicle?.licensePlate; else noValue">{{ vehicle.licensePlate }}</span>
+														</td>
+														<td>
+															<button type="button" class="dv-amenities"
 																[disabled]="!vehicle?.amenities?.length"
 																(click)="showAmenities(vehicle?.amenities)">
 																Amenities
+																<span class="dv-amenities__count">{{ vehicle?.amenities?.length || 0 }}</span>
 															</button>
 														</td>
-														<td class="vehicleFontDesign">{{ vehicle?.licensePlate || '-' }}</td>
 													</tr>
 												</tbody>
 											</table>
+											<ng-template #noValue><span class="dv-empty">-</span></ng-template>
 										</div>
 									</div>
 								</td>

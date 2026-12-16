@@ -30,38 +30,89 @@
 	cursor   : pointer;
 }
 
-/* Row opened under a driver that lists the driver's vehicles. */
+/* Row opened under a driver that lists the driver's vehicles.
+   The driver row and its vehicles row share an orange tint and an orange
+   stripe on the left, so they read as one block of the drivers table. */
+.table-striped tbody tr.driver-row--expanded,
+.table-striped tbody tr.driver-vehicles-row {
+	background-color: #fff4e8 !important;
+}
+
 .driver-row--expanded > td {
-	border-bottom: 0;
+	border-bottom: 0 !important;
+
+	&:first-child {
+		box-shadow: inset 4px 0 0 var(--orange-color);
+	}
 }
 
 .driver-vehicles-row > td {
-	padding   : 0 0.5rem 0.5rem !important;
-	border-top: 0;
+	padding   : 0.25rem 1rem 1rem 1.25rem !important;
+	border-top: 0 !important;
+	box-shadow: inset 4px 0 0 var(--orange-color);
 }
 
 .driver-vehicles {
-	background   : #f8f9fa;
-	border       : 1px solid #e3e6ea;
-	border-radius: 0.5rem;
-	padding      : 0.5rem 0.75rem;
+	position     : relative;
+	background   : #fff;
+	border       : 1px solid #f6d3b0;
+	border-radius: 0.75rem;
+	box-shadow   : 0 8px 20px -10px rgb(243 147 61 / 45%);
+	padding      : 0.9rem 1rem 0.5rem;
+	// margin       : 0.25rem 0 0.5rem;
+
+	/* Small pointer up to the driver's Action button. */
+	&::before {
+		content     : '';
+		position    : absolute;
+		top         : -8px;
+		left        : 3rem;
+		width       : 14px;
+		height      : 14px;
+		background  : #fff;
+		border-left : 1px solid #f6d3b0;
+		border-top  : 1px solid #f6d3b0;
+		transform   : rotate(45deg);
+	}
 }
 
 .driver-vehicles__title {
-	margin     : 0 0 0.4rem;
-	font-size  : 1rem;
+	display    : flex;
+	align-items: center;
+	gap        : 0.5rem;
+	margin     : 0 0 0.75rem;
+	font-size  : 17px;
 	font-weight: 600;
 	text-align : left;
+	color      : #212529;
+
+	i {
+		display        : inline-flex;
+		align-items    : center;
+		justify-content: center;
+		width          : 2rem;
+		height         : 2rem;
+		border-radius  : 50%;
+		background     : var(--orange-color);
+		color          : #fff;
+		font-size      : 16px;
+		cursor         : default;
+	}
 }
 
 .driver-vehicles__count {
-	color      : #6c757d;
-	font-weight: 500;
+	padding      : 0.1rem 0.6rem;
+	border-radius: 1rem;
+	background   : #fff1e2;
+	color        : #c4661a;
+	font-size    : 14px;
+	font-weight  : 600;
 }
 
 .driver-vehicles__status {
-	margin: 0;
-	color : #6c757d;
+	margin   : 0;
+	color    : #6c757d;
+	font-size: 16px;
 }
 
 .driver-vehicles__retry {
@@ -74,47 +125,173 @@
 	text-decoration: underline;
 }
 
-.driver-vehicles__table {
-	margin-bottom: 0;
-	background   : transparent;
+/* Selectors are doubled up so they win over the global .custom_table rules. */
+.driver-vehicles .driver-vehicles__table {
+	margin-bottom  : 0;
+	background     : transparent;
+	border-collapse: separate;
+	border-spacing : 0;
+
+	thead th {
+		background-color: #f3f5f8 !important;
+		color           : #495057 !important;
+		font-size       : 16px !important;
+		font-weight     : 600;
+		text-align      : center;
+		vertical-align  : middle !important;
+		// padding         : 0.85rem 1rem !important;
+		border          : 0;
+		border-bottom   : 1px solid #e3e6ea;
+		white-space     : nowrap;
+
+		&:first-child { border-top-left-radius: 0.5rem; }
+		&:last-child  { border-top-right-radius: 0.5rem; }
+	}
 
 	/* The drivers table is striped; keep that off the nested vehicle rows. */
 	tbody tr {
 		background-color: transparent !important;
+		transition      : background-color 0.15s ease;
+
+		&:nth-child(even) {
+			background-color: #fafbfc !important;
+		}
+
+		&:hover {
+			background-color: #f3f5f8 !important;
+		}
+
+		&:last-child td {
+			border-bottom: 0;
+		}
 	}
 
-	th,
-	td {
-		vertical-align: middle;
+	tbody td {
+		color         : #212529;
+		font-size     : 17px !important;
+		font-weight   : 500 !important;
 		text-align    : center;
-		padding       : 0.35rem 0.5rem !important;
+		vertical-align: middle !important;
+		// padding       : 0.9rem 1rem !important;
+		border        : 0;
+		border-bottom : 1px solid #eef0f3;
 		white-space   : nowrap;
 	}
 
-	th {
-		font-size  : 0.9rem;
-		line-height: 1.2;
-	}
-
-	td.vehicleFontDesign {
-		font-size: 0.95rem;
-	}
-
-	.custom-filled-button {
-		padding  : 0.2rem 0.7rem;
-		font-size: 0.9rem;
+	.dv-col--vehicle {
+		text-align: left !important;
 	}
 }
 
-.driver-vehicles__img {
-	display      : block;
-	margin       : 0 auto;
-	overflow     : hidden;
-	font-size    : 0.75rem;
-	width        : 4.5rem;
-	height       : 3rem;
-	border-radius: 0.3rem;
-	object-fit   : cover;
+.dv-vehicle {
+	display    : flex;
+	align-items: center;
+	gap        : 1rem;
+}
+
+.dv-vehicle__thumb {
+	flex           : 0 0 auto;
+	display        : flex;
+	align-items    : center;
+	justify-content: center;
+	width          : 5.5rem;
+	height         : 3.75rem;
+	border-radius  : 0.5rem;
+	background     : #f3f5f8;
+	border         : 1px solid #e3e6ea;
+	overflow       : hidden;
+
+	img {
+		width     : 100%;
+		height    : 100%;
+		object-fit: cover;
+	}
+
+	i {
+		color    : #adb5bd;
+		font-size: 1.5rem;
+		cursor   : default;
+	}
+}
+
+.dv-vehicle__type {
+	font-weight: 600;
+	color      : #212529;
+}
+
+.dv-color {
+	display    : inline-flex;
+	align-items: center;
+	gap        : 0.5rem;
+}
+
+.dv-color__dot {
+	width        : 1rem;
+	height       : 1rem;
+	border-radius: 50%;
+	border       : 1px solid rgb(0 0 0 / 20%);
+	background   : #e9ecef;
+}
+
+.dv-plate {
+	display       : inline-block;
+	padding       : 0.25rem 0.7rem;
+	border        : 1px solid #ced4da;
+	border-radius : 0.35rem;
+	background    : #f8f9fa;
+	font-family   : SFMono-Regular, Menlo, Consolas, monospace;
+	font-size     : 15px;
+	font-weight   : 600;
+	letter-spacing: 0.05em;
+}
+
+.dv-empty {
+	color: #adb5bd;
+}
+
+.dv-amenities {
+	display      : inline-flex;
+	align-items  : center;
+	gap          : 0.5rem;
+	padding      : 0.4rem 0.6rem 0.4rem 1rem;
+	border       : 1px solid #28b24b;
+	border-radius: 2rem;
+	background   : #fff;
+	color        : #1e8f3b;
+	font-size    : 15px;
+	font-weight  : 600;
+	transition   : background-color 0.15s ease, color 0.15s ease;
+
+	&:hover:not(:disabled) {
+		background: #28b24b;
+		color     : #fff;
+
+		.dv-amenities__count {
+			background: #fff;
+			color     : #1e8f3b;
+		}
+	}
+
+	&:disabled {
+		border-color: #ced4da;
+		color       : #adb5bd;
+		cursor      : not-allowed;
+
+		.dv-amenities__count {
+			background: #e9ecef;
+			color     : #adb5bd;
+		}
+	}
+}
+
+.dv-amenities__count {
+	min-width    : 1.6rem;
+	padding      : 0.1rem 0.45rem;
+	border-radius: 1rem;
+	background   : #28b24b;
+	color        : #fff;
+	font-size    : 13px;
+	text-align   : center;
 }
 
 .pointer {

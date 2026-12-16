@@ -2,6 +2,32 @@ import { AbstractControl, FormArray, FormGroup } from '@angular/forms';
 import { Subscription } from 'rxjs';
 
 /**
+ * Session token for Places API (New) autocomplete: always a UUID v4 (exactly 36 chars,
+ * the API's maximum). crypto.randomUUID() only exists in secure contexts (HTTPS or
+ * localhost), so on plain-HTTP hosts or older browsers it is built by hand instead.
+ */
+export function generatePlacesSessionToken(): string {
+	const c: Crypto | undefined = typeof crypto !== 'undefined' ? crypto : undefined;
+	if (c && typeof c.randomUUID === 'function') {
+		return c.randomUUID();
+	}
+
+	const bytes = new Uint8Array(16);
+	if (c && typeof c.getRandomValues === 'function') {
+		c.getRandomValues(bytes); // available in insecure contexts too
+	} else {
+		for (let i = 0; i < bytes.length; i++) {
+			bytes[i] = (Math.random() * 256) | 0;
+		}
+	}
+	bytes[6] = (bytes[6] & 0x0f) | 0x40; // version 4
+	bytes[8] = (bytes[8] & 0x3f) | 0x80; // RFC 4122 variant
+
+	const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+	return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
  * Binds Google's recommended PlaceAutocompleteElement to an existing text input:
  * hides the input (keeps Angular/form bindings), inserts the web component after it,
  * and maps the new Place API result to legacy PlaceResult for existing handlers.

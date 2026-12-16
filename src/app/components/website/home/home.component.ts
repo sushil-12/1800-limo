@@ -13,7 +13,7 @@ import { catchError } from 'rxjs/operators';
 import { NgxSpinnerService } from "ngx-spinner";
 import { QuotebotService } from '../../../services/quotebot.service';
 import { SharedModule } from '../../../components/shared/shared.module';
-import { attachPlaceAutocompleteElement, clearPlaceAutocompleteDisplay, getPlaceAutocompleteDisplayValue, syncPlaceAutocompleteDisplay } from '../../../utils/google-place-autocomplete';
+import { attachPlaceAutocompleteElement, clearPlaceAutocompleteDisplay, getPlaceAutocompleteDisplayValue, syncPlaceAutocompleteDisplay, generatePlacesSessionToken } from '../../../utils/google-place-autocomplete';
 // data for select fields
 import { constant_data } from '../../../../assets/js/data.js'
 import moment from 'moment';
@@ -1496,7 +1496,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 
 	private getOrCreateAddressSessionToken(fieldName: string): string {
 		if (!this.addressAutocompleteSessionTokens[fieldName]) {
-			this.addressAutocompleteSessionTokens[fieldName] = this.generateSessionToken();
+			this.addressAutocompleteSessionTokens[fieldName] = generatePlacesSessionToken();
 		}
 		return this.addressAutocompleteSessionTokens[fieldName];
 	}
@@ -1659,29 +1659,12 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 		}, delay);
 	}
 
-	/**
-	 * Generates a UUID v4 string (always exactly 36 characters).
-	 * Uses crypto.randomUUID() when available; falls back to a pure-JS
-	 * UUID v4 template so the token never exceeds the 36-char API limit.
-	 */
-	private generateSessionToken(): string {
-		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-			return crypto.randomUUID();
-		}
-		// UUID v4 fallback — always exactly 36 characters
-		return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-			const r = (Math.random() * 16) | 0;
-			const v = c === 'x' ? r : (r & 0x3) | 0x8;
-			return v.toString(16);
-		});
-	}
-
 	private getOrCreateAirportSessionToken(fieldName: string): string {
 		const existingToken = this.airportAutocompleteSessionTokens[fieldName];
 		if (existingToken) {
 			return existingToken;
 		}
-		const token = this.generateSessionToken();
+		const token = generatePlacesSessionToken();
 		this.airportAutocompleteSessionTokens[fieldName] = token;
 		return token;
 	}

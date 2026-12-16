@@ -1,5 +1,5 @@
 import { MapUtils } from '../../../utils/map-utils';
-import { attachPlaceAutocompleteElement, clearPlaceAutocompleteDisplay, getBookingAddressSyncControl, syncPlaceAutocompleteDisplay } from '../../../utils/google-place-autocomplete';
+import { attachPlaceAutocompleteElement, clearPlaceAutocompleteDisplay, getBookingAddressSyncControl, syncPlaceAutocompleteDisplay, generatePlacesSessionToken } from '../../../utils/google-place-autocomplete';
 import { Component, EventEmitter, Input, OnInit, OnDestroy, Output, ViewChild, isDevMode, ElementRef, ViewChildren, QueryList, viewChild, NgZone, HostListener } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, FormControl, FormArray, ValidationErrors, ValidatorFn, AbstractControl } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -2437,9 +2437,7 @@ export class BookingComponent implements OnInit, OnDestroy {
 			return existingToken;
 		}
 
-		const token = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-			? crypto.randomUUID()
-			: `${fieldName}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+		const token = generatePlacesSessionToken();
 
 		this.customAirportAutocompleteSessionTokens[fieldName] = token;
 		return token;

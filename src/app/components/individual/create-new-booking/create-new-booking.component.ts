@@ -13,7 +13,7 @@ import { StateManagementService } from '../../../services/statemanagement.servic
 import { HttpClient } from '@angular/common/http';
 import * as intlTelInput from 'intl-tel-input';
 import { CommonService } from 'src/app/services/common.service';
-import { attachPlaceAutocompleteElement, clearPlaceAutocompleteDisplay, getBookingAddressSyncControl, syncPlaceAutocompleteDisplay } from '../../../utils/google-place-autocomplete';
+import { attachPlaceAutocompleteElement, clearPlaceAutocompleteDisplay, getBookingAddressSyncControl, syncPlaceAutocompleteDisplay, generatePlacesSessionToken } from '../../../utils/google-place-autocomplete';
 declare var $: any
 
 
@@ -701,9 +701,7 @@ export class CreateNewBookingComponent implements OnInit, AfterViewInit, OnDestr
 			return existingToken;
 		}
 
-		const token = typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-			? crypto.randomUUID()
-			: `${fieldName}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+		const token = generatePlacesSessionToken();
 
 		this.customAirportAutocompleteSessionTokens[fieldName] = token;
 		return token;

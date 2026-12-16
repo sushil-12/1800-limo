@@ -17,22 +17,16 @@ export const AFFILIATE_TYPE_STORAGE_KEY = 'selected_affiliate_type';
 
 export const AFFILIATE_TYPE_OPTIONS: AffiliateTypeOption[] = [
 	{
-		value: 'fleet_operator',
-		title: 'Fleet',
-		description: 'You own 2+ vehicles that are insured and permitted, with drivers.',
-		icon: 'bi-car-front-fill',
-	},
-	{
-		value: 'taxi_operator',
-		title: 'Taxi',
-		description: 'Licensed yellow/green cab or taxi company.',
-		icon: 'bi-taxi-front-fill',
-	},
-	{
 		value: 'black_limo_operator',
 		title: 'Black car',
 		description: 'Licensed sedan, SUV or limo chauffeur (TLC / for-hire).',
 		icon: 'bi-car-front',
+	},
+	{
+		value: 'fleet_operator',
+		title: 'Fleet',
+		description: 'You own 2+ vehicles that are insured and permitted, with drivers.',
+		icon: 'bi-car-front-fill',
 	},
 	{
 		value: 'gig_operator',
@@ -40,6 +34,12 @@ export const AFFILIATE_TYPE_OPTIONS: AffiliateTypeOption[] = [
 		description: 'You drive on apps like Uber or Lyft and want extra jobs.',
 		icon: 'bi-phone',
 	},
+	{
+		value: 'taxi_operator',
+		title: 'Taxi/NEMT',
+		description: 'Licensed yellow/green cab or taxi company.',
+		icon: 'bi-taxi-front-fill',
+	}
 ];
 
 export function getStoredAffiliateType(): AffiliateTypeChoice | null {

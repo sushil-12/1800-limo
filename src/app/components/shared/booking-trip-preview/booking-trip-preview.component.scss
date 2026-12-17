@@ -71,30 +71,45 @@
 	}
 }
 
-// ── Floating scroll arrow ──
+// ── Floating scroll arrow (same look as the website's bottom-right scroll button) ──
 .bp-scroll-fab {
 	position: absolute;
 	right: 18px;
 	bottom: 18px;
 	z-index: 40;
-	width: 42px;
-	height: 42px;
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 2px solid #f3933c;
 	border-radius: 50%;
-	border: none;
-	background: #F0883E;
-	color: #fff;
-	font-size: 20px;
+	background: #111827;
+	color: #f3933c;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	box-shadow: 0 6px 16px rgba(17, 24, 39, 0.25);
+	box-shadow: 0 8px 20px -6px rgba(17, 24, 39, 0.5);
 	cursor: pointer;
-	opacity: 0.9;
-	transition: opacity 0.15s ease, transform 0.15s ease;
+	transition: background-color 0.15s ease, color 0.15s ease;
+
+	svg {
+		width: 22px;
+		height: 22px;
+		transition: transform 0.2s ease;
+	}
+
+	// Same chevron, flipped to point down
+	svg.bp-scroll-fab-down {
+		transform: rotate(180deg);
+	}
 
 	&:hover {
-		opacity: 1;
-		transform: translateY(-2px);
+		background: #f3933c;
+		color: #fff;
+	}
+
+	&:focus-visible {
+		outline: 3px solid rgba(243, 147, 60, 0.45);
+		outline-offset: 3px;
 	}
 
 	// Sit above the Close / Save Booking footer

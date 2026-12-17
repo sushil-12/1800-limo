@@ -1,6 +1,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { FocusSearchDirective } from '../../../directives/focus-search.directive';
 import { Router } from '@angular/router';
 import { Subject, Subscription } from 'rxjs';
 import { debounceTime, distinctUntilChanged, skip } from 'rxjs/operators';
@@ -20,7 +21,7 @@ import {
 @Component({
 	selector: 'app-admin-notifications',
 	standalone: true,
-	imports: [CommonModule, FormsModule],
+	imports: [CommonModule, FormsModule, FocusSearchDirective],
 	templateUrl: './admin-notifications.component.html',
 	styleUrls: ['./admin-notifications.component.scss']
 })

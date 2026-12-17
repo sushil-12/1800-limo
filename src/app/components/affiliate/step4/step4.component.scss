@@ -5,26 +5,117 @@
    first by this component. Only step-4-specific rules belong here.
    ========================================================================== */
 
-/* Actions dropdown in each driver row (Edit Driver / View Vehicle). */
-.driver-actions-toggle {
-	display         : inline-block;
-	background-color: var(--green);
-	color           : #fff !important;
-	border-radius   : 1rem;
-	padding         : 0.6rem 1rem;
-	letter-spacing  : 0.5px;
-	text-decoration : none !important;
-	white-space     : nowrap;
+/* Round icon button used for Edit in driver rows and on vehicle cards.
+   Same look as the invite actions below. */
+.row-icon-btn {
+	display        : inline-flex;
+	align-items    : center;
+	justify-content: center;
+	width          : 36px;
+	height         : 36px;
+	padding        : 0;
+	border         : 0;
+	border-radius  : 50%;
+	background     : transparent;
+	color          : var(--afr-accent-deep);
+	font-size      : 18px;
+	cursor         : pointer;
+	transition     : background-color 0.15s ease;
+
+	&:hover {
+		background: var(--afr-accent-wash);
+	}
+
+	&:focus-visible {
+		outline   : none;
+		box-shadow: var(--afr-ring);
+	}
+
+	i {
+		cursor: inherit;
+	}
 }
 
-.tableWidth .dropdown-menu {
-	min-width: 12rem;
+/* Icon + label button in the driver row (Edit Driver). */
+.row-text-btn {
+	display      : inline-flex;
+	align-items  : center;
+	gap          : 0.4rem;
+	padding      : 0.4rem 0.85rem;
+	border       : 1px solid var(--afr-accent);
+	border-radius: 2rem;
+	background   : var(--afr-accent);
+	color        : #fff;
+	font-size    : 15px;
+	font-weight  : 600;
+	white-space  : nowrap;
+	cursor       : pointer;
+	transition   : background-color 0.15s ease, border-color 0.15s ease;
+
+	i {
+		cursor: inherit;
+	}
+
+	&:hover {
+		background  : var(--afr-accent-deep);
+		border-color: var(--afr-accent-deep);
+	}
+
+	&:focus-visible {
+		outline   : none;
+		box-shadow: var(--afr-ring);
+	}
 }
 
-.driver-actions-item {
-	padding  : 0.65rem 1.5rem !important;
-	font-size: 18px !important;
-	cursor   : pointer;
+/* "2 vehicles" chip in the driver row: opens the vehicles below the row. */
+.dv-chip-toggle {
+	display      : inline-flex;
+	align-items  : center;
+	gap          : 0.4rem;
+	padding      : 0.35rem 0.75rem;
+	border       : 1px solid var(--afr-accent-line);
+	border-radius: 2rem;
+	background   : var(--afr-accent-wash);
+	color        : var(--afr-accent-deep);
+	font-size    : 15px;
+	font-weight  : 600;
+	white-space  : nowrap;
+	cursor       : pointer;
+	transition   : background-color 0.15s ease, color 0.15s ease;
+
+	i {
+		cursor: inherit;
+	}
+
+	.dv-chip-toggle__chevron {
+		font-size : 12px;
+		transition: transform 0.2s ease;
+	}
+
+	&:hover {
+		background: var(--afr-accent-line);
+	}
+
+	&:focus-visible {
+		outline   : none;
+		box-shadow: var(--afr-ring);
+	}
+
+	&[aria-expanded='true'] {
+		background  : var(--orange, #f3933d);
+		border-color: var(--orange, #f3933d);
+		color       : #fff;
+
+		.dv-chip-toggle__chevron {
+			transform: rotate(180deg);
+		}
+	}
+}
+
+.dv-none {
+	color     : var(--afr-ink-soft);
+	font-size : 15px;
+	font-style: italic;
 }
 
 /* Row opened under a driver that lists the driver's vehicles.
@@ -47,43 +138,36 @@
 	padding   : 0.25rem 1rem 1rem 1.25rem !important;
 	border-top: 0 !important;
 	box-shadow: inset 4px 0 0 var(--orange, #f3933d);
+	text-align: left !important;
 }
 
 .driver-vehicles {
-	position     : relative;
 	background   : #fff;
 	border       : 1px solid #f6d3b0;
 	border-radius: 0.75rem;
 	box-shadow   : 0 8px 20px -10px rgb(243 147 61 / 45%);
-	padding      : 0.9rem 1rem 0.5rem;
-	// margin       : 0.25rem 0 0.5rem;
+	padding      : 0.9rem 1rem 1rem;
+}
 
-	/* Small pointer up to the driver's Action button. */
-	&::before {
-		content     : '';
-		position    : absolute;
-		top         : -8px;
-		left        : 3rem;
-		width       : 14px;
-		height      : 14px;
-		background  : #fff;
-		border-left : 1px solid #f6d3b0;
-		border-top  : 1px solid #f6d3b0;
-		transform   : rotate(45deg);
-	}
+.driver-vehicles__head {
+	display        : flex;
+	align-items    : center;
+	justify-content: space-between;
+	gap            : 0.5rem;
+	margin-bottom  : 0.75rem;
 }
 
 .driver-vehicles__title {
 	display    : flex;
 	align-items: center;
 	gap        : 0.5rem;
-	margin     : 0 0 0.75rem;
+	margin     : 0;
 	font-size  : 17px;
 	font-weight: 600;
 	text-align : left;
 	color      : #212529;
 
-	i {
+	> i {
 		display        : inline-flex;
 		align-items    : center;
 		justify-content: center;
@@ -112,6 +196,7 @@
 	font-size: 16px;
 }
 
+/* ---- Vehicles table ---- */
 /* Selectors are doubled up so they win over the global .custom_table rules. */
 .driver-vehicles .driver-vehicles__table {
 	margin-bottom  : 0;
@@ -126,7 +211,6 @@
 		font-weight     : 600;
 		text-align      : center;
 		vertical-align  : middle !important;
-		// padding         : 0.85rem 1rem !important;
 		border          : 0;
 		border-bottom   : 1px solid #e3e6ea;
 		white-space     : nowrap;
@@ -159,7 +243,6 @@
 		font-weight   : 500 !important;
 		text-align    : center;
 		vertical-align: middle !important;
-		// padding       : 0.9rem 1rem !important;
 		border        : 0;
 		border-bottom : 1px solid #eef0f3;
 		white-space   : nowrap;
@@ -217,7 +300,6 @@
 	height       : 1rem;
 	border-radius: 50%;
 	border       : 1px solid rgb(0 0 0 / 20%);
-	background   : #e9ecef;
 }
 
 .dv-plate {

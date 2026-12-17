@@ -29,6 +29,7 @@ import { ReservationCancellationComponent } from './components/email_templates/r
 import { UserTemplateComponent } from './components/user/user-template/user-template.component';
 import { LoginComponent } from './components/website/login/login.component';
 import { OtpComponent } from './components/website/otp/otp.component';
+import { AffiliateTypeComponent } from './components/website/affiliate-type/affiliate-type.component';
 import { AdminTemplateComponent } from './components/admin/admin-template/admin-template.component';
 import { affiliateDriverOnboardingGuard } from './guards/affiliate-driver-onboarding.guard';
 import { AffiliateGuard } from '../app/guards/affiliate.guard';

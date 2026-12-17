@@ -1,135 +1,264 @@
-<div class="loginwrapper loginfadeInDown">
+<div class="lg-page" [class.is-step-1]="showRoleCards && mobileStep === 1"
+	[class.is-step-2]="showRoleCards && mobileStep === 2">
 
-	<div class="corporate-announcement-bar alert alert-primary" role="alert">
-		<i class="fa fa-bullhorn"></i>
-		<span class="announcement-text">
-			<strong>Corporate Accounts Coming Soon!</strong> For now, please sign in or register with an Individual Account.
-		</span>
+	<!-- <div class="lg-notice" role="note">
+		<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+			stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+			<circle cx="12" cy="12" r="10"></circle>
+			<path d="M12 16v-4"></path>
+			<path d="M12 8h.01"></path>
+		</svg>
+		<p><strong>Corporate accounts are coming soon.</strong> For now, please sign in or register with an individual
+			account.</p>
+	</div> -->
+
+	<!-- ================= MOBILE TOP BAR ================= -->
+	<div class="lg-mobilebar">
+		<button type="button" class="lg-btn-back" (click)="goBack()"
+			[attr.aria-label]="showRoleCards && mobileStep === 2 ? 'Back to previous step' : 'Back to home'">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+				stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M19 12H5"></path>
+				<path d="m11 18-6-6 6-6"></path>
+			</svg>
+			Back
+		</button>
+		<a routerLink="/" class="lg-bar-logo">
+			<img src="assets/images/limo-home-new-black-logo.png" alt="1-800-LIMO.COM home" width="1385" height="300" />
+		</a>
+		<a routerLink="/contact-us" class="lg-help">Help</a>
 	</div>
 
+	<div class="lg-body">
 
-	<div id="formContent">
-		<!-- Tabs Titles -->
-		<!-- Login Form -->
-		<!-- Associated accounts (login-otp returned select_account) -->
-		<div class="associated-accounts" *ngIf="selectAccount">
-			<h2 class="associated-title">Associated accounts</h2>
-			<p class="associated-subtitle">
-				We found {{associatedAccounts.length}} accounts linked to this number.<br>
-				Choose an account to log in.
-			</p>
-			<mat-progress-bar class="my-color my-3" mode="indeterminate" *ngIf="showProgressBar"></mat-progress-bar>
-			<div class="account-card" *ngFor="let account of associatedAccounts">
-				<div class="account-card-header">
-					<span class="account-card-title">{{accountTitle(account)}}</span>
-					<span class="account-card-badge" *ngIf="account.company_name">{{account.company_name | titlecase}}</span>
-				</div>
-				<p class="account-card-text">{{accountDescription(account)}}</p>
-				<button type="button" class="account-login-button" (click)="loginWithAccount(account)"
-					[disabled]="!!loggingInAccount">
-					{{ loggingInAccount === account ? 'Logging in...' : 'Login' }}
-				</button>
+		<!-- ================= BRAND PANEL (iPad / desktop) ================= -->
+		<aside class="lg-aside">
+			<a routerLink="/" class="lg-btn-back lg-btn-back--aside">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+					stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M19 12H5"></path>
+					<path d="m11 18-6-6 6-6"></path>
+				</svg>
+				Back to home
+			</a>
+			<a routerLink="/" class="lg-brand">
+				<img src="assets/images/limo-home-new-logo.png" alt="1-800-LIMO.COM home" width="1393" height="300" />
+			</a>
+			<div class="lg-aside__intro">
+				<p class="lg-aside__eyebrow">{{ roleCopy.eyebrow }}</p>
+				<h2 class="lg-aside__title">{{ roleCopy.headline }}</h2>
 			</div>
-			<a class="common-anchor cursor-pointer back-to-login" (click)="backToPhoneLogin()">Use a different number</a>
-		</div>
+			<ul class="lg-points">
+				<li *ngFor="let point of roleCopy.points">
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M20 6 9 17l-5-5"></path>
+					</svg>
+					<span>{{ point }}</span>
+				</li>
+			</ul>
+		</aside>
 
-		<form [formGroup]="loginForm" [hidden]="selectAccount">
-			<!-- Icon -->
-			<div class="fadeIn first">
-				<img src="assets/images/limo-home-new-black-logo.png" class="cursor-pointer" id="icon" alt="User Icon"
-					[routerLink]="['/home']" />
+		<main class="lg-main">
+			<div class="lg-column">
+				<a routerLink="/" class="lg-btn-back lg-btn-back--column">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M19 12H5"></path>
+						<path d="m11 18-6-6 6-6"></path>
+					</svg>
+					Back to home
+				</a>
 
-				<h2 *ngIf=" Role == 'admin'; else userLogin ">Welcome Admin</h2>
-				<ng-template #userLogin>
-					<h2 *ngIf=" Role != 'individual' && Role != 'subscriber' ">Welcome {{format(Role) | titlecase}},
-						Create an Account or Sign
-						In.</h2>
-					<h2 *ngIf=" Role == 'individual'">Welcome, Create, or Sign In to Individual / Shared Account.</h2>
-					<!-- <h2 *ngIf=" Role == 'subscriber'">Partner Login</h2> -->
-				</ng-template>
-			</div>
-			<div class="d-flex justify-content-center" *ngIf="Role == 'travel_agent' ">
-				<a class="sign-in-sub-ta-button my-3" (click)="loginSubTravelAgent()">Sign In as Sub Advisor</a>
-			</div>
-			<div class="d-flex justify-content-center" *ngIf="Role == 'driver' ">
-				<a class="sign-in-sub-ta-button my-3" (click)="loginSubAffiliate()">Sign In as Sub Affiliate</a>
-			</div>
-			<div class="role-radio-group fadeIn second" *ngIf="Role != 'admin'">
-				<div class="role-radio-option">
-					<input type="radio" id="role-individual" name="role" value="individual"
-						formControlName="role" (change)="onRoleChange('individual')">
-					<label for="role-individual">Individual</label>
-				</div>
-				<div class="role-radio-option">
-					<input type="radio" id="role-affiliate" name="role" value="driver"
-						formControlName="role" (change)="onRoleChange('driver')">
-					<label for="role-affiliate">Driver</label>
-				</div>
-				<div class="role-radio-option">
-					<input type="radio" id="role-travel-agent" name="role" value="travel_agent"
-						formControlName="role" (change)="onRoleChange('travel_agent')">
-					<label for="role-travel-agent">Travel Advisor</label>
-				</div>
-				<!-- <div class="role-radio-option">
-					<input type="radio" id="role-sub-admin" name="role" value="sub_admin" 
-						formControlName="role" (change)="onRoleChange('sub_admin')">
-					<label for="role-sub-admin">Sub Admin</label>
-				</div> -->
-			</div>
+				<!-- ================= ASSOCIATED ACCOUNTS ================= -->
+				<section class="lg-card lg-accounts" *ngIf="selectAccount">
+					<h1 class="lg-title">Associated accounts</h1>
+					<p class="lg-sub">
+						We found {{associatedAccounts.length}} accounts linked to this number. Choose an account to log in.
+					</p>
+					<mat-progress-bar class="my-color lg-progress" mode="indeterminate"
+						*ngIf="showProgressBar"></mat-progress-bar>
+					<div class="account-card" *ngFor="let account of associatedAccounts">
+						<div class="account-card__head">
+							<span class="account-card__title">{{accountTitle(account)}}</span>
+							<span class="account-card__badge" *ngIf="account.company_name">{{account.company_name |
+								titlecase}}</span>
+						</div>
+						<p class="account-card__text">{{accountDescription(account)}}</p>
+						<button type="button" class="lg-btn-cta lg-btn-cta--sm" (click)="loginWithAccount(account)"
+							[disabled]="!!loggingInAccount">
+							{{ loggingInAccount === account ? 'Logging in...' : 'Login' }}
+						</button>
+					</div>
+					<button type="button" class="lg-btn-link" (click)="backToPhoneLogin()">Use a different number</button>
+				</section>
 
-			<h3 class="mt-3" style="margin: 4px auto !important;">Choose Country Flag and Enter Your Phone Number</h3>
-			<h3 class="mb-4 mt-0">(Once Logged In, Always In, or Log Out)</h3>
-			<!-- <h3 class="addveh_top d-md-flex justify-content-between align-items-center mb-0 ml-1 mt-2">
-				<label class="alert alert-danger"
-					style="padding :0.25rem 1.25rem; color: #000 !important; font-weight: 700;">Note: Please do not
-					enter country code with phone number.</label>
-			</h3> -->
-			<h3 class="mb-2 mt-0" *ngIf="Role == 'sub_travel_agent'">Note: Referral Code is required only if signing up
-				for first time.</h3>
-			<!-- progress bar -->
-			<mat-progress-bar class="my-color my-4" mode="indeterminate" *ngIf="showProgressBar"></mat-progress-bar>
-			<mat-form-field appearance="outline" class="mobileFieldlogin"
-				[class.is-invalid-input]="f.phone.errors && (f.phone.touched || f.phone.dirty || submitted)">
-				<mat-label>Enter your cell phone number </mat-label>
-				<input pattern="[0-9+]*" maxlength="16" matInput #phoneInput placeholder="1234567890" formControlName="phone" class="phoneNumberClass"
-					tabIndex="1" id="phn-input" autofocus style="text-indent: 0; font-size: 18px !important;"
-					(keypress)="numberOnly($event)" (input)="validatePhone()" (blur)="validatePhone()" />
-			</mat-form-field>
-			<div class="text-danger margin-bottom-thin my-mat-hint"
-				style="min-height: 20px; font-size: 16px; margin-top: 5px; font-weight: 700;"
-				[style.visibility]="(f.phone.errors && (f.phone.touched || f.phone.dirty || submitted)) ? 'visible' : 'hidden'">
-				<div *ngIf="f.phone.errors?.pattern || f.phone.errors?.invalid_Pattern; else intlError">Please enter digits
-					only. Hyphens, spaces and special characters are not allowed</div>
-				<ng-template #intlError>
-					<div *ngIf="f.phone.errors?.invalidLeadingOne; else defaultIntlError">{{f.phone.errors?.invalidLeadingOne}}</div>
-					<ng-template #defaultIntlError>
-						<div *ngIf="f.phone.errors?.invalidIntl">{{f.phone.errors?.invalidIntl}}</div>
-					</ng-template>
-				</ng-template>
-				<div *ngIf="f.phone.errors?.required">The Phone Number is required</div>
-			</div>
-			<div class="row referral_code_div" *ngIf="Role == 'sub_travel_agent'">
-				<div class="col-md-6" [ngClass]="referralCode ? 'disabled-input-field' : '' ">
-					<mat-form-field appearance="outline" class="mat-custom-phone topLabelClass">
-						<label class="mat-mdc-form-field-label mat-empty mat-form-field-empty"
-							style="margin-top: -18px;">Referral
-							Code</label>
-						<input matInput placeholder="Referral Code" formControlName="invite_code"
-							class="phoneNumberClass" tabIndex="1" style="font-size: 18px;" />
-					</mat-form-field>
-				</div>
-			</div>
-			<button class="custom-filled-button my-3" (click)="loginCheck()" [disabled]="disableSubmit">Sign In</button>
+				<ng-container *ngIf="!selectAccount">
 
-		</form>
+					<!-- ================= STEP 1: ACCOUNT TYPE ================= -->
+					<div class="lg-step lg-step--roles">
+						<div class="lg-progress-steps lg-mobile-only" *ngIf="showRoleCards">
+							<p>Step 1 of 2</p>
+							<div class="lg-progress-track" aria-hidden="true"><span style="width: 50%"></span></div>
+						</div>
 
-		<!-- Remind Passowrd -->
-		<div id="formFooter" [hidden]="selectAccount">
-			<p class="firebaseui-tos firebaseui-phone-tos">By tapping Verify, you are indicating that you accept our <a
-					routerLink="/client-terms-condition" class="common-anchor" target="_blank">Terms of Service</a> and
-				<a routerLink="/privacy-policy" class="common-anchor" target="_blank">Privacy Policy</a>. An SMS may be
-				sent. Message &amp; data rates may apply.
-			</p>
-		</div>
+						<div class="lg-heading">
+							<h1 class="lg-title">{{ pageTitle }}</h1>
+							<p class="lg-sub" *ngIf="showRoleCards">First, choose how you will use the service.</p>
+						</div>
+
+						<fieldset class="lg-roles" *ngIf="showRoleCards">
+							<legend>I am signing in as</legend>
+							<div class="lg-roles__grid">
+								<button type="button" class="role-card" *ngFor="let card of roleCards"
+									[class.is-selected]="isCardSelected(card.role)"
+									[attr.aria-pressed]="isCardSelected(card.role)" (click)="onRoleChange(card.role)">
+									<span class="role-card__top">
+										<span class="role-card__icon" aria-hidden="true" [ngSwitch]="card.role">
+											<svg *ngSwitchCase="'individual'" width="22" height="22" viewBox="0 0 24 24"
+												fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+												stroke-linejoin="round">
+												<circle cx="12" cy="8" r="4"></circle>
+												<path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path>
+											</svg>
+											<svg *ngSwitchCase="'driver'" width="22" height="22" viewBox="0 0 24 24"
+												fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+												stroke-linejoin="round">
+												<path d="M5 17h14v-5l-2-5H7l-2 5v5z"></path>
+												<path d="M5 12h14"></path>
+												<circle cx="8" cy="17" r="2"></circle>
+												<circle cx="16" cy="17" r="2"></circle>
+											</svg>
+											<svg *ngSwitchDefault width="22" height="22" viewBox="0 0 24 24" fill="none"
+												stroke="currentColor" stroke-width="2" stroke-linecap="round"
+												stroke-linejoin="round">
+												<rect x="3" y="7" width="18" height="13" rx="2"></rect>
+												<path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path>
+												<path d="M3 13h18"></path>
+											</svg>
+										</span>
+										<span class="role-card__radio" aria-hidden="true"><span></span></span>
+									</span>
+									<span class="role-card__text">
+										<span class="role-card__title">{{ card.title }}</span>
+										<span class="role-card__sub">{{ card.sub }}</span>
+									</span>
+								</button>
+							</div>
+						</fieldset>
+
+						<button type="button" class="lg-btn-cta lg-mobile-only" *ngIf="showRoleCards"
+							(click)="goToPhoneStep()">
+							Continue as {{ selectedCardTitle }}
+							<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M5 12h14"></path>
+								<path d="m13 6 6 6-6 6"></path>
+							</svg>
+						</button>
+					</div>
+
+					<!-- ================= STEP 2: PHONE NUMBER ================= -->
+					<div class="lg-step lg-step--phone">
+						<ng-container *ngIf="showRoleCards">
+							<div class="lg-progress-steps lg-mobile-only">
+								<p>Step 2 of 2</p>
+								<div class="lg-progress-track" aria-hidden="true"><span style="width: 100%"></span></div>
+							</div>
+							<h1 class="lg-title lg-mobile-only">Enter your mobile number</h1>
+							<div class="lg-role-summary lg-mobile-only">
+								<div>
+									<span class="lg-role-summary__title">{{ selectedCardTitle }}</span>
+									<span class="lg-role-summary__sub">{{ roleCopy.lead }}</span>
+								</div>
+								<button type="button" class="lg-btn-link" (click)="mobileStep = 1">Change</button>
+							</div>
+						</ng-container>
+
+						<form class="lg-card lg-card--flat-mobile" [formGroup]="loginForm" novalidate>
+							<mat-progress-bar class="my-color lg-progress" mode="indeterminate"
+								*ngIf="showProgressBar"></mat-progress-bar>
+
+							<div class="fields-grid" [class.fields-grid--two]="Role == 'sub_travel_agent'">
+								<div class="field-group">
+									<label class="field-label" for="phn-input">Cell phone number</label>
+									<p id="phone-help" class="field-help">We will text you a one-time code to sign in.</p>
+									<div class="phone-field" [class.is-invalid]="phoneInvalid">
+										<input #phoneInput type="tel" id="phn-input" class="text-input phone-input"
+											formControlName="phone" pattern="[0-9+]*" maxlength="16"
+											placeholder="5551234567" autocomplete="tel-national" inputmode="tel"
+											tabIndex="1" aria-describedby="phone-help phone-error"
+											[attr.aria-invalid]="phoneInvalid" [class.is-invalid]="phoneInvalid"
+											(keypress)="numberOnly($event)" (input)="validatePhone()"
+											(blur)="validatePhone()" />
+									</div>
+									<div id="phone-error" class="field-error" [class.is-visible]="phoneInvalid"
+										aria-live="polite">
+										<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+											stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+											aria-hidden="true">
+											<circle cx="12" cy="12" r="10"></circle>
+											<path d="M12 8v4"></path>
+											<path d="M12 16h.01"></path>
+										</svg>
+										<div>
+											<div
+												*ngIf="f.phone.errors?.pattern || f.phone.errors?.invalid_Pattern; else intlError">
+												Please enter digits only. Hyphens, spaces and special characters are not
+												allowed</div>
+											<ng-template #intlError>
+												<div *ngIf="f.phone.errors?.invalidLeadingOne; else defaultIntlError">
+													{{f.phone.errors?.invalidLeadingOne}}</div>
+												<ng-template #defaultIntlError>
+													<div *ngIf="f.phone.errors?.invalidIntl">{{f.phone.errors?.invalidIntl}}
+													</div>
+												</ng-template>
+											</ng-template>
+											<div *ngIf="f.phone.errors?.required">The Phone Number is required</div>
+										</div>
+									</div>
+								</div>
+
+								<div class="field-group referral-field" *ngIf="Role == 'sub_travel_agent'">
+									<label class="field-label" for="referral-input">Referral code
+										<span class="field-note">(first sign-up only)</span></label>
+									<input id="referral-input" class="text-input" formControlName="invite_code"
+										placeholder="Referral Code" [readonly]="!!referralCode" tabIndex="1" />
+								</div>
+							</div>
+
+							<button type="submit" class="lg-btn-cta" (click)="loginCheck()" [disabled]="disableSubmit"
+								tabIndex="1">
+								{{ Role == 'admin' || Role == 'sub_admin' ? 'Sign in' : 'Sign in / Create account' }}
+								<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+									stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M5 12h14"></path>
+									<path d="m13 6 6 6-6 6"></path>
+								</svg>
+							</button>
+
+							<ng-container *ngIf="subRoleToggle">
+								<div class="lg-divider" aria-hidden="true"><span>or</span></div>
+								<button type="button" class="lg-btn-outline" (click)="onRoleChange(subRoleToggle.role)">
+									<i class="bi" [ngClass]="subRoleToggle.icon" aria-hidden="true"></i>
+									{{ subRoleToggle.label }}
+								</button>
+								<p class="lg-hint">{{ subRoleToggle.hint }}</p>
+							</ng-container>
+						</form>
+					</div>
+
+					<div class="lg-legal">
+						<p>
+							By continuing, you agree to our
+							<a routerLink="/client-terms-condition" target="_blank">Terms of Service</a> and
+							<a routerLink="/privacy-policy" target="_blank">Privacy Policy</a>.
+							We will send you an SMS; message and data rates may apply.
+						</p>
+						<p class="lg-desktop-only">Need help signing in? <a routerLink="/contact-us">Contact support</a></p>
+					</div>
+				</ng-container>
+			</div>
+		</main>
 	</div>
 </div>

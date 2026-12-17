@@ -52,6 +52,7 @@ import { DriverEmailConfirmationComponent } from './components/email_templates/d
 import { ReservationCancellationComponent } from './components/email_templates/reservation-cancellation/reservation-cancellation.component';
 import { LoginComponent } from './components/website/login/login.component';
 import { OtpComponent } from './components/website/otp/otp.component';
+import { AffiliateTypeComponent } from './components/website/affiliate-type/affiliate-type.component';
 import { ErrorDialogService } from './services/error-dialog/errordialog.service';
 import { GloabalErrorHandlerService } from './services/gloabal-error-handler.service'
 //
@@ -131,6 +132,7 @@ import { NotificationBellComponent } from './components/admin/admin-notification
 		ReservationCancellationComponent,
 		LoginComponent,
 		OtpComponent,
+		AffiliateTypeComponent,
 		AdminTemplateComponent,
 		CustomUrlPipePipe,
 		AffiliateEmailConfirmationComponent,

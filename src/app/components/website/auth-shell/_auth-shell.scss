@@ -1,0 +1,430 @@
+// Shared look for the sign-in flow: login, OTP and "what kind of affiliate".
+// Each component imports this partial so the styles stay encapsulated.
+//
+// Same single-column layout on every screen size (phone, iPad, desktop);
+// from 768px up it is only a little wider with larger type and touch targets.
+
+$auth-navy: #14213d;
+$auth-navy-soft: #4a5672;
+$auth-orange: #ef7a35;
+$auth-orange-soft: #fff3eb;
+$auth-green: #45a03f;
+$auth-green-dark: #388a33;
+$auth-bg: #fdf7f3;
+$auth-border: #e9e9ef;
+$auth-muted: #6b7287;
+$auth-radius: 18px;
+$auth-shadow: 0 6px 22px rgba(20, 33, 61, 0.07);
+
+:host {
+	display: block;
+}
+
+.auth-page {
+	min-height: 100vh;
+	background: $auth-bg;
+	color: $auth-navy;
+	padding: 16px 16px 32px;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+}
+
+.auth-layout {
+	width: 100%;
+	max-width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+}
+
+/* ---------- Brand row ---------- */
+.auth-brand {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+
+	&__link {
+		text-decoration: none !important;
+		display: inline-block;
+	}
+
+	&__name {
+		display: block;
+		font-size: 26px;
+		line-height: 1.1;
+		font-weight: 800;
+		color: $auth-orange;
+		letter-spacing: 0.2px;
+	}
+
+	&__tag {
+		display: block;
+		font-size: 12.5px;
+		font-weight: 600;
+		color: $auth-navy;
+		margin-top: 2px;
+	}
+}
+
+.auth-dashes {
+	display: flex;
+	gap: 6px;
+	margin-top: 10px;
+
+	span {
+		width: 28px;
+		height: 6px;
+		border-radius: 6px;
+		background: $auth-orange;
+	}
+}
+
+.auth-icon-btn {
+	flex: 0 0 auto;
+	width: 46px;
+	height: 46px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 14px;
+	border: 1px solid $auth-border;
+	background: #fff;
+	color: $auth-navy;
+	font-size: 18px;
+	box-shadow: $auth-shadow;
+	cursor: pointer;
+	text-decoration: none !important;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+
+	&:hover {
+		color: $auth-navy;
+		transform: translateY(-1px);
+	}
+
+	&:focus-visible {
+		outline: 2px solid $auth-orange;
+		outline-offset: 2px;
+	}
+}
+
+/* ---------- Hero banner ---------- */
+.auth-hero {
+	position: relative;
+	overflow: hidden;
+	border-radius: $auth-radius;
+	min-height: 140px;
+	padding: 26px 24px 22px;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	color: #fff;
+	// the banner fades to this navy on its left side, so narrow and wide heroes blend in
+	background-color: #042158;
+	background-image:
+		linear-gradient(90deg, rgba(4, 33, 88, 0.95) 0%, rgba(4, 33, 88, 0.85) 30%, rgba(4, 33, 88, 0) 62%),
+		url('/assets/images/login/login-banner.jpg');
+	background-repeat: no-repeat;
+	// fit the banner to the hero's height and pin it right: the airport scene
+	// stays on the right and the title sits on the navy part, like the mockup
+	background-size: 100% 100%, auto 100%;
+	background-position: left top, right center;
+	box-shadow: 0 10px 28px rgba(20, 33, 61, 0.18);
+
+	&__eyebrow {
+		font-size: 13px;
+		font-weight: 600;
+		letter-spacing: 0.6px;
+		text-transform: uppercase;
+		opacity: 0.95;
+	}
+
+	&__title {
+		font-size: 26px;
+		line-height: 1.2;
+		font-weight: 700;
+		color: #fff;
+		margin: 6px 0 0;
+		max-width: 64%;
+		text-shadow: 0 1px 8px rgba(4, 33, 88, 0.55);
+	}
+
+	&__bar {
+		display: block;
+		width: 58px;
+		height: 6px;
+		border-radius: 6px;
+		background: $auth-orange;
+		margin-top: 14px;
+	}
+
+}
+
+.auth-lead {
+	font-size: 16px;
+	color: $auth-navy;
+	margin: 2px 4px 0;
+}
+
+/* ---------- Cards ---------- */
+.auth-card {
+	background: #fff;
+	border: 1px solid $auth-border;
+	border-radius: $auth-radius;
+	box-shadow: $auth-shadow;
+	padding: 22px 22px 20px;
+}
+
+.auth-title {
+	font-size: 26px;
+	line-height: 1.2;
+	font-weight: 700;
+	color: $auth-navy;
+	margin: 4px 0 6px;
+}
+
+.auth-sub {
+	font-size: 14.5px;
+	color: $auth-muted;
+	margin: 0;
+}
+
+.auth-success {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	font-size: 14px;
+	font-weight: 600;
+	color: $auth-green;
+}
+
+.field-label {
+	display: block;
+	font-size: 16px;
+	font-weight: 600;
+	color: $auth-navy;
+	margin-bottom: 10px;
+}
+
+.field-error {
+	min-height: 20px;
+	font-size: 13.5px;
+	font-weight: 600;
+	color: #d93025;
+	margin-top: 6px;
+}
+
+.text-input {
+	width: 100%;
+	height: 56px;
+	border: 1.5px solid $auth-border;
+	border-radius: 14px;
+	background: #fff;
+	font-size: 18px;
+	color: $auth-navy;
+	padding: 0 16px;
+	outline: none;
+	transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+	&::placeholder {
+		color: #9aa1b2;
+	}
+
+	&:focus {
+		border-color: $auth-orange;
+		box-shadow: 0 0 0 4px rgba(239, 122, 53, 0.12);
+	}
+
+	&.is-invalid {
+		border-color: #d93025;
+	}
+}
+
+/* ---------- Buttons ---------- */
+.btn-cta {
+	width: 100%;
+	min-height: 56px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	border: none;
+	border-radius: 16px;
+	background: linear-gradient(180deg, #55b04d 0%, $auth-green-dark 100%);
+	color: #fff;
+	font-size: 19px;
+	font-weight: 600;
+	box-shadow: 0 8px 18px rgba(56, 138, 51, 0.28);
+	cursor: pointer;
+	transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+
+	&:hover:not(:disabled) {
+		transform: translateY(-1px);
+		box-shadow: 0 10px 22px rgba(56, 138, 51, 0.32);
+	}
+
+	&:focus-visible {
+		outline: 3px solid rgba(69, 160, 63, 0.35);
+		outline-offset: 2px;
+	}
+
+	&:disabled {
+		background: #e9eaf0;
+		color: #8b91a3;
+		box-shadow: none;
+		cursor: not-allowed;
+	}
+}
+
+.btn-outline {
+	width: 100%;
+	min-height: 52px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 10px;
+	border: 1.5px solid $auth-orange;
+	border-radius: 16px;
+	background: #fff;
+	color: $auth-orange;
+	font-size: 17px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background-color 0.15s ease;
+
+	&:hover {
+		background: $auth-orange-soft;
+	}
+
+	&:focus-visible {
+		outline: 3px solid rgba(239, 122, 53, 0.3);
+		outline-offset: 2px;
+	}
+}
+
+.btn-link {
+	background: none;
+	border: none;
+	padding: 4px 6px;
+	color: $auth-orange;
+	font-weight: 600;
+	font-size: 15px;
+	cursor: pointer;
+
+	&:disabled {
+		color: $auth-muted;
+		cursor: default;
+	}
+}
+
+.auth-hint {
+	text-align: center;
+	font-size: 14px;
+	color: $auth-navy;
+	margin: 10px 0 0;
+}
+
+.auth-divider {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 20px 0;
+	color: $auth-navy-soft;
+	font-size: 14px;
+
+	&::before,
+	&::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: $auth-border;
+	}
+
+	span {
+		background: #f2f2f5;
+		border-radius: 999px;
+		padding: 3px 14px;
+	}
+}
+
+.auth-tos {
+	text-align: center;
+	font-size: 13px;
+	line-height: 1.6;
+	color: $auth-navy;
+	margin: 6px 8px 0;
+
+	a {
+		color: $auth-orange;
+		text-decoration: underline;
+	}
+}
+
+.auth-progress {
+	margin: -6px 0 14px;
+}
+
+/* ---------- iPad portrait ---------- */
+@media (min-width: 768px) {
+	.auth-page {
+		padding: 32px 24px 48px;
+	}
+
+	.auth-layout {
+		max-width: 620px;
+		gap: 22px;
+	}
+
+	.auth-hero {
+		min-height: 170px;
+		padding: 32px 32px 26px;
+
+		&__title {
+			font-size: 32px;
+		}
+	}
+
+	.auth-lead {
+		font-size: 17px;
+	}
+
+	.auth-card {
+		padding: 28px 28px 24px;
+	}
+
+	.auth-title {
+		font-size: 30px;
+	}
+}
+
+/* ---------- Small phones ---------- */
+@media (max-width: 380px) {
+	.auth-page {
+		padding: 12px 12px 24px;
+	}
+
+	.auth-hero {
+		padding: 22px 18px 18px;
+
+		&__title {
+			font-size: 23px;
+		}
+	}
+
+	.auth-card {
+		padding: 18px 16px 16px;
+	}
+
+	.btn-cta {
+		font-size: 17px;
+	}
+
+	.btn-outline {
+		font-size: 16px;
+	}
+
+	.auth-title {
+		font-size: 23px;
+	}
+}

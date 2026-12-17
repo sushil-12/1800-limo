@@ -322,3 +322,28 @@ div#imageModal button.close {
 .step-notice {
     padding:5px 10px !important; 
 }
+/* "Registering as Fleet · Change" — answer from the affiliate-type page */
+.chosen-type {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: #fff3eb;
+    border: 1px solid #f6c9a8;
+    color: #14213d;
+    font-size: 14px;
+
+    i {
+        color: #ef7a35;
+    }
+
+    &__change {
+        color: #ef7a35;
+        font-weight: 600;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+}

@@ -18,6 +18,7 @@ import {
 	ExtractedFieldSuggestion,
 } from "../../../interfaces/affiliate-ai.interface";
 import * as intlTelInput from "intl-tel-input";
+import { getStoredAffiliateType } from "../../../utils/affiliate-type-choice";
 declare var $: any;
 
 /** Which of the four intl-tel-input fields a country code applies to. */
@@ -234,7 +235,8 @@ export class Step1Component implements OnInit, AfterViewInit {
 				this.associations = data.associations;
 				this.affiliateType = this.currentUser.affiliate_type;
 				this.affiliateId = this.currentUser.account_id;
-				const AffiliateType = this.currentUser.affiliate_type;
+				// Fall back to the answer from "What kind of affiliate are you?" (after OTP).
+				const AffiliateType = this.currentUser.affiliate_type || getStoredAffiliateType();
 				if (this.affiliateId) {
 					this.affiliateService
 						.getAffiliateAccount(this.affiliateId)

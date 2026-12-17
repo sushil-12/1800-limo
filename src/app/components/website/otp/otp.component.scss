@@ -1,46 +1,100 @@
-.timerButton {
-    background: transparent;
-    border-radius: 5px;
-    height: 54px;
-    width: 212px;
-    border: 2px solid var(--orange-color);
-    color: var(--orange-color);
+@import '../auth-shell/auth-shell';
+
+.auth-main {
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
 }
 
-.resend-otp {
-    cursor: pointer;
-    color: var(--orange-color);
+.otp-card__head {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 12px;
+	margin-bottom: 22px;
+}
+
+.otp-boxes {
+	display: flex;
+	justify-content: center;
+
+	::ng-deep .ng-otp-input-wrapper {
+		display: flex;
+		gap: 10px;
+		justify-content: center;
+	}
+
+	::ng-deep .otp-input {
+		width: 56px !important;
+		height: 64px !important;
+		margin: 0 !important;
+		border: 1.5px solid $auth-border !important;
+		border-radius: 14px !important;
+		background: #fff;
+		font-size: 26px !important;
+		font-weight: 700;
+		color: $auth-navy;
+		text-align: center;
+		outline: none;
+		transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+		&:focus {
+			border-color: $auth-orange !important;
+			box-shadow: 0 0 0 4px rgba(239, 122, 53, 0.12);
+		}
+	}
+}
+
+.otp-resend {
+	text-align: center;
+	font-size: 14.5px;
+	color: $auth-navy;
+	margin-top: 16px;
+	min-height: 30px;
+
+	strong {
+		color: $auth-orange;
+	}
 }
 
 #resendOtpModal h3 {
-    margin: 0;
+	margin: 0;
 }
 
-.mat-mdc-form-field {
-    margin-top: 0px;
+@media (min-width: 768px) {
+	.otp-boxes ::ng-deep .ng-otp-input-wrapper {
+		gap: 14px;
+	}
+
+	.otp-boxes ::ng-deep .otp-input {
+		width: 64px !important;
+		height: 72px !important;
+		font-size: 30px !important;
+	}
 }
 
-.back-svg {
-    fill: var(--orange-color);
+// 6 boxes must fit next to each other on narrow phones
+@media (max-width: 420px) {
+	.otp-boxes ::ng-deep .ng-otp-input-wrapper {
+		gap: 7px;
+	}
+
+	.otp-boxes ::ng-deep .otp-input {
+		width: 44px !important;
+		height: 54px !important;
+		font-size: 22px !important;
+		border-radius: 12px !important;
+	}
 }
 
-@media only screen and (max-width: 767px) {
-    .back-svg {
-        top: 10px;
-        left: 10px;
-    }
+@media (max-width: 350px) {
+	.otp-boxes ::ng-deep .ng-otp-input-wrapper {
+		gap: 5px;
+	}
 
-    ::ng-deep .otp-input {
-        font-size: 24px !important;
-        height: 45px !important;
-        width: 40px !important;
-    }
-}
-
-@media only screen and (min-width: 768px) and (max-width: 1200px) {
-    ::ng-deep .otp-input {
-        font-size: 30px !important;
-        height: 60px !important;
-        width: 60px !important;
-    }
+	.otp-boxes ::ng-deep .otp-input {
+		width: 38px !important;
+		height: 48px !important;
+		font-size: 20px !important;
+	}
 }

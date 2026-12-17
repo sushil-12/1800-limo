@@ -28,7 +28,7 @@
             <div class="row">
                 <div class="col-md-8 mb-3">
                     <mat-form-field appearance="outline">
-                        <input type="text" matInput class="search-uppercase-input"
+                        <input appFocusSearch type="text" matInput class="search-uppercase-input"
                             (ngModelChange)="handleSearchKeyword($event)" (focus)="$event.target.select()"
                             [ngModel]="searchText" placeholder="Search by name, email, cell phone" id="keyword"
                             tabindex="-1">

@@ -26,6 +26,8 @@ export class BookingPreviewComponent implements OnInit {
   @ViewChild('specialInstructionBox') specialInstructionBox!: ElementRef;
   @ViewChild('receiptContent') receiptContent!: ElementRef;
   @ViewChild('previewScroll') previewScroll?: ElementRef<HTMLElement>;
+  @ViewChild('passengerSection') passengerSection?: ElementRef<HTMLElement>;
+  @ViewChild('ratesSection') ratesSection?: ElementRef<HTMLElement>;
 
   /** Floating scroll arrow: which way it points, and whether the body scrolls at all. */
   scrollArrow: 'up' | 'down' = 'down';
@@ -470,28 +472,49 @@ export class BookingPreviewComponent implements OnInit {
     });
   }
 
-  /** Keep the arrow in sync: point up once the bottom is reached, down once back at the top. */
+  /**
+   * Section-wise scroll stops, so the arrow lands on the same content on every screen size:
+   * top → Passenger Information → Rates Distribution (or the bottom when rates are hidden).
+   */
+  private getScrollStops(el: HTMLElement): number[] {
+    const max = el.scrollHeight - el.clientHeight;
+    // The sticky "Booking #…" header overlays the top of the scroll area, so land below it
+    const stickyHead = el.querySelector<HTMLElement>('.rcpt-head');
+    const headOffset = stickyHead ? stickyHead.offsetHeight : 0;
+    const offsetOf = (ref?: ElementRef<HTMLElement>): number | null => {
+      if (!ref?.nativeElement) return null;
+      const top = ref.nativeElement.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - headOffset - 12;
+      return Math.min(max, Math.max(0, Math.round(top)));
+    };
+    const stops = [0, offsetOf(this.passengerSection), offsetOf(this.ratesSection) ?? max]
+      .filter((v): v is number => v !== null);
+    return Array.from(new Set(stops)).sort((a, b) => a - b);
+  }
+
+  /** Keep the arrow in sync: point up once the last section is reached, down once back at the top. */
   onPreviewScroll(): void {
     const el = this.previewScroll?.nativeElement;
     if (!el) return;
     const max = el.scrollHeight - el.clientHeight;
     this.canScrollPreview = max > 40;
-    if (el.scrollTop >= max - 4) {
+    const stops = this.getScrollStops(el);
+    const last = stops[stops.length - 1];
+    if (el.scrollTop >= last - 4) {
       this.scrollArrow = 'up';
     } else if (el.scrollTop <= 4) {
       this.scrollArrow = 'down';
     }
   }
 
-  /** Scroll in two steps: top → middle → bottom, and bottom → middle → top. */
+  /** Down: top → Passenger Information → Rates Distribution. Up: the same stops in reverse. */
   stepScroll(): void {
     const el = this.previewScroll?.nativeElement;
     if (!el) return;
-    const max = el.scrollHeight - el.clientHeight;
-    const middle = max / 2;
+    const stops = this.getScrollStops(el);
+    const current = el.scrollTop;
     const target = this.scrollArrow === 'down'
-      ? (el.scrollTop < middle - 4 ? middle : max)
-      : (el.scrollTop > middle + 4 ? middle : 0);
+      ? (stops.find(s => s > current + 4) ?? stops[stops.length - 1])
+      : ([...stops].reverse().find(s => s < current - 4) ?? 0);
     el.scrollTo({ top: target, behavior: 'smooth' });
   }
 

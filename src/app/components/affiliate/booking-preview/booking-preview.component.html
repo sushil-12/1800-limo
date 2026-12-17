@@ -392,7 +392,7 @@
 					</div>
 
 					<!-- ── Passenger Information ── -->
-					<div class="rcpt-section">
+					<div class="rcpt-section" #passengerSection>
 						<div class="rcpt-section-title">Passenger Information</div>
 						<div class="rcpt-row">
 							<span class="rcpt-row-label">Name</span>
@@ -554,7 +554,7 @@
 
 
 					<!-- ── Rates Distribution ── -->
-					<div class="rcpt-section bp-rate-card" *ngIf="showRateDistribution">
+					<div class="rcpt-section bp-rate-card" *ngIf="showRateDistribution" #ratesSection>
 						<div class="rcpt-section-title">Rates Distribution</div>
 
 						<div class="mx-2 mb-1"
@@ -797,11 +797,14 @@
 				</div>
 			</div>
 
-			<!-- ── Scroll arrow: two steps to the bottom, two steps back to the top ── -->
+			<!-- ── Scroll arrow: section-wise — top → Passenger Information → Rates Distribution, and back ── -->
 			<button type="button" class="bp-scroll-fab" *ngIf="bookingPreview && canScrollPreview"
 				[class.bp-scroll-fab--raised]="previewMode !== 'view'" (click)="stepScroll()"
 				[attr.aria-label]="scrollArrow === 'down' ? 'Scroll down' : 'Scroll up'">
-				<i class="bi" [ngClass]="scrollArrow === 'down' ? 'bi-arrow-down' : 'bi-arrow-up'"></i>
+				<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+					stroke-linejoin="round" aria-hidden="true" [class.bp-scroll-fab-down]="scrollArrow === 'down'">
+					<path d="m6 15 6-6 6 6" />
+				</svg>
 			</button>
 
 			<!-- Form-driven previews can commit the booking straight from here -->

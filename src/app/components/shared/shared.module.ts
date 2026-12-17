@@ -33,6 +33,7 @@ import { MatMenuModule } from '@angular/material/menu';
 import { EmbeddedQuoteComponent } from './embedded-quote/embedded-quote.component';
 import { BookingsHeaderComponent } from './bookings-header/bookings-header.component';
 import { NewCardFormComponent } from './new-card-form/new-card-form.component';
+import { FocusSearchDirective } from '../../directives/focus-search.directive';
 
 
 export const DATE_FORMATS = {
@@ -51,6 +52,7 @@ export const DATE_FORMATS = {
 @NgModule({
 	declarations: [ScrollToTopComponent, FloatIconsComponent, SignatureDirectiveDirective, InvalidControlScrollDirective, ImageModalComponent, DeleteConfirmationComponent, PhotoInstructionsComponent, DateFormatDirective, DatePickerComponent, PhotoGuideModalComponent, CameraAngleDiagramComponent, EmbeddedQuoteComponent, BookingsHeaderComponent, NewCardFormComponent],
 	imports: [
+		FocusSearchDirective,
 		CommonModule,
 		MatAutocompleteModule,
 		MatIconModule,
@@ -82,6 +84,7 @@ export const DATE_FORMATS = {
 		EmbeddedQuoteComponent,
 		BookingsHeaderComponent,
 		NewCardFormComponent,
+		FocusSearchDirective,
 		MatAutocompleteModule,
 		MatDatepickerModule,
 		MatNativeDateModule,

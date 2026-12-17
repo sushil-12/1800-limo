@@ -3,7 +3,7 @@
 <main>
 	<!-- Main page content-->
 	<section class="adminbox_shadow user_information" id="daily_bookings_table">
-		<app-bookings-header class="no-print" title="Bookings" [autoFocusSearch]="true" [searchText]="searchText" [listTab]="listTab"
+		<app-bookings-header class="no-print" title="Bookings" [searchText]="searchText" [listTab]="listTab"
 			[tabCounts]="tabCounts" [filterOptions]="statusFilterOptions" [filterValue]="selectedStatus"
 			(filterChange)="applyStatusFilter($event)" (searchInput)="searchInBookings($event)"
 			(searchSubmit)="submitSearch($event)" (tabChange)="selectTab($event)">

@@ -24,7 +24,7 @@
 
 				<div class="col-md-8 mb-3">
 					<mat-form-field appearance="outline">
-						<input type="text" matInput placeholder="Search"
+						<input appFocusSearch type="text" matInput placeholder="Search"
 							(keyup)="handleSearchKeyword($event.target.value)" id="keyword" [value]="searchText"
 							autofocus>
 					</mat-form-field>

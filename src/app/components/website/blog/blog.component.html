@@ -12,7 +12,7 @@
          <div class="search-container mt-4">
             <div class="search-box">
                <i class="bi bi-search"></i>
-               <input type="text" [(ngModel)]="searchText" (input)="onSearchInput()"
+               <input appFocusSearch type="text" [(ngModel)]="searchText" (input)="onSearchInput()"
                   (keyup.enter)="executeSearch()" placeholder="Search articles, tips, stories...">
                <button class="search-btn" (click)="executeSearch()" type="button">Search</button>
             </div>

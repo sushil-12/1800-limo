@@ -41,8 +41,8 @@ export class BookingsHeaderComponent implements AfterViewInit {
 	@Input() filterOptions: BookingFilterOption[] | null = null;
 	@Input() filterValue: any = null;
 	@Input() filterAllLabel: string = 'All Statuses';
-	/** Put the cursor in the search box when the page opens. */
-	@Input() autoFocusSearch: boolean = false;
+	/** Put the cursor in the search box when the page opens and after a tab is picked. */
+	@Input() autoFocusSearch: boolean = true;
 
 	@ViewChild('searchBox') searchBox?: ElementRef<HTMLInputElement>;
 

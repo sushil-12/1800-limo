@@ -14,7 +14,7 @@
          <div class="search-container mx-auto mt-4">
             <div class="search-box">
                <i class="bi bi-search"></i>
-               <input type="text" [(ngModel)]="searchQuery" (input)="onSearchInput()" (keyup.enter)="executeSearch()"
+               <input appFocusSearch type="text" [(ngModel)]="searchQuery" (input)="onSearchInput()" (keyup.enter)="executeSearch()"
                   placeholder="Search group travel FAQs...">
             </div>
 

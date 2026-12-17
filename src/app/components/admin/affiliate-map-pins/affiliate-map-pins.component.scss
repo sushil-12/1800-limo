@@ -413,3 +413,12 @@
         }
     }
 }
+
+// Keep the map in line with the page heading instead of running edge to edge.
+.affiliate-map-wrap {
+    padding: 0 24px 24px;
+
+    @media (max-width: 767px) {
+        padding: 0 12px 16px;
+    }
+}

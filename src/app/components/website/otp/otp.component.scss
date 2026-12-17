@@ -1,100 +1,167 @@
-@import '../auth-shell/auth-shell';
+// OTP page. Shared layout, panel, buttons and card: ../signin-shell.
+@import '../signin-shell/signin-shell';
 
-.auth-main {
+.otp-icon {
+	width: 52px;
+	height: 52px;
+	margin-bottom: 6px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 50%;
+	background: $success-bg;
+	color: $success;
+}
+
+.otp-number {
+	color: $ink;
+	font-weight: 600;
+	white-space: nowrap;
+}
+
+.otp-change {
+	align-self: flex-start;
+	min-height: 44px;
+	display: inline-flex;
+	align-items: center;
+	font-size: 17px;
+	font-weight: 600;
+	text-decoration: underline;
+}
+
+.otp-field {
 	display: flex;
 	flex-direction: column;
-	gap: 18px;
-}
-
-.otp-card__head {
-	display: flex;
-	align-items: flex-start;
-	justify-content: space-between;
 	gap: 12px;
-	margin-bottom: 22px;
 }
 
+/* ---------- Code boxes (ng-otp-input) ---------- */
 .otp-boxes {
-	display: flex;
-	justify-content: center;
-
 	::ng-deep .ng-otp-input-wrapper {
 		display: flex;
-		gap: 10px;
-		justify-content: center;
+		gap: 12px;
 	}
 
 	::ng-deep .otp-input {
-		width: 56px !important;
-		height: 64px !important;
+		width: 64px !important;
+		height: 72px !important;
 		margin: 0 !important;
-		border: 1.5px solid $auth-border !important;
-		border-radius: 14px !important;
+		border: 2px solid $field-border !important;
+		border-radius: 10px !important;
 		background: #fff;
-		font-size: 26px !important;
+		color: $ink;
+		font-size: 30px !important;
 		font-weight: 700;
-		color: $auth-navy;
 		text-align: center;
 		outline: none;
-		transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
 		&:focus {
-			border-color: $auth-orange !important;
-			box-shadow: 0 0 0 4px rgba(239, 122, 53, 0.12);
+			border-color: $dark !important;
+			box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.12);
 		}
 	}
 }
 
 .otp-resend {
-	text-align: center;
-	font-size: 14.5px;
-	color: $auth-navy;
-	margin-top: 16px;
-	min-height: 30px;
+	min-height: 44px;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	font-size: 16px;
+	color: $muted;
 
 	strong {
-		color: $auth-orange;
+		color: $ink;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.lg-btn-link {
+		align-self: center;
+		font-size: 16px;
 	}
 }
 
-#resendOtpModal h3 {
-	margin: 0;
+/* ---------- Resend confirmation modal ---------- */
+.resend-modal {
+	border: 0;
+	border-radius: 16px;
+	color: $ink;
+
+	.modal-body {
+		padding: 28px 28px 8px;
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	h3 {
+		margin: 0;
+		font-size: 24px;
+		font-weight: 700;
+	}
+
+	p {
+		margin: 0;
+		font-size: 17px;
+		color: $muted;
+	}
+
+	.modal-footer {
+		padding: 16px 28px 28px;
+		border-top: 0;
+	}
 }
 
-@media (min-width: 768px) {
-	.otp-boxes ::ng-deep .ng-otp-input-wrapper {
-		gap: 14px;
+/* ---------- iPad / short screens: fit without scrolling ---------- */
+@include lg-compact {
+	.otp-icon {
+		width: 44px;
+		height: 44px;
+		margin-bottom: 2px;
+	}
+
+	.otp-change {
+		min-height: 36px;
+	}
+
+	.otp-field {
+		gap: 8px;
 	}
 
 	.otp-boxes ::ng-deep .otp-input {
-		width: 64px !important;
-		height: 72px !important;
-		font-size: 30px !important;
+		width: 56px !important;
+		height: 64px !important;
+		font-size: 26px !important;
 	}
 }
 
-// 6 boxes must fit next to each other on narrow phones
-@media (max-width: 420px) {
-	.otp-boxes ::ng-deep .ng-otp-input-wrapper {
-		gap: 7px;
-	}
+/* ---------- Phones: six boxes must fit side by side ---------- */
+@media (max-width: 767px) {
+	.otp-boxes {
+		::ng-deep .ng-otp-input-wrapper {
+			gap: 8px;
+		}
 
-	.otp-boxes ::ng-deep .otp-input {
-		width: 44px !important;
-		height: 54px !important;
-		font-size: 22px !important;
-		border-radius: 12px !important;
+		::ng-deep .otp-input {
+			width: 46px !important;
+			height: 58px !important;
+			font-size: 24px !important;
+		}
 	}
 }
 
-@media (max-width: 350px) {
-	.otp-boxes ::ng-deep .ng-otp-input-wrapper {
-		gap: 5px;
-	}
+@media (max-width: 360px) {
+	.otp-boxes {
+		::ng-deep .ng-otp-input-wrapper {
+			gap: 5px;
+		}
 
-	.otp-boxes ::ng-deep .otp-input {
-		width: 38px !important;
-		height: 48px !important;
-		font-size: 20px !important;
+		::ng-deep .otp-input {
+			width: 40px !important;
+			height: 52px !important;
+			font-size: 21px !important;
+		}
 	}
 }

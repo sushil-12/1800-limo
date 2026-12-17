@@ -45,11 +45,15 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	private inviteCode: string = null;
 	private readonly existRoles = ['admin', 'driver', 'sub_admin', 'travel_agent', 'master_user', 'sub_travel_agent', 'individual', 'sub_affiliate', 'subscriber'];
 
+	// Phones only: step 1 picks the account type, step 2 asks for the number.
+	// From 768px up both steps show on one screen.
+	mobileStep: 1 | 2 = 1;
+
 	// Role picker cards. Sub roles highlight their parent card.
 	readonly roleCards = [
-		{ role: 'individual', title: 'Individual', sub: 'Book rides', icon: 'assets/images/login/role-individual.png' },
-		{ role: 'driver', title: 'Affiliate', sub: 'Driver', icon: 'assets/images/login/role-affiliate.png' },
-		{ role: 'travel_agent', title: 'Travel Agent', sub: 'Book for clients', icon: 'assets/images/login/role-travel-agent.png' },
+		{ role: 'individual', title: 'Individual', sub: 'Book rides for yourself' },
+		{ role: 'driver', title: 'Fleet or driver', sub: 'Manage vehicles and drivers' },
+		{ role: 'travel_agent', title: 'Travel agent', sub: 'Book rides for your clients' },
 	];
 
 	private readonly parentRole: { [role: string]: string } = {
@@ -57,14 +61,43 @@ export class LoginComponent implements OnInit, AfterViewInit {
 		sub_affiliate: 'driver',
 	};
 
-	private readonly roleCopyMap: { [role: string]: { eyebrow: string; title: string; lead: string } } = {
-		individual: { eyebrow: 'Welcome, traveler', title: 'Sign in or join today!', lead: 'Book chauffeured rides for you, your family and friends.' },
-		driver: { eyebrow: 'Welcome, affiliate', title: 'Sign in or join today!', lead: 'Get more bookings for your vehicles and drivers.' },
-		sub_affiliate: { eyebrow: 'Welcome, sub affiliate', title: 'Sign in or join today!', lead: 'Sign in under your main affiliate account.' },
-		travel_agent: { eyebrow: 'Welcome, travel advisor', title: 'Sign in or join today!', lead: 'Book chauffeured rides for your clients.' },
-		sub_travel_agent: { eyebrow: 'Welcome, sub advisor', title: 'Sign in or join today!', lead: 'Book rides for your clients under your main agency.' },
-		admin: { eyebrow: 'Welcome, admin', title: 'Sign in', lead: 'Sign in to manage 1-800-LIMO.COM.' },
-		sub_admin: { eyebrow: 'Welcome, sub admin', title: 'Sign in', lead: 'Sign in to manage 1-800-LIMO.COM.' },
+	private static readonly phonePoint = 'Sign in with your phone — no password to remember';
+
+	// eyebrow + headline + points fill the navy brand panel; lead is the mobile step 2 summary.
+	private readonly roleCopyMap: { [role: string]: { eyebrow: string; headline: string; lead: string; points: string[] } } = {
+		individual: {
+			eyebrow: 'For travelers', headline: 'Chauffeured rides for you, your family and friends.',
+			lead: 'Book rides for yourself.',
+			points: ['Airport, city and long-distance transfers', 'All your bookings in one place', LoginComponent.phonePoint],
+		},
+		driver: {
+			eyebrow: 'For affiliates', headline: 'Get more bookings for your vehicles and drivers.',
+			lead: 'Manage vehicles and drivers.',
+			points: ['Receive ride requests in your area', 'Manage your fleet, drivers and trips', LoginComponent.phonePoint],
+		},
+		sub_affiliate: {
+			eyebrow: 'For sub affiliates', headline: 'Drive under your main affiliate account.',
+			lead: 'Working under a main affiliate.',
+			points: ['See the trips assigned to you', LoginComponent.phonePoint],
+		},
+		travel_agent: {
+			eyebrow: 'For travel advisors', headline: 'Chauffeured rides for every client, booked in one place.',
+			lead: 'Book chauffeured rides for your clients.',
+			points: ['Airport, city and long-distance transfers', 'Every client booking tracked in one dashboard', LoginComponent.phonePoint],
+		},
+		sub_travel_agent: {
+			eyebrow: 'For sub advisors', headline: 'Book rides for your clients under your main agency.',
+			lead: 'Booking under a main agency.',
+			points: ['Airport, city and long-distance transfers', 'Bookings shared with your main agency', LoginComponent.phonePoint],
+		},
+		admin: {
+			eyebrow: 'Admin', headline: 'Sign in to manage 1-800-LIMO.COM.',
+			lead: 'Sign in to manage 1-800-LIMO.COM.', points: [LoginComponent.phonePoint],
+		},
+		sub_admin: {
+			eyebrow: 'Sub admin', headline: 'Sign in to manage 1-800-LIMO.COM.',
+			lead: 'Sign in to manage 1-800-LIMO.COM.', points: [LoginComponent.phonePoint],
+		},
 	};
 
 	constructor(private formBuilder: FormBuilder,
@@ -230,6 +263,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
 			this.inviteCode = urlRole === 'driver' ? this.route.snapshot.params['inviteCode'] || null : null;
 			if (!this.inviteCode) {
 				this.location.replaceState('/login', window.location.search.replace('?', ''));
+			} else {
+				// the invite already picked the role: phones go straight to the number
+				this.mobileStep = 2;
 			}
 		}
 
@@ -292,7 +328,34 @@ export class LoginComponent implements OnInit, AfterViewInit {
 
 	get roleCopy() {
 		return this.roleCopyMap[this.Role]
-			|| { eyebrow: `Welcome, ${this.format(this.Role)}`, title: 'Sign in or join today!', lead: 'Sign in with your cell phone number.' };
+			|| { eyebrow: `Welcome, ${this.format(this.Role)}`, headline: 'Sign in with your cell phone number.', lead: 'Sign in with your cell phone number.', points: [LoginComponent.phonePoint] };
+	}
+
+	get pageTitle(): string {
+		return this.showRoleCards ? 'Sign in or create an account' : 'Sign in';
+	}
+
+	// Title of the highlighted card (a sub role shows its parent card's title).
+	get selectedCardTitle(): string {
+		return this.roleCards.find(card => this.isCardSelected(card.role))?.title || '';
+	}
+
+	goToPhoneStep() {
+		this.mobileStep = 2;
+		window.scrollTo(0, 0);
+		// the phone input was hidden on step 1, so the dial-code width is measured now
+		this.syncPhonePadding();
+		setTimeout(() => this.phoneInput?.nativeElement?.focus());
+	}
+
+	// Mobile "Back": step 2 goes to the account types, otherwise leave the page.
+	goBack() {
+		if (this.showRoleCards && this.mobileStep === 2) {
+			this.mobileStep = 1;
+			window.scrollTo(0, 0);
+			return;
+		}
+		this.router.navigateByUrl('/');
 	}
 
 	get showRoleCards(): boolean {
@@ -441,6 +504,9 @@ export class LoginComponent implements OnInit, AfterViewInit {
 		if (this.loginForm.value.phone && this.countryCode && this.loginForm.value.phone.startsWith(this.countryCode)) {
 			this.loginForm.value.phone = this.loginForm.value.phone.substring(this.countryCode.length);
 		}
+
+		// shown on the OTP page: "We sent a 6-digit code to +1 5551234567"
+		sessionStorage.setItem('otp_phone', `${this.countryCode} ${this.loginForm.value.phone}`);
 
 		// keep the base payload so the selected account can be sent with the same phone/role data
 		this.baseLoginPayload = { ...this.loginForm.value };

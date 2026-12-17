@@ -2,60 +2,11 @@
 </ngx-spinner>
 <main>
     <section class="user_information">
-        <h2 class="headinginfo">See All Affiliates On Map</h2>
-        <div class="containeredd">
-            <div class="row align-items-center mt-1">
-                <div class="col-xl-3 col-lg-3 col-md-4 py-2">
-                    <mat-form-field appearance="outline" class="m-0 w-100">
-                        <mat-label>Vehicle Type</mat-label>
-                        <mat-select (selectionChange)="onVehicleChange($event)" [(value)]="selectedVehicleId">
-                            <!-- Extra option for 'All Vehicles' -->
-                            <mat-option [value]="'all'">All Vehicles</mat-option>
-                            <!-- Dynamically generated options -->
-                            <mat-option *ngFor="let vehicle of vehicles" [value]="vehicle.ID">
-                                {{ vehicle.vehicle_name }}
-                            </mat-option>
-                        </mat-select>
-                    </mat-form-field>
-                </div>
-                <div class="col-xl-9 col-lg-9 col-md-8 py-2">
-                    <!-- Geo search: find affiliates in / near a state, city or address -->
-                    <div class="affiliate-geo-panel">
-                        <fieldset class="geo-search-field">
-                            <legend class="geo-field-label">Near (state, city or address)</legend>
-                            <input #geoNearInput type="text" placeholder="e.g. New Jersey" autocomplete="off"
-                                id="affiliateGeoNear">
-                        </fieldset>
-                    </div>
-                </div>
-                <div class="geo-radius-group" *ngIf="geoPlace">
-                    <span class="geo-radius-label" id="geoRadiusLabel">Within</span>
-                    <div class="geo-radius-segment" role="group" aria-labelledby="geoRadiusLabel">
-                        <button type="button" class="geo-radius-option" *ngFor="let r of geoRadiusOptions"
-                            [class.active]="geoRadius === r" [attr.aria-pressed]="geoRadius === r"
-                            (click)="setGeoRadius(r)">{{ r }} mi</button>
-                    </div>
-                    <button type="button" class="geo-clear-btn" (click)="clearGeoSearch()">
-                        <span aria-hidden="true">&times;</span> Clear
-                    </button>
-                </div>
-            </div>
-            <div class="pb-2" *ngIf="geoPlace && geoMeta">
-                <div class="geo-banner geo-banner-warn" *ngIf="geoMeta.fallback; else geoSummary">
-                    No affiliates in or within {{ geoMeta.radius_mi }} mi of <strong>{{ geoPlace.label }}</strong>.
-                    Showing the {{ displayedLocationsCount }} nearest instead.
-                </div>
-                <ng-template #geoSummary>
-                    <div class="geo-banner">
-                        <strong>{{ geoMeta.in_region_count }}</strong>
-                        in {{ geoPlace.label }}<ng-container *ngIf="geoMeta.nearby_count">, <strong>{{ geoMeta.nearby_count }}</strong>
-                            more within {{ geoMeta.radius_mi }} mi</ng-container>.
-                    </div>
-                </ng-template>
-            </div>
-        </div>
-        <div class="google_map">
-            <div id="map" class="map"></div>
+        <h2 class="headinginfo mb-3">See All Affiliates On Map</h2>
+        <!-- Same map as the homepage, in admin mode: affiliate names, full list, SMS / Call / Email per row -->
+        <div class="affiliate-map-wrap">
+            <app-home-affiliate-map mode="admin" [vehiclesSource]="loadVehicles"
+                (contactRequested)="onContactRequested($event)"></app-home-affiliate-map>
         </div>
     </section>
 </main>

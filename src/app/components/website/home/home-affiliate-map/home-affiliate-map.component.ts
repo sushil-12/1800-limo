@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef, NgZone, Output, EventEmitter, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, AfterViewInit, OnDestroy, ViewChild, ElementRef, NgZone, Input, Output, EventEmitter, ChangeDetectorRef, HostListener } from '@angular/core';
 import { Subscription } from 'rxjs';
 import { WebsiteService } from '../../../../services/website.service';
 import { AiAssistantService } from '../../../../services/ai-assistant.service';
@@ -142,8 +142,30 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 	private dragStartScroll = 0;
 	private dragging = false;
 
+	/**
+	 * 'public' (homepage): visitor-facing copy, "Get a quote" on each row.
+	 * 'admin' (See All Affiliates On Map): affiliate names, full list without a pickup, and
+	 * SMS / Call / Email actions on each row instead of the quote button.
+	 */
+	@Input() mode: 'public' | 'admin' = 'public';
+
+	/** Optional vehicle-class source; defaults to the public vehicle types. The admin page passes its own listing. */
+	@Input() vehiclesSource?: () => Promise<any>;
+
 	/** Emitted from a row's "Get a quote" so the page can take the visitor to the quote form. */
 	@Output() quoteRequested = new EventEmitter<{ affiliate: any; place: any; vehicleId: string }>();
+
+	/** Admin mode: a row's SMS / Email action. 'Phone' means SMS, matching the admin contact modal. */
+	@Output() contactRequested = new EventEmitter<{ affiliate: any; channel: 'Phone' | 'Email'; place: any }>();
+
+	get isAdmin(): boolean {
+		return this.mode === 'admin';
+	}
+
+	/** "partner" on the website, "affiliate" for admins. */
+	get noun(): string {
+		return this.isAdmin ? 'affiliate' : 'partner';
+	}
 
 	readonly phoneDisplay = PHONE_DISPLAY;
 	readonly phoneTel = PHONE_TEL;
@@ -194,7 +216,9 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 	) { }
 
 	ngAfterViewInit(): void {
-		this.watchInView();
+		if (!this.isAdmin) {
+			this.watchInView(); // Ask AI launcher only exists on the website
+		}
 		if (typeof IntersectionObserver === 'undefined') {
 			this.init();
 			return;
@@ -239,7 +263,7 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 		}
 		this.initialised = true;
 
-		this.websiteService.getOurVehicles()
+		(this.vehiclesSource ? this.vehiclesSource() : this.websiteService.getOurVehicles())
 			.then((res: any) => {
 				this.vehicles = res?.data || [];
 				// Measure once the tiles have rendered.
@@ -263,7 +287,9 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 		}
 		this.initGeoAutocomplete();
 		this.applyPinFilteringAndRender(true);
-		void this.tryAutoLocate();
+		if (!this.isAdmin) {
+			void this.tryAutoLocate(); // admins search anywhere; don't pin them to where they sit
+		}
 	}
 
 	// ----- Current location -----
@@ -395,7 +421,8 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 			zoomControl: true,
 			zoomControlOptions: { position: google.maps.ControlPosition.RIGHT_TOP }, // keep bottom-right clear for Ask AI
 			clickableIcons: false,
-			gestureHandling: 'cooperative', // don't hijack page scroll on the homepage
+			// Homepage: don't hijack page scroll. Admin: the map is the page, so zoom with the wheel.
+			gestureHandling: this.isAdmin ? 'greedy' : 'cooperative',
 		});
 	}
 
@@ -636,6 +663,16 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 		return this.rows[0] || null;
 	}
 
+	contact(row: AffiliateRow, channel: 'Phone' | 'Email'): void {
+		this.contactRequested.emit({ affiliate: row.loc, channel, place: this.geoPlace });
+	}
+
+	/** Digits for a tel: link; null when the affiliate has no phone saved. */
+	telFor(row: AffiliateRow): string | null {
+		const raw = String(row.loc?.mobile || row.loc?.phone || '').replace(/[^\d+]/g, '');
+		return raw || null;
+	}
+
 	requestQuote(row: AffiliateRow): void {
 		this.quoteRequested.emit({ affiliate: row.loc, place: this.geoPlace, vehicleId: this.selectedVehicleId });
 	}
@@ -689,6 +726,10 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 
 	/** City first when the API sends it; the operator's name otherwise. */
 	private rowTitle(loc: any): string {
+		if (this.isAdmin) {
+			const name = loc.affiliate_name || loc.company_name || 'Affiliate';
+			return loc.affiliate_type ? `${name} (${loc.affiliate_type})` : name;
+		}
 		const city = [loc.city, loc.state].filter(Boolean).join(', ');
 		return city || loc.affiliate_name || loc.company_name || 'Partner';
 	}
@@ -706,6 +747,15 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 	}
 
 	private rowSub(loc: any): string {
+		if (this.isAdmin) {
+			const where = [loc.city, loc.state].filter(Boolean).join(', ');
+			const source = loc.match_source === 'badge_city' ? 'By badge city'
+				: loc.match_source === 'address' ? 'By address'
+				: loc.match_source === 'both' ? 'Address & badge city' : '';
+			const types = this.vehicleTypes(loc);
+			const vehicles = types.length > 2 ? `${types.slice(0, 2).join(', ')} +${types.length - 2} more` : types.join(', ');
+			return [where, source, vehicles || loc.mobile].filter(Boolean).join(' · ') || 'Affiliate';
+		}
 		const count = Number(loc.vehicle_count);
 		const types = this.vehicleTypes(loc);
 		if (count > 0) {
@@ -766,7 +816,7 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 			this.geoMeta = { fallback: false, radius_mi: this.geoRadius, in_region_count: inRegion.length, nearby_count: nearby.length };
 		} else {
 			// Nothing in range: show the closest few so the visitor knows how far the gap is.
-			displayed = all.sort((a, b) => a._distance - b._distance).slice(0, 3);
+			displayed = all.sort((a, b) => a._distance - b._distance).slice(0, this.isAdmin ? 10 : 3);
 			this.geoMeta = { fallback: true, radius_mi: this.geoRadius, in_region_count: 0, nearby_count: 0 };
 		}
 

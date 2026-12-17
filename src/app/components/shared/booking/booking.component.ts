@@ -683,7 +683,7 @@ export class BookingComponent implements OnInit, OnDestroy {
 	}
 
 	// ---------------------------------------------------------------------------
-	// Embedded quote ("Browse vehicles" tab)
+	// Embedded quote ("Browse vehicles" tab) 
 	// ---------------------------------------------------------------------------
 
 	/**
@@ -743,18 +743,30 @@ export class BookingComponent implements OnInit, OnDestroy {
 			pickup_airport_lat: isAirportPickup ? (this.Form.pickup_airport_latitude.value || null) : null,
 			pickup_airport_long: isAirportPickup ? (this.Form.pickup_airport_longitude.value || null) : null,
 
-			pickup_address: this.Form.pickup.value || '',
-			pickup_address_lat: this.Form.pickup_latitude.value || null,
-			pickup_address_long: this.Form.pickup_longitude.value || null,
+			pickup_address: isAirportPickup
+				? (this.Form.pickup_airport_option.value || this.Form.pickup_airport_name.value || this.Form.pickup.value || '')
+				: (this.Form.pickup.value || ''),
+			pickup_address_lat: isAirportPickup
+				? (this.Form.pickup_airport_latitude.value || this.Form.pickup_latitude.value || null)
+				: (this.Form.pickup_latitude.value || null),
+			pickup_address_long: isAirportPickup
+				? (this.Form.pickup_airport_longitude.value || this.Form.pickup_longitude.value || null)
+				: (this.Form.pickup_longitude.value || null),
 
 			dropoff_airport: isAirportDropoff ? (this.Form.dropoff_airport.value || null) : null,
 			dropoff_airport_name: isAirportDropoff ? (this.Form.dropoff_airport_option.value || this.Form.dropoff_airport_name.value || '') : '',
 			dropoff_airport_lat: isAirportDropoff ? (this.Form.dropoff_airport_latitude.value || null) : null,
 			dropoff_airport_long: isAirportDropoff ? (this.Form.dropoff_airport_longitude.value || null) : null,
 
-			dropoff_address: this.Form.dropoff.value || '',
-			dropoff_address_lat: this.Form.dropoff_latitude.value || null,
-			dropoff_address_long: this.Form.dropoff_longitude.value || null,
+			dropoff_address: isAirportDropoff
+				? (this.Form.dropoff_airport_option.value || this.Form.dropoff_airport_name.value || this.Form.dropoff.value || '')
+				: (this.Form.dropoff.value || ''),
+			dropoff_address_lat: isAirportDropoff
+				? (this.Form.dropoff_airport_latitude.value || this.Form.dropoff_latitude.value || null)
+				: (this.Form.dropoff_latitude.value || null),
+			dropoff_address_long: isAirportDropoff
+				? (this.Form.dropoff_airport_longitude.value || this.Form.dropoff_longitude.value || null)
+				: (this.Form.dropoff_longitude.value || null),
 
 			// setValueByBookNow() falls back to the reversed outbound leg without these
 			return_pickup_type: isRoundTrip ? (returnPickupTypeRaw || dropoffType) : '',
@@ -767,18 +779,42 @@ export class BookingComponent implements OnInit, OnDestroy {
 			return_pickup_airport_lat: isRoundTrip && returnPickupTypeRaw === 'airport' ? (this.Form.return_pickup_airport_latitude.value || '') : '',
 			return_pickup_airport_long: isRoundTrip && returnPickupTypeRaw === 'airport' ? (this.Form.return_pickup_airport_longitude.value || '') : '',
 
-			return_pickup_address: isRoundTrip ? (this.Form.return_pickup.value || '') : '',
-			return_pickup_address_lat: isRoundTrip ? (this.Form.return_pickup_latitude.value || '') : '',
-			return_pickup_address_long: isRoundTrip ? (this.Form.return_pickup_longitude.value || '') : '',
+			return_pickup_address: isRoundTrip
+				? (returnPickupTypeRaw === 'airport'
+					? (this.Form.return_pickup_airport_option.value || this.Form.return_pickup_airport_name.value || this.Form.return_pickup.value || '')
+					: (this.Form.return_pickup.value || ''))
+				: '',
+			return_pickup_address_lat: isRoundTrip
+				? (returnPickupTypeRaw === 'airport'
+					? (this.Form.return_pickup_airport_latitude.value || this.Form.return_pickup_latitude.value || '')
+					: (this.Form.return_pickup_latitude.value || ''))
+				: '',
+			return_pickup_address_long: isRoundTrip
+				? (returnPickupTypeRaw === 'airport'
+					? (this.Form.return_pickup_airport_longitude.value || this.Form.return_pickup_longitude.value || '')
+					: (this.Form.return_pickup_longitude.value || ''))
+				: '',
 
 			return_dropoff_airport: isRoundTrip && returnDropoffTypeRaw === 'airport' ? (this.Form.return_dropoff_airport.value || '') : '',
 			return_dropoff_airport_name: isRoundTrip && returnDropoffTypeRaw === 'airport' ? (this.Form.return_dropoff_airport_option.value || '') : '',
 			return_dropoff_airport_lat: isRoundTrip && returnDropoffTypeRaw === 'airport' ? (this.Form.return_dropoff_airport_latitude.value || '') : '',
 			return_dropoff_airport_long: isRoundTrip && returnDropoffTypeRaw === 'airport' ? (this.Form.return_dropoff_airport_longitude.value || '') : '',
 
-			return_dropoff_address: isRoundTrip ? (this.Form.return_dropoff.value || '') : '',
-			return_dropoff_address_lat: isRoundTrip ? (this.Form.return_dropoff_latitude.value || '') : '',
-			return_dropoff_address_long: isRoundTrip ? (this.Form.return_dropoff_longitude.value || '') : '',
+			return_dropoff_address: isRoundTrip
+				? (returnDropoffTypeRaw === 'airport'
+					? (this.Form.return_dropoff_airport_option.value || this.Form.return_dropoff_airport_name.value || this.Form.return_dropoff.value || '')
+					: (this.Form.return_dropoff.value || ''))
+				: '',
+			return_dropoff_address_lat: isRoundTrip
+				? (returnDropoffTypeRaw === 'airport'
+					? (this.Form.return_dropoff_airport_latitude.value || this.Form.return_dropoff_latitude.value || '')
+					: (this.Form.return_dropoff_latitude.value || ''))
+				: '',
+			return_dropoff_address_long: isRoundTrip
+				? (returnDropoffTypeRaw === 'airport'
+					? (this.Form.return_dropoff_airport_longitude.value || this.Form.return_dropoff_longitude.value || '')
+					: (this.Form.return_dropoff_longitude.value || ''))
+				: '',
 
 			no_of_passenger: this.Form.total_passengers.value || 1,
 			no_of_luggage: this.Form.luggage_count.value || 0,
@@ -3794,11 +3830,11 @@ export class BookingComponent implements OnInit, OnDestroy {
 			//  }
 			// }
 			console.log('DEBUGRATES - PREFILL CP6 address lines ok | BigData:', !!this.BigData, '| airlinesData:', Array.isArray(this.BigData?.airlinesData));
-			this.SetFormValue('pickup_airport_option', this.getEditAirportDisplayValue(this.Form.pickup_airport.value, editing_data.pickup_address));
-			this.SetFormValue('pickup_airport_name', this.getEditAirportDisplayValue(this.Form.pickup_airport.value, editing_data.pickup_address));
+			this.SetFormValue('pickup_airport_option', this.getPrefillAirportLine('pickup', this.Form.pickup_airport.value, editing_data.pickup_address));
+			this.SetFormValue('pickup_airport_name', this.getPrefillAirportLine('pickup', this.Form.pickup_airport.value, editing_data.pickup_address));
 			this.SetFormValue('pickup_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.pickup_airline.value));
-			this.SetFormValue('dropoff_airport_option', this.getEditAirportDisplayValue(this.Form.dropoff_airport.value, editing_data.dropoff_address));
-			this.SetFormValue('dropoff_airport_name', this.getEditAirportDisplayValue(this.Form.dropoff_airport.value, editing_data.dropoff_address));
+			this.SetFormValue('dropoff_airport_option', this.getPrefillAirportLine('dropoff', this.Form.dropoff_airport.value, editing_data.dropoff_address));
+			this.SetFormValue('dropoff_airport_name', this.getPrefillAirportLine('dropoff', this.Form.dropoff_airport.value, editing_data.dropoff_address));
 			this.SetFormValue('dropoff_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.dropoff_airline.value));
 			// When the saved return leg is empty (e.g. repeating a one-way as round trip), the
 			// return airports are mirrored from the outbound ones — keep the outbound terminal line.
@@ -3806,11 +3842,11 @@ export class BookingComponent implements OnInit, OnDestroy {
 				|| (this.Form.return_pickup_airport.value == this.Form.dropoff_airport.value ? editing_data.dropoff_address : '');
 			const returnDropoffAirportLine = editing_data.return_dropoff_address
 				|| (this.Form.return_dropoff_airport.value == this.Form.pickup_airport.value ? editing_data.pickup_address : '');
-			this.SetFormValue('return_pickup_airport_option', this.getEditAirportDisplayValue(this.Form.return_pickup_airport.value, returnPickupAirportLine));
-			this.SetFormValue('return_pickup_airport_name', this.getEditAirportDisplayValue(this.Form.return_pickup_airport.value, returnPickupAirportLine));
+			this.SetFormValue('return_pickup_airport_option', this.getPrefillAirportLine('return_pickup', this.Form.return_pickup_airport.value, returnPickupAirportLine));
+			this.SetFormValue('return_pickup_airport_name', this.getPrefillAirportLine('return_pickup', this.Form.return_pickup_airport.value, returnPickupAirportLine));
 			this.SetFormValue('return_pickup_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.return_pickup_airline.value));
-			this.SetFormValue('return_dropoff_airport_option', this.getEditAirportDisplayValue(this.Form.return_dropoff_airport.value, returnDropoffAirportLine));
-			this.SetFormValue('return_dropoff_airport_name', this.getEditAirportDisplayValue(this.Form.return_dropoff_airport.value, returnDropoffAirportLine));
+			this.SetFormValue('return_dropoff_airport_option', this.getPrefillAirportLine('return_dropoff', this.Form.return_dropoff_airport.value, returnDropoffAirportLine));
+			this.SetFormValue('return_dropoff_airport_name', this.getPrefillAirportLine('return_dropoff', this.Form.return_dropoff_airport.value, returnDropoffAirportLine));
 			this.SetFormValue('return_dropoff_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.return_dropoff_airline.value));
 			this.SetFormValue('origin_airport_city', editing_data?.origin_airport_city ? editing_data?.origin_airport_city : editing_data?.departing_airport_city)
 
@@ -11443,6 +11479,39 @@ export class BookingComponent implements OnInit, OnDestroy {
 		);
 	}
 
+	/** Prefer a line that already names a terminal/concourse over a catalog airport name. */
+	private pickAirportDisplayLine(...candidates: any[]): string {
+		const lines = candidates
+			.map((candidate) => String(candidate || '').trim())
+			.filter(Boolean);
+		return lines.find((line) => /\b(terminal|concourse)\b/i.test(line)) || lines[0] || '';
+	}
+
+	/**
+	 * Airport display line to prefill from a saved booking. On reaffiliate the quotebot
+	 * prefill (or the terminal popup) may already have put a terminal line in the form
+	 * before this booking fetch returns, so a saved line without a terminal must not replace it.
+	 */
+	private getPrefillAirportLine(
+		prefix: 'pickup' | 'dropoff' | 'return_pickup' | 'return_dropoff',
+		airportId: any,
+		savedAirportLine: any
+	): string {
+		const savedDisplay = this.getEditAirportDisplayValue(airportId, savedAirportLine);
+		if (this.updateType != 'reaffiliate' || !savedDisplay) {
+			return savedDisplay;
+		}
+		return this.pickAirportDisplayLine(savedDisplay, this.getAirportLegDisplay(prefix));
+	}
+
+	private getAirportLegDisplay(prefix: 'pickup' | 'dropoff' | 'return_pickup' | 'return_dropoff'): string {
+		return String(
+			this.BookingForm.get(`${prefix}_airport_option`)?.value
+			|| this.BookingForm.get(`${prefix}_airport_name`)?.value
+			|| ''
+		).trim();
+	}
+
 	normalizeAirportCoordinatesInPayload(value: any) {
 		const airportCoordinateFields = [
 			'pickup_airport_latitude',
@@ -11477,6 +11546,14 @@ export class BookingComponent implements OnInit, OnDestroy {
 			if (lat !== '' && lat != null && lng !== '' && lng != null) {
 				value[`${prefix}_latitude`] = lat;
 				value[`${prefix}_longitude`] = lng;
+			}
+			// The airport field is labeled "Pickup/Dropoff Address" in the UI, but the
+			// reservation stores that terminal/airport line on pickup_address / dropoff_address.
+			// The form has no pickup_address control, so without this an airport-to-airport
+			// reaffiliate submits an empty address and drops the selected terminal.
+			const terminalLine = this.getAirportLegDisplay(prefix as 'pickup' | 'dropoff' | 'return_pickup' | 'return_dropoff');
+			if (terminalLine) {
+				value[`${prefix}_address`] = terminalLine;
 			}
 		});
 
@@ -11562,13 +11639,21 @@ export class BookingComponent implements OnInit, OnDestroy {
 					}
 				}
 
-				this.SetFormValue('pickup_airport_option', this.getAirportDisplayValue(this.BigData.airportsData.find((item: any) => item.id == this.Form.pickup_airport.value)));
+				this.SetFormValue('pickup_airport_option', this.getPrefillAirportLine('pickup', this.Form.pickup_airport.value, editing_data.pickup_address));
+				this.SetFormValue('pickup_airport_name', this.getPrefillAirportLine('pickup', this.Form.pickup_airport.value, editing_data.pickup_address));
 				this.SetFormValue('pickup_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.pickup_airline.value));
-				this.SetFormValue('dropoff_airport_option', this.getAirportDisplayValue(this.BigData.airportsData.find((item: any) => item.id == this.Form.dropoff_airport.value)));
+				this.SetFormValue('dropoff_airport_option', this.getPrefillAirportLine('dropoff', this.Form.dropoff_airport.value, editing_data.dropoff_address));
+				this.SetFormValue('dropoff_airport_name', this.getPrefillAirportLine('dropoff', this.Form.dropoff_airport.value, editing_data.dropoff_address));
 				this.SetFormValue('dropoff_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.dropoff_airline.value));
-				this.SetFormValue('return_pickup_airport_option', this.getAirportDisplayValue(this.BigData.airportsData.find((item: any) => item.id == this.Form.return_pickup_airport.value)));
+				const returnPickupAirportLine = editing_data.return_pickup_address
+					|| (this.Form.return_pickup_airport.value == this.Form.dropoff_airport.value ? editing_data.dropoff_address : '');
+				const returnDropoffAirportLine = editing_data.return_dropoff_address
+					|| (this.Form.return_dropoff_airport.value == this.Form.pickup_airport.value ? editing_data.pickup_address : '');
+				this.SetFormValue('return_pickup_airport_option', this.getPrefillAirportLine('return_pickup', this.Form.return_pickup_airport.value, returnPickupAirportLine));
+				this.SetFormValue('return_pickup_airport_name', this.getPrefillAirportLine('return_pickup', this.Form.return_pickup_airport.value, returnPickupAirportLine));
 				this.SetFormValue('return_pickup_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.return_pickup_airline.value));
-				this.SetFormValue('return_dropoff_airport_option', this.getAirportDisplayValue(this.BigData.airportsData.find((item: any) => item.id == this.Form.return_dropoff_airport.value)));
+				this.SetFormValue('return_dropoff_airport_option', this.getPrefillAirportLine('return_dropoff', this.Form.return_dropoff_airport.value, returnDropoffAirportLine));
+				this.SetFormValue('return_dropoff_airport_name', this.getPrefillAirportLine('return_dropoff', this.Form.return_dropoff_airport.value, returnDropoffAirportLine));
 				this.SetFormValue('return_dropoff_airline_option', this.BigData.airlinesData.find((item: any) => item.id == this.Form.return_dropoff_airline.value));
 
 				if (editing_data.driver_image) {
@@ -11763,20 +11848,40 @@ export class BookingComponent implements OnInit, OnDestroy {
 			formatted_address: QB?.return_dropoff_airport_name || QB?.other_details?.return_dropoff_airport_name
 		}, QB?.return_dropoff_airport_lat, QB?.return_dropoff_airport_long);
 
+		// On an airport leg, QB.*_address holds the saved terminal line (quote/copy copies the
+		// reservation's pickup_address / dropoff_address), while *_airport_name is only the
+		// plain catalog airport name. Prefer the terminal line so reaffiliate keeps it.
+		const returnPickupType = QB?.return_pickup_type || QB?.dropoff_type;
+		const returnDropoffType = QB?.return_dropoff_type || QB?.pickup_type;
+		const qbPickupAirportLine = QB?.pickup_type == 'airport'
+			? this.pickAirportDisplayLine(QB?.other_details?.pickup_airport_name, QB?.pickup_airport_name, QB?.pickup_address)
+			: QB?.other_details?.pickup_airport_name;
+		const qbDropoffAirportLine = QB?.dropoff_type == 'airport'
+			? this.pickAirportDisplayLine(QB?.other_details?.dropoff_airport_name, QB?.dropoff_airport_name, QB?.dropoff_address)
+			: QB?.other_details?.dropoff_airport_name;
+		const qbReturnPickupAirportName = QB?.return_pickup_airport_name || QB?.other_details?.return_pickup_airport_name;
+		const qbReturnPickupAirportLine = returnPickupType == 'airport'
+			? this.pickAirportDisplayLine(qbReturnPickupAirportName, QB?.return_pickup_address, QB?.dropoff_type == 'airport' ? qbDropoffAirportLine : '')
+			: qbReturnPickupAirportName;
+		const qbReturnDropoffAirportName = QB?.return_dropoff_airport_name || QB?.other_details?.return_dropoff_airport_name;
+		const qbReturnDropoffAirportLine = returnDropoffType == 'airport'
+			? this.pickAirportDisplayLine(qbReturnDropoffAirportName, QB?.return_dropoff_address, QB?.pickup_type == 'airport' ? qbPickupAirportLine : '')
+			: qbReturnDropoffAirportName;
+
 		this.SetFormValue('pickup_date', moment(QB?.pickup_date).format('YYYY-MM-DD'))
 		this.SetFormValue('pickup', QB?.pickup_address)
 		this.SetFormValue('pickup_latitude', QB?.pickup_address_lat)
 		this.SetFormValue('pickup_longitude', QB?.pickup_address_long)
-		this.SetFormValue('pickup_airport_option', QB?.other_details?.pickup_airport_name)
-		this.SetFormValue('pickup_airport_name', QB?.other_details?.pickup_airport_name)
+		this.SetFormValue('pickup_airport_option', qbPickupAirportLine)
+		this.SetFormValue('pickup_airport_name', qbPickupAirportLine)
 		this.SetFormValue('pickup_airport_latitude', QB?.pickup_airport_lat)
 		this.SetFormValue('pickup_airport_longitude', QB?.pickup_airport_long)
 		this.SetFormValue('pickup_airport', matchedPickupAirport?.id ?? QB?.pickup_airport)
 		this.SetFormValue('dropoff', QB?.dropoff_address)
 		this.SetFormValue('dropoff_latitude', QB?.dropoff_address_lat)
 		this.SetFormValue('dropoff_longitude', QB?.dropoff_address_long)
-		this.SetFormValue('dropoff_airport_option', QB?.other_details?.dropoff_airport_name)
-		this.SetFormValue('dropoff_airport_name', QB?.other_details?.dropoff_airport_name)
+		this.SetFormValue('dropoff_airport_option', qbDropoffAirportLine)
+		this.SetFormValue('dropoff_airport_name', qbDropoffAirportLine)
 		this.SetFormValue('dropoff_airport_latitude', QB?.dropoff_airport_lat)
 		this.SetFormValue('dropoff_airport_longitude', QB?.dropoff_airport_long)
 		this.SetFormValue('dropoff_airport', matchedDropoffAirport?.id ?? QB?.dropoff_airport)
@@ -11788,8 +11893,8 @@ export class BookingComponent implements OnInit, OnDestroy {
 		this.SetFormValue('return_pickup', QB?.return_pickup_address)
 		this.SetFormValue('return_pickup_latitude', QB?.return_pickup_address_lat)
 		this.SetFormValue('return_pickup_longitude', QB?.return_pickup_address_long)
-		this.SetFormValue('return_pickup_airport_option', QB?.return_pickup_airport_name || QB?.other_details?.return_pickup_airport_name)
-		this.SetFormValue('return_pickup_airport_name', QB?.return_pickup_airport_name || QB?.other_details?.return_pickup_airport_name)
+		this.SetFormValue('return_pickup_airport_option', qbReturnPickupAirportLine)
+		this.SetFormValue('return_pickup_airport_name', qbReturnPickupAirportLine)
 		this.SetFormValue('return_pickup_airport_latitude', QB?.return_pickup_airport_lat)
 		this.SetFormValue('return_pickup_airport_longitude', QB?.return_pickup_airport_long)
 		this.SetFormValue('return_pickup_airport', matchedReturnPickupAirport?.id ?? QB?.return_pickup_airport)
@@ -11798,8 +11903,8 @@ export class BookingComponent implements OnInit, OnDestroy {
 		this.SetFormValue('return_dropoff', QB?.return_dropoff_address)
 		this.SetFormValue('return_dropoff_latitude', QB?.return_dropoff_address_lat)
 		this.SetFormValue('return_dropoff_longitude', QB?.return_dropoff_address_long)
-		this.SetFormValue('return_dropoff_airport_option', QB?.return_dropoff_airport_name || QB?.other_details?.return_dropoff_airport_name)
-		this.SetFormValue('return_dropoff_airport_name', QB?.return_dropoff_airport_name || QB?.other_details?.return_dropoff_airport_name)
+		this.SetFormValue('return_dropoff_airport_option', qbReturnDropoffAirportLine)
+		this.SetFormValue('return_dropoff_airport_name', qbReturnDropoffAirportLine)
 		this.SetFormValue('return_dropoff_airport_latitude', QB?.return_dropoff_airport_lat)
 		this.SetFormValue('return_dropoff_airport_longitude', QB?.return_dropoff_airport_long)
 		this.SetFormValue('return_dropoff_airport', matchedReturnDropoffAirport?.id ?? QB?.return_dropoff_airport)

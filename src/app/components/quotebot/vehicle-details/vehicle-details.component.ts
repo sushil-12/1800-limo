@@ -425,6 +425,29 @@ export class VehicleDetailsComponent implements OnInit {
 		return text.replace(/(_|-)/g, ' ')
 	}
 
+	/**
+	 * Airport line to show for an airport leg. *_airport_name is only the catalog airport
+	 * name; on reaffiliate, quote/copy puts the saved terminal line (e.g. "... Terminal 3")
+	 * in *_address, so prefer whichever candidate names a terminal/concourse.
+	 */
+	getAirportDisplay(leg: 'pickup' | 'dropoff' | 'return_pickup' | 'return_dropoff'): string {
+		const qb: any = this.quotebot_form || {};
+		const candidates: any[] = [
+			qb[`${leg}_airport_name`],
+			qb.other_details?.[`${leg}_airport_name`],
+			qb[`${leg}_address`],
+		];
+		// A round trip's return leg reuses the outbound airports - reuse their terminal line too.
+		if (leg == 'return_pickup' && qb.return_pickup_airport && qb.return_pickup_airport == qb.dropoff_airport) {
+			candidates.push(qb.dropoff_address);
+		}
+		if (leg == 'return_dropoff' && qb.return_dropoff_airport && qb.return_dropoff_airport == qb.pickup_airport) {
+			candidates.push(qb.pickup_address);
+		}
+		const lines = candidates.map((c) => String(c || '').trim()).filter(Boolean);
+		return lines.find((line) => /\b(terminal|concourse)\b/i.test(line)) || lines[0] || '';
+	}
+
 	selectPrice() {
 		$('input[type="checkbox"].custom-control-input').on('change', function () {
 			$('input[type="checkbox"].custom-control-input').not(this).prop('checked', false)

@@ -57,6 +57,7 @@ import { CountriesComponent } from './components/website/countries/countries.com
 import { PublicInvoiceSummaryComponent } from './components/public/public-invoice-summary/public-invoice-summary.component';
 import { StatesTestComponent } from './components/public/states-test/states-test.component';
 import { AppLinkFallbackComponent } from './components/public/app-link-fallback/app-link-fallback.component';
+import { RegisterWithUsComponent } from './components/public/register-with-us/register-with-us.component';
 
 
 /**
@@ -277,11 +278,13 @@ const routes: Routes = [
 		path: 'otp',
 		component: OtpComponent
 	},
-	// asked once after a new affiliate verifies the OTP, before step 0
+	// Standalone multi-step driver registration (no website header/footer)
 	{
-		path: 'affiliate-type',
-		component: AffiliateTypeComponent,
-		canActivate: [AffiliateGuard]
+		path: 'registerwithus',
+		component: RegisterWithUsComponent,
+		data: {
+			title: 'Register With Us'
+		}
 	},
 	{
 		path: 'quotebot',

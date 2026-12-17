@@ -685,6 +685,44 @@ $panel-w: 460px;
 	}
 }
 
+// Admin rows: SMS / Call / Email icon buttons instead of "Get a quote".
+.lm-row-actions {
+	flex: 0 0 auto;
+	display: flex;
+	gap: 4px;
+}
+
+.lm-row-action {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 32px;
+	height: 32px;
+	padding: 0;
+	border: 1px solid $orange;
+	border-radius: 50%;
+	background: #fff;
+	color: $orange-text;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color 0.15s ease, color 0.15s ease;
+
+	&:hover,
+	&:focus-visible {
+		background: $orange;
+		color: #fff;
+		text-decoration: none;
+	}
+}
+
+// Admin page: the map is the whole page, so give it the viewport instead of a homepage band.
+@media (min-width: $desktop) {
+	.lm-section.is-admin .lm-stage {
+		height: calc(100vh - 200px);
+		min-height: 560px;
+	}
+}
+
 // ---------- Buttons ----------
 
 .lm-actions {

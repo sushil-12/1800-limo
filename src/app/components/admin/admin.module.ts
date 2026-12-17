@@ -122,6 +122,7 @@ import { ReportsAdminUsersComponent } from './reports-admin-users/reports-admin-
 import { LooseAffiliateVehiclesComponent } from './loose-affiliate-vehicles/loose-affiliate-vehicles.component';
 import { GoogleMapsModule } from '@angular/google-maps';
 import { BookingPreviewModule } from '../affiliate/booking-preview/booking-preview.module';
+import { HomeAffiliateMapModule } from '../website/home/home-affiliate-map/home-affiliate-map.module';
 import { CcoAccountsComponent } from './cco-accounts/cco-accounts.component';
 import { NgxDaterangepickerMd } from 'ngx-daterangepicker-material';
 import { QuillModule } from 'ngx-quill';
@@ -249,6 +250,7 @@ import { QuillModule } from 'ngx-quill';
 		DragDropModule,
 		NgxChartsModule,
 		BookingPreviewModule,
+		HomeAffiliateMapModule,
 		NgxDaterangepickerMd.forRoot({
 			separator: ' - ',
 			applyLabel: 'Okay',

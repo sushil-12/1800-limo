@@ -7,7 +7,7 @@
 				<span aria-hidden="true" class="bi bi-x-circle"></span>
 			</button>
 
-			<div class="modal-body">
+			<div class="modal-body" #previewScroll (scroll)="onPreviewScroll()">
 				<div class="rcpt" [class.rcpt--headless]="previewMode === 'create'" *ngIf="bookingPreview"
 					#receiptContent>
 
@@ -452,6 +452,13 @@
 					
 				</div>
 			</div>
+
+			<!-- ── Scroll arrow: two steps to the bottom, two steps back to the top ── -->
+			<button type="button" class="bp-scroll-fab" *ngIf="bookingPreview && canScrollPreview"
+				[class.bp-scroll-fab--raised]="previewMode !== 'view'" (click)="stepScroll()"
+				[attr.aria-label]="scrollArrow === 'down' ? 'Scroll down' : 'Scroll up'">
+				<i class="bi" [ngClass]="scrollArrow === 'down' ? 'bi-arrow-down' : 'bi-arrow-up'"></i>
+			</button>
 
 			<!-- Form-driven previews can commit the booking straight from here -->
 			<div class="rcpt-form-footer" *ngIf="previewMode !== 'view'">

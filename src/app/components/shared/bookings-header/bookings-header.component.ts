@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, ViewEncapsulation } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, Input, Output, ViewChild, ViewEncapsulation } from '@angular/core';
 
 export interface BookingFilterOption {
 	label: string;
@@ -29,7 +29,7 @@ export interface BookingTabCounts {
 	// Projected buttons and fields use the bh-* classes defined here.
 	encapsulation: ViewEncapsulation.None,
 })
-export class BookingsHeaderComponent {
+export class BookingsHeaderComponent implements AfterViewInit {
 	@Input() title: string = 'Bookings';
 	@Input() subtitle: string = 'Manage and track all bookings in one place';
 	@Input() searchText: string = '';
@@ -41,6 +41,10 @@ export class BookingsHeaderComponent {
 	@Input() filterOptions: BookingFilterOption[] | null = null;
 	@Input() filterValue: any = null;
 	@Input() filterAllLabel: string = 'All Statuses';
+	/** Put the cursor in the search box when the page opens. */
+	@Input() autoFocusSearch: boolean = false;
+
+	@ViewChild('searchBox') searchBox?: ElementRef<HTMLInputElement>;
 
 	/** Every keystroke; the page debounces it. */
 	@Output() searchInput = new EventEmitter<string>();
@@ -51,6 +55,22 @@ export class BookingsHeaderComponent {
 	@Output() filterChange = new EventEmitter<any>();
 
 	filtersOpen: boolean = false;
+
+	ngAfterViewInit(): void {
+		this.focusSearchIfEnabled();
+	}
+
+	selectTab(key: string): void {
+		this.tabChange.emit(key);
+		this.focusSearchIfEnabled();
+	}
+
+	private focusSearchIfEnabled(): void {
+		if (this.autoFocusSearch) {
+			// Next tick, so focusing does not change the view while it is being checked.
+			setTimeout(() => this.searchBox?.nativeElement.focus());
+		}
+	}
 
 	readonly tabs = [
 		{ key: 'upcoming', label: 'Upcoming' },

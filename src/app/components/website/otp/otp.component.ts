@@ -40,6 +40,8 @@ export class OtpComponent implements OnInit, OnDestroy {
 	// set when the login started from a driver invite link
 	private inviteSession: DriverInviteSession | null = getDriverInviteSession();
 	public backLink: any[] = this.inviteSession ? ['/login', 'driver', this.inviteSession.inviteToken] : ['/login'];
+	// the number the code went to, saved by the login page (empty if the page was opened directly)
+	public sentTo: string = sessionStorage.getItem('otp_phone') || '';
 	constructor(
 		private formBuilder: FormBuilder,
 		private router: Router,
@@ -167,6 +169,12 @@ export class OtpComponent implements OnInit, OnDestroy {
 			this.resendOtpVisible = true;
 		}
 	}
+	/** "0:09" style label for the resend timer. */
+	get resendCountdown(): string {
+		const seconds = Math.max(0, this.secondsToDday || 0);
+		return `0:${seconds < 10 ? '0' : ''}${seconds}`;
+	}
+
 	onOtpChange(value) {
 		this.otpForm.get('otp').setValue(value)
 		this.otpForm.updateValueAndValidity()
@@ -357,7 +365,10 @@ export class OtpComponent implements OnInit, OnDestroy {
 								}
 							}
 							default: {
-								this.router.navigateByUrl('/affiliate');
+								// A new affiliate (no step done, no type yet) is asked
+								// "What kind of affiliate are you?" before step 0.
+								const hasAffiliateType = !!this.response.data.user?.affiliate_type;
+								this.router.navigateByUrl(hasAffiliateType ? '/affiliate' : '/affiliate-type');
 								break;
 							}
 						}

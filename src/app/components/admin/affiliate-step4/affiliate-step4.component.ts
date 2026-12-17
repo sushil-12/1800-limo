@@ -49,6 +49,7 @@ export class AffiliateStep4Component implements OnInit, OnDestroy {
 	public expandedDriverId: number | null = null;
 	public driverVehicles: { [driverId: number]: { loading: boolean; error: string; vehicles: any[] } } = {};
 	private driverVehiclesRequest: Subscription;
+	private cssColorCache = new Map<string, boolean>();
 	public amenityList: string[] = [];
 
 	constructor(
@@ -134,6 +135,25 @@ export class AffiliateStep4Component implements OnInit, OnDestroy {
 	showAmenities(amenities: string[]) {
 		this.amenityList = amenities || [];
 		$('#driverAmenityListModal').modal('show');
+	}
+
+	// Vehicle edit form; unassigning a driver is done there by clearing the driver.
+	editVehicle(vehicleId: number) {
+		this.router.navigate(['/admin/affiliate/step5/edit-vehicle'], { queryParams: { vehicleId } });
+	}
+
+	// "2022 Cadillac Escalade", falling back to the vehicle type.
+	vehicleTitle(vehicle: any): string {
+		const title = [vehicle?.year, vehicle?.make, vehicle?.model].filter(Boolean).join(' ');
+		return title || vehicle?.vehicleType || 'Vehicle';
+	}
+
+	// Colour names like "Pearl White" are not CSS colours, so no dot is drawn for them.
+	isCssColor(color: string): boolean {
+		if (!this.cssColorCache.has(color)) {
+			this.cssColorCache.set(color, typeof CSS !== 'undefined' && CSS.supports('color', color));
+		}
+		return this.cssColorCache.get(color);
 	}
 
 	ngOnDestroy(): void {

@@ -278,6 +278,10 @@ const routes: Routes = [
 		path: 'otp',
 		component: OtpComponent
 	},
+	{
+		path: 'affiliate-type',
+		component: AffiliateTypeComponent,
+	},
 	// Standalone multi-step driver registration (no website header/footer)
 	{
 		path: 'registerwithus',

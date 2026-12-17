@@ -53,7 +53,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	readonly roleCards = [
 		{ role: 'individual', title: 'Individual', sub: 'Book rides for yourself' },
 		{ role: 'driver', title: 'Fleet or driver', sub: 'Manage vehicles and drivers' },
-		{ role: 'travel_agent', title: 'Travel agent', sub: 'Book rides for your clients' },
+		{ role: 'travel_agent', title: 'Travel Advisor', sub: 'Book rides for your clients' },
 	];
 
 	private readonly parentRole: { [role: string]: string } = {
@@ -374,7 +374,7 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	get subRoleToggle(): { role: string; label: string; hint: string; icon: string } | null {
 		switch (this.Role) {
 			case 'travel_agent':
-				return { role: 'sub_travel_agent', label: 'Sign in as Sub Agent', hint: 'Booking under a main agency? Use this.', icon: 'bi-people' };
+				return { role: 'sub_travel_agent', label: 'Sign in as Sub Advisor', hint: 'Booking under a main agency? Use this.', icon: 'bi-people' };
 			case 'sub_travel_agent':
 				return { role: 'travel_agent', label: 'Sign in as Travel Agent', hint: 'Not under a main agency? Use this.', icon: 'bi-person' };
 			case 'driver':

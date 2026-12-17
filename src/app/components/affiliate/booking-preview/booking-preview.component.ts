@@ -25,6 +25,11 @@ export class BookingPreviewComponent implements OnInit {
   @ViewChild(GoogleMap, { static: false }) map!: GoogleMap;
   @ViewChild('specialInstructionBox') specialInstructionBox!: ElementRef;
   @ViewChild('receiptContent') receiptContent!: ElementRef;
+  @ViewChild('previewScroll') previewScroll?: ElementRef<HTMLElement>;
+
+  /** Floating scroll arrow: which way it points, and whether the body scrolls at all. */
+  scrollArrow: 'up' | 'down' = 'down';
+  canScrollPreview = false;
 
   isScrollable = false;
 
@@ -457,6 +462,37 @@ export class BookingPreviewComponent implements OnInit {
 
   ngAfterViewInit(): void {
     this.checkScrollable();
+
+    // Reset the scroll arrow each time the preview opens
+    $('#previewBookingOnID').on('shown.bs.modal', () => {
+      this.scrollArrow = 'down';
+      this.onPreviewScroll();
+    });
+  }
+
+  /** Keep the arrow in sync: point up once the bottom is reached, down once back at the top. */
+  onPreviewScroll(): void {
+    const el = this.previewScroll?.nativeElement;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    this.canScrollPreview = max > 40;
+    if (el.scrollTop >= max - 4) {
+      this.scrollArrow = 'up';
+    } else if (el.scrollTop <= 4) {
+      this.scrollArrow = 'down';
+    }
+  }
+
+  /** Scroll in two steps: top → middle → bottom, and bottom → middle → top. */
+  stepScroll(): void {
+    const el = this.previewScroll?.nativeElement;
+    if (!el) return;
+    const max = el.scrollHeight - el.clientHeight;
+    const middle = max / 2;
+    const target = this.scrollArrow === 'down'
+      ? (el.scrollTop < middle - 4 ? middle : max)
+      : (el.scrollTop > middle + 4 ? middle : 0);
+    el.scrollTo({ top: target, behavior: 'smooth' });
   }
 
   ngAfterViewChecked(): void {

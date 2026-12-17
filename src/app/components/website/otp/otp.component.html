@@ -1,86 +1,174 @@
-<div class="auth-page">
-   <div class="auth-layout">
+<div class="lg-page">
 
-      <!-- ================= HERO ================= -->
-      <header class="auth-hero">
-         <span class="auth-hero__eyebrow">Almost there</span>
-         <h1 class="auth-hero__title">Verify your number</h1>
-         <span class="auth-hero__bar"></span>
-      </header>
+	<!-- ================= MOBILE TOP BAR ================= -->
+	<div class="lg-mobilebar">
+		<a class="lg-btn-back" [routerLink]="backLink" aria-label="Back to sign in">
+			<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+				stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M19 12H5"></path>
+				<path d="m11 18-6-6 6-6"></path>
+			</svg>
+			Back
+		</a>
+		<a routerLink="/" class="lg-bar-logo">
+			<img src="assets/images/limo-home-new-black-logo.png" alt="1-800-LIMO.COM home" width="1385" height="300" />
+		</a>
+		<a routerLink="/contact-us" class="lg-help">Help</a>
+	</div>
 
-      <main class="auth-main">
-         <p class="auth-lead">We sent a 6-digit code by SMS to your cell phone.</p>
+	<div class="lg-body">
 
-         <form class="auth-card otp-card" [formGroup]="otpForm" novalidate>
-            <div class="otp-card__head">
-               <div>
-                  <h2 class="auth-title">Enter your code</h2>
-                  <p class="auth-sub">Type the 6-digit code from the SMS.</p>
-               </div>
-               <a class="auth-icon-btn" [routerLink]="backLink" aria-label="Back to sign in" title="Back to sign in">
-                  <i class="bi bi-chevron-left"></i>
-               </a>
-            </div>
+		<!-- ================= BRAND PANEL (desktop) ================= -->
+		<aside class="lg-aside">
+			<a [routerLink]="backLink" class="lg-btn-back lg-btn-back--aside">
+				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+					stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="M19 12H5"></path>
+					<path d="m11 18-6-6 6-6"></path>
+				</svg>
+				Back to sign in
+			</a>
+			<a routerLink="/" class="lg-brand">
+				<img src="assets/images/limo-home-new-logo.png" alt="1-800-LIMO.COM home" width="1393" height="300" />
+			</a>
+			<div class="lg-aside__intro">
+				<p class="lg-aside__eyebrow">Almost there</p>
+				<h2 class="lg-aside__title">One last step to sign in.</h2>
+			</div>
+			<ul class="lg-points">
+				<li>
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M20 6 9 17l-5-5"></path>
+					</svg>
+					<span>Look for a text message with a 6-digit code</span>
+				</li>
+				<li>
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M20 6 9 17l-5-5"></path>
+					</svg>
+					<span>No text yet? You can ask for a new code in a few seconds</span>
+				</li>
+				<li>
+					<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M20 6 9 17l-5-5"></path>
+					</svg>
+					<span>Sign in with your phone — no password to remember</span>
+				</li>
+			</ul>
+		</aside>
 
-            <mat-progress-bar class="my-color auth-progress" mode="indeterminate"
-               *ngIf="showProgressBar"></mat-progress-bar>
+		<main class="lg-main">
+			<div class="lg-column">
+				<a class="lg-btn-back lg-btn-back--column" [routerLink]="backLink">
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+						stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M19 12H5"></path>
+						<path d="m11 18-6-6 6-6"></path>
+					</svg>
+					Back to sign in
+				</a>
 
-            <div class="otp-boxes">
-               <ng-otp-input #otpInput id="otpInput" appAutoDetectOtp
-                  [config]="{length:6,allowNumbersOnly:true,disableAutoFocus:false}"
-                  (onInputChange)="onOtpChange($event)"></ng-otp-input>
-            </div>
+				<div class="lg-heading">
+					<span class="otp-icon" aria-hidden="true">
+						<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+							stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M20 6 9 17l-5-5"></path>
+						</svg>
+					</span>
+					<h1 class="lg-title">Check your phone</h1>
+					<p class="lg-sub">
+						We sent a 6-digit code to
+						<strong class="otp-number" *ngIf="sentTo; else yourPhone">{{ sentTo }}</strong>
+						<ng-template #yourPhone>your cell phone</ng-template>.
+					</p>
+					<a class="otp-change" [routerLink]="backLink">Use a different number</a>
+				</div>
 
-            <div class="field-error text-center" aria-live="polite">
-               <ng-container *ngIf="submitted && f.otp.errors">
-                  <div *ngIf="f.otp.errors.required">The OTP is required</div>
-                  <div *ngIf="f.otp.errors.pattern; else otpLengthError">The OTP is not valid</div>
-                  <ng-template #otpLengthError>
-                     <div *ngIf="f.otp.errors.minlength">OTP should contain at least 6 characters</div>
-                     <div *ngIf="f.otp.errors.maxlength">OTP should contain maximum of 6 characters</div>
-                  </ng-template>
-               </ng-container>
-            </div>
+				<form class="lg-card lg-card--flat-mobile" [formGroup]="otpForm" novalidate>
+					<mat-progress-bar class="my-color lg-progress" mode="indeterminate"
+						*ngIf="showProgressBar"></mat-progress-bar>
 
-            <button type="submit" class="btn-cta" (click)="otpCheck()" [disabled]="disableSubmit">
-               Verify <i class="bi bi-arrow-right"></i>
-            </button>
+					<div class="otp-field">
+						<p id="otp-label" class="field-label">Enter your code</p>
+						<div class="otp-boxes" role="group" aria-labelledby="otp-label">
+							<ng-otp-input #otpInput id="otpInput" appAutoDetectOtp
+								[config]="{length:6,allowNumbersOnly:true,disableAutoFocus:false}"
+								(onInputChange)="onOtpChange($event)"></ng-otp-input>
+						</div>
+						<div class="field-error" [class.is-visible]="submitted && f.otp.errors" aria-live="polite">
+							<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+								stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<circle cx="12" cy="12" r="10"></circle>
+								<path d="M12 8v4"></path>
+								<path d="M12 16h.01"></path>
+							</svg>
+							<div *ngIf="submitted && f.otp.errors">
+								<div *ngIf="f.otp.errors.required">The OTP is required</div>
+								<div *ngIf="f.otp.errors.pattern; else otpLengthError">The OTP is not valid</div>
+								<ng-template #otpLengthError>
+									<div *ngIf="f.otp.errors.minlength">OTP should contain at least 6 characters</div>
+									<div *ngIf="f.otp.errors.maxlength">OTP should contain maximum of 6 characters</div>
+								</ng-template>
+							</div>
+						</div>
+					</div>
 
-            <div class="otp-resend">
-               <span *ngIf="secondsToDday > 0 && !resendOtpVisible">
-                  Didn't get it? Resend in <strong>{{ resendCountdown }}</strong>
-               </span>
-               <ng-container *ngIf="resendOtpVisible">
-                  Didn't get it?
-                  <button type="button" class="btn-link" (click)="resendOtp()" [disabled]="disableSubmit">Resend
-                     code</button>
-               </ng-container>
-            </div>
-         </form>
+					<button type="submit" class="lg-btn-cta" (click)="otpCheck()" [disabled]="disableSubmit">
+						Verify
+						<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+							stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M5 12h14"></path>
+							<path d="m13 6 6 6-6 6"></path>
+						</svg>
+					</button>
 
-         <p class="auth-tos">
-            By continuing you accept our
-            <a routerLink="/client-terms-condition" target="_blank">Terms of Service</a> and
-            <a routerLink="/privacy-policy" target="_blank">Privacy Policy</a>.
-            An SMS may be sent. Message &amp; data rates may apply.
-         </p>
-      </main>
-   </div>
+					<div class="otp-resend" aria-live="polite">
+						<span *ngIf="secondsToDday > 0 && !resendOtpVisible">
+							Didn't get it? You can resend in <strong>{{ resendCountdown }}</strong>
+						</span>
+						<ng-container *ngIf="resendOtpVisible">
+							Didn't get it?
+							<button type="button" class="lg-btn-link" (click)="resendOtp()"
+								[disabled]="disableSubmit">Resend code</button>
+						</ng-container>
+					</div>
+				</form>
+
+				<div class="lg-legal">
+					<p>
+						By continuing, you agree to our
+						<a routerLink="/client-terms-condition" target="_blank">Terms of Service</a> and
+						<a routerLink="/privacy-policy" target="_blank">Privacy Policy</a>.
+						Message and data rates may apply.
+					</p>
+					<p class="lg-desktop-only">Need help signing in? <a routerLink="/contact-us">Contact support</a></p>
+				</div>
+			</div>
+		</main>
+	</div>
 </div>
 
 <!-- Resend confirmation -->
-<div class="modal fade" id="resendOtpModal" tabindex="-1" role="dialog" aria-labelledby="resendOtpModal"
-   aria-hidden="true">
-   <div class="modal-dialog modal-dialog-centered" role="document">
-      <div class="modal-content">
-         <div class="modal-body">
-            <h3 class="text-center">
-               OTP resend Successfully.
-            </h3>
-         </div>
-         <div class="modal-footer">
-            <button type="button" class="custom-btn button2" data-dismiss="modal">Close</button>
-         </div>
-      </div>
-   </div>
+<div class="modal fade" id="resendOtpModal" tabindex="-1" role="dialog" aria-labelledby="resendOtpTitle"
+	aria-hidden="true">
+	<div class="modal-dialog modal-dialog-centered" role="document">
+		<div class="modal-content resend-modal">
+			<div class="modal-body">
+				<span class="otp-icon" aria-hidden="true">
+					<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+						stroke-linecap="round" stroke-linejoin="round">
+						<path d="M20 6 9 17l-5-5"></path>
+					</svg>
+				</span>
+				<h3 id="resendOtpTitle">New code sent</h3>
+				<p>Check your text messages for the new 6-digit code.</p>
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="lg-btn-cta lg-btn-cta--sm" data-dismiss="modal">OK</button>
+			</div>
+		</div>
+	</div>
 </div>

@@ -172,6 +172,11 @@ export class AffiliateStep4Component implements OnInit, OnDestroy {
 				})
 			).subscribe(result => {
 				this.spinner.hide();
+				// Keep the row colour in step with the new status
+				const driver = this.driverList?.find(d => d.id === this.storeId);
+				if (driver) {
+					driver.status = accountStatus == 'enable';
+				}
 			});
 		if (accountStatus == 'enable') {
 			$('#Continue_' + this.storeId).addClass('checkedContinueLabel');

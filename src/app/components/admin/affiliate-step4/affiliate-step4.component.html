@@ -47,7 +47,8 @@
 					<tbody>
 						<ng-container *ngIf="driverList">
 							<ng-container *ngFor="let driver of driverList">
-							<tr role="row" class="odd" [class.driver-row--expanded]="expandedDriverId === driver.id">
+							<tr role="row" class="odd" [class.driver-row--expanded]="expandedDriverId === driver.id"
+									[class.driver-row--suspended]="!driver.status">
 								<td class="tableWidth">
 									<button type="button" class="row-text-btn" (click)="clickEditDriver(driver.id)" tabindex="1">
 										<i class="fa fa-pencil" aria-hidden="true"></i>
@@ -56,7 +57,11 @@
 								</td>
 								<td><img class="rounded-circle" src="{{driver.DriverImage.image}}"></td>
 								<td class="vehicleFontDesign">{{driver.FirstName+' '+(driver?.MiddleName||'')+'
-									'+driver.LastName}}</td>
+									'+driver.LastName}}
+									<span class="driver-suspended-badge" *ngIf="!driver.status">
+										<i class="fa fa-ban" aria-hidden="true"></i> Suspended
+									</span>
+								</td>
 								<td class="pointer vehicleFontDesign"><a
 										href="tel:{{driver.CellIsd+' '+driver.CellNumber}}"
 										tabindex="-1">{{driver.CellIsd+' '+driver.CellNumber}}</a></td>
@@ -91,6 +96,7 @@
 												tabindex="1"> <span>Active</span>
 											</a>
 											<a class="status-btn btn-suspend btn-shadow" id="Suspend_{{driver.id}}"
+												*ngIf="driver.status"
 												[ngClass]="!driver.status ? 'checkedSuspendLabel' : ''"
 												data-toggle="modal" data-target="#suspendModal"
 												(click)="driverAccountStatus(driver.id, 'suspend')" role="button"

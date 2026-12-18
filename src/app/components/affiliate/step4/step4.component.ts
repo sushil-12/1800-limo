@@ -117,6 +117,11 @@ export class Step4Component implements OnInit, OnDestroy {
 				})
 			).subscribe(result => {
 				this.stateManagementService.setprogressBar(false);
+				// Keep the row colour, badge and buttons in step with the new status
+				const driver = this.driverList?.find(d => d.id === this.storeId);
+				if (driver) {
+					driver.status = accountStatus == 'enable';
+				}
 				if (accountStatus == 'enable') {
 					$('#Continue_' + this.storeId).addClass('checkedContinueLabel');
 					$('#Suspend_' + this.storeId).removeClass('checkedSuspendLabel');

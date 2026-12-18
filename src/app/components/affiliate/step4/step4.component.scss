@@ -152,6 +152,45 @@
 	background-color: #fff4e8 !important;
 }
 
+/* "Suspended" pill shown after a suspended driver's name. */
+.driver-suspended-badge {
+	display       : inline-flex;
+	align-items   : center;
+	gap           : 4px;
+	margin-left   : 6px;
+	padding       : 2px 8px;
+	border        : 1px solid #fecdd3;
+	border-radius : 999px;
+	background    : #ffe4e6;
+	color         : #be123c;
+	font-size     : 11px;
+	font-weight   : 600;
+	font-style    : normal;
+	line-height   : 1.4;
+	white-space   : nowrap;
+	vertical-align: middle;
+}
+
+/* Driver whose account is suspended (status false in the drivers API).
+   A soft rose tint with a deeper rose stripe on the left marks the row
+   without shouting; the photo is faded to read as "inactive". */
+.table tbody tr.driver-row--suspended {
+	background-color: #fff1f2 !important;
+
+	> td:first-child {
+		box-shadow: inset 4px 0 0 #e11d48;
+	}
+
+	> td {
+		border-top-color: #ffe4e6;
+	}
+
+	img.rounded-circle {
+		filter : grayscale(60%);
+		opacity: .75;
+	}
+}
+
 .driver-row--expanded > td {
 	border-bottom: 0 !important;
 

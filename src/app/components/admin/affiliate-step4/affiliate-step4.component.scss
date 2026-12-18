@@ -4,7 +4,7 @@
 	align-items  : center;
 	gap          : 0.4rem;
 	padding      : 0.4rem 0.85rem;
-	border       : 1px solid var(--orange-color);
+	border       : 1px solid #d97316;
 	border-radius: 2rem;
 	background   : var(--orange-color);
 	color        : #fff;
@@ -12,7 +12,8 @@
 	font-weight  : 600;
 	white-space  : nowrap;
 	cursor       : pointer;
-	transition   : background-color 0.15s ease, border-color 0.15s ease;
+	box-shadow   : 0 2px 5px rgba(217, 115, 22, .35), inset 0 -2px 0 rgba(0, 0, 0, .1);
+	transition   : background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
 	i {
 		cursor: inherit;
@@ -20,7 +21,14 @@
 
 	&:hover {
 		background  : #d97316;
-		border-color: #d97316;
+		border-color: #b85f12;
+		box-shadow  : 0 4px 10px rgba(217, 115, 22, .4), inset 0 -2px 0 rgba(0, 0, 0, .12);
+		transform   : translateY(-1px);
+	}
+
+	&:active {
+		transform : translateY(0);
+		box-shadow: 0 1px 3px rgba(217, 115, 22, .35), inset 0 1px 2px rgba(0, 0, 0, .12);
 	}
 
 	&:focus-visible {
@@ -59,6 +67,22 @@
 	}
 }
 
+/* Close (X) of the driver's vehicles panel: larger and bolder than the edit icon. */
+.row-icon-btn.row-icon-btn--close {
+	width     : 40px;
+	height    : 40px;
+	color     : #b85f12;
+	font-size : 24px;
+
+	i {
+		-webkit-text-stroke: 1px currentColor;
+	}
+
+	&:hover {
+		color: #9a4a0b;
+	}
+}
+
 /* "2 vehicles" chip in the driver row: opens the vehicles below the row. */
 .dv-chip-toggle {
 	display      : inline-flex;
@@ -80,8 +104,9 @@
 	}
 
 	.dv-chip-toggle__chevron {
-		font-size : 12px;
-		transition: transform 0.2s ease;
+		font-size : 14px;
+		// color     : #9a4a0b;
+		transition: transform 0.2s ease, color 0.15s ease;
 	}
 
 	&:hover {
@@ -99,6 +124,7 @@
 		color       : #fff;
 
 		.dv-chip-toggle__chevron {
+			// color    : #7a3605;
 			transform: rotate(180deg);
 		}
 	}

@@ -115,27 +115,9 @@
 									[attr.aria-pressed]="isCardSelected(card.role)" (click)="onRoleChange(card.role)">
 									<span class="role-card__top">
 										<span class="role-card__icon" aria-hidden="true" [ngSwitch]="card.role">
-											<svg *ngSwitchCase="'individual'" width="22" height="22" viewBox="0 0 24 24"
-												fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-												stroke-linejoin="round">
-												<circle cx="12" cy="8" r="4"></circle>
-												<path d="M4 21c0-4 4-6 8-6s8 2 8 6"></path>
-											</svg>
-											<svg *ngSwitchCase="'driver'" width="22" height="22" viewBox="0 0 24 24"
-												fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
-												stroke-linejoin="round">
-												<path d="M5 17h14v-5l-2-5H7l-2 5v5z"></path>
-												<path d="M5 12h14"></path>
-												<circle cx="8" cy="17" r="2"></circle>
-												<circle cx="16" cy="17" r="2"></circle>
-											</svg>
-											<svg *ngSwitchDefault width="22" height="22" viewBox="0 0 24 24" fill="none"
-												stroke="currentColor" stroke-width="2" stroke-linecap="round"
-												stroke-linejoin="round">
-												<rect x="3" y="7" width="18" height="13" rx="2"></rect>
-												<path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"></path>
-												<path d="M3 13h18"></path>
-											</svg>
+											<img *ngSwitchCase="'individual'" src="assets/images/login/role-individual.png" alt="" width="48" height="48" />
+											<img *ngSwitchCase="'driver'" class="role-card__img--wide" src="assets/images/login/role-affiliate.png" alt="" width="56" height="56" />
+											<img *ngSwitchDefault src="assets/images/login/role-travel-agent.png" alt="" width="48" height="48" />
 										</span>
 										<span class="role-card__radio" aria-hidden="true"><span></span></span>
 									</span>
@@ -220,10 +202,11 @@
 								</div>
 
 								<div class="field-group referral-field" *ngIf="Role == 'sub_travel_agent'">
-									<label class="field-label" for="referral-input">Referral code
-										<span class="field-note">(first sign-up only)</span></label>
+									<label class="field-label" for="referral-input">Referral code</label>
+									<p id="referral-help" class="field-help">(first sign-up only)</p>
 									<input id="referral-input" class="text-input" formControlName="invite_code"
-										placeholder="Referral Code" [readonly]="!!referralCode" tabIndex="1" />
+										aria-describedby="referral-help"
+										placeholder="8bf66e79" [readonly]="!!referralCode" tabIndex="1" />
 								</div>
 							</div>
 

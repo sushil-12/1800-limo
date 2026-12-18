@@ -93,9 +93,10 @@
 
 					<div class="otp-field">
 						<p id="otp-label" class="field-label">Enter your code</p>
-						<div class="otp-boxes" role="group" aria-labelledby="otp-label">
+						<div class="otp-boxes" role="group" aria-labelledby="otp-label"
+							[class.has-error]="submitted && f.otp.errors">
 							<ng-otp-input #otpInput id="otpInput" appAutoDetectOtp
-								[config]="{length:6,allowNumbersOnly:true,disableAutoFocus:false}"
+								[config]="{length:6,allowNumbersOnly:true,disableAutoFocus:false,placeholder:'•'}"
 								(onInputChange)="onOtpChange($event)"></ng-otp-input>
 						</div>
 						<div class="field-error" [class.is-visible]="submitted && f.otp.errors" aria-live="polite">

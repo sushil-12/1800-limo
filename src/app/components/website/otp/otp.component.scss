@@ -1,6 +1,9 @@
 // OTP page. Shared layout, panel, buttons and card: ../signin-shell.
 @import '../signin-shell/signin-shell';
 
+// Verify button: same pill as the sign-in button.
+@include lg-pill-buttons;
+
 .otp-icon {
 	width: 52px;
 	height: 52px;
@@ -32,33 +35,77 @@
 .otp-field {
 	display: flex;
 	flex-direction: column;
+	align-items: center;
 	gap: 12px;
+	text-align: center;
+
+	.field-error {
+		justify-content: center;
+	}
 }
 
 /* ---------- Code boxes (ng-otp-input) ---------- */
 .otp-boxes {
 	::ng-deep .ng-otp-input-wrapper {
 		display: flex;
-		gap: 12px;
+		justify-content: center;
+		gap: 10px;
 	}
 
 	::ng-deep .otp-input {
-		width: 64px !important;
-		height: 72px !important;
+		width: 58px !important;
+		height: 68px !important;
 		margin: 0 !important;
-		border: 2px solid $field-border !important;
-		border-radius: 10px !important;
-		background: #fff;
+		padding: 0;
+		border: 1.5px solid $line-strong !important;
+		border-radius: 14px !important;
+		background: #f8fafc;
 		color: $ink;
-		font-size: 30px !important;
+		caret-color: $orange-bottom;
+		font-size: 28px !important;
 		font-weight: 700;
+		font-variant-numeric: tabular-nums;
 		text-align: center;
 		outline: none;
+		box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.06);
+		transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
+
+		&::placeholder {
+			color: #cbd5e1;
+			font-size: 22px;
+		}
+
+		&:hover {
+			border-color: $field-border !important;
+		}
+
+		// Filled digit
+		&:not(:placeholder-shown) {
+			background: #fff;
+			border-color: $dark !important;
+			box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+		}
 
 		&:focus {
-			border-color: $dark !important;
-			box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.12);
+			background: #fff;
+			border-color: $orange-bottom !important;
+			box-shadow: 0 0 0 4px rgba(238, 142, 60, 0.2);
+			transform: translateY(-1px);
+
+			&::placeholder {
+				color: transparent;
+			}
 		}
+
+		// Split the code 3 + 3 so it is easier to read back
+		&:nth-child(4) {
+			margin-left: 12px !important;
+		}
+	}
+
+	&.has-error ::ng-deep .otp-input:not(:focus) {
+		border-color: $error !important;
+		background: #fef3f2;
 	}
 }
 
@@ -131,8 +178,8 @@
 	}
 
 	.otp-boxes ::ng-deep .otp-input {
-		width: 56px !important;
-		height: 64px !important;
+		width: 54px !important;
+		height: 62px !important;
 		font-size: 26px !important;
 	}
 }
@@ -141,13 +188,18 @@
 @media (max-width: 767px) {
 	.otp-boxes {
 		::ng-deep .ng-otp-input-wrapper {
-			gap: 8px;
+			gap: 7px;
 		}
 
 		::ng-deep .otp-input {
 			width: 46px !important;
-			height: 58px !important;
+			height: 56px !important;
+			border-radius: 12px !important;
 			font-size: 24px !important;
+
+			&:nth-child(4) {
+				margin-left: 8px !important;
+			}
 		}
 	}
 }
@@ -160,8 +212,19 @@
 
 		::ng-deep .otp-input {
 			width: 40px !important;
-			height: 52px !important;
+			height: 50px !important;
+			border-radius: 10px !important;
 			font-size: 21px !important;
+
+			&:nth-child(4) {
+				margin-left: 6px !important;
+			}
 		}
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.otp-boxes ::ng-deep .otp-input {
+		transition: none;
 	}
 }

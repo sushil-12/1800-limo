@@ -81,7 +81,7 @@
 								[attr.aria-controls]="'driverVehicles_' + driver.id"
 								[title]="expandedDriverId === driver.id ? 'Hide vehicles' : 'Show vehicles'"
 								(click)="toggleDriverVehicles(driver.id)" tabindex="1">
-								<i class="fa-solid fa-car-side" aria-hidden="true"></i>
+								<i class="bi bi-car-front-fill" aria-hidden="true"></i>
 								{{ driver.associated_vehicles }} {{ driver.associated_vehicles == 1 ? 'vehicle' : 'vehicles' }}
 								<i class="fa-solid fa-chevron-down dv-chip-toggle__chevron" aria-hidden="true"></i>
 							</button>
@@ -114,12 +114,12 @@
 							<div class="driver-vehicles" id="driverVehicles_{{driver.id}}">
 								<div class="driver-vehicles__head">
 									<h4 class="driver-vehicles__title">
-										<i class="fa-solid fa-car-side" aria-hidden="true"></i>
+										<i class="bi bi-car-front-fill" aria-hidden="true"></i>
 										Vehicles of {{ driver.FirstName }} {{ driver.LastName }}
 										<span class="driver-vehicles__count"
 											*ngIf="driverVehicles[driver.id]?.vehicles?.length">{{ driverVehicles[driver.id].vehicles.length }}</span>
 									</h4>
-									<button type="button" class="row-icon-btn" title="Close" aria-label="Close vehicles"
+									<button type="button" class="row-icon-btn row-icon-btn--close" title="Close" aria-label="Close vehicles"
 										(click)="toggleDriverVehicles(driver.id)">
 										<i class="fa-solid fa-xmark" aria-hidden="true"></i>
 									</button>
@@ -162,7 +162,7 @@
 														<div class="dv-vehicle__thumb">
 															<img *ngIf="vehicle?.vehicleImage && !vehicle.imageFailed" [src]="vehicle.vehicleImage"
 																[alt]="vehicleTitle(vehicle)" (error)="vehicle.imageFailed = true">
-															<i *ngIf="!vehicle?.vehicleImage || vehicle.imageFailed" class="fa-solid fa-car-side"
+															<i *ngIf="!vehicle?.vehicleImage || vehicle.imageFailed" class="bi bi-car-front-fill"
 																aria-hidden="true"></i>
 														</div>
 														<span class="dv-vehicle__type">{{ vehicle?.vehicleType || '-' }}</span>
@@ -175,8 +175,8 @@
 												<td>{{ vehicle?.model || '-' }}</td>
 												<td>
 													<span class="dv-color" *ngIf="vehicle?.color; else noVehicleValue">
-														<span class="dv-color__dot" *ngIf="isCssColor(vehicle.color)"
-															[style.background-color]="vehicle.color"></span>
+														<!-- <span class="dv-color__dot" *ngIf="isCssColor(vehicle.color)"
+															[style.background-color]="vehicle.color"></span> -->
 														{{ vehicle.color }}
 													</span>
 												</td>

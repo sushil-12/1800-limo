@@ -24,7 +24,7 @@ export const AFFILIATE_TYPE_OPTIONS: AffiliateTypeOption[] = [
 	},
 	{
 		value: 'fleet_operator',
-		title: 'Fleet',
+		title: 'Fleet/Driver',
 		description: 'You own 2+ vehicles that are insured and permitted, with drivers.',
 		icon: 'bi-car-front-fill',
 	},

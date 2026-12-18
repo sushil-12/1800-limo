@@ -1132,3 +1132,38 @@ gmp-basic-place-autocomplete {
 		}
 	}
 }
+
+/* Note shown in the logout confirmation popups */
+.logout-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 8px 12px;
+  background: #fff8e6;
+  border: 1px solid #ffe1a6;
+  border-left: 4px solid #f5a623;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: #6b5a2e;
+  text-align: left;
+  white-space: nowrap;
+
+  i {
+    flex: 0 0 auto;
+    color: #f5a623;
+    font-size: 14px;
+    line-height: 1;
+  }
+
+  @media (max-width: 575.98px) {
+    align-items: flex-start;
+    white-space: normal;
+    font-size: 12px;
+
+    i {
+      margin-top: 2px;
+    }
+  }
+}

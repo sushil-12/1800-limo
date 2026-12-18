@@ -1,6 +1,9 @@
 // "What kind of affiliate are you?" Shared layout, panel, buttons: ../signin-shell.
 @import '../signin-shell/signin-shell';
 
+// Continue button: same pill as the sign-in and Verify buttons.
+@include lg-pill-buttons;
+
 .signed-in {
 	align-self: flex-start;
 	margin-bottom: 4px;

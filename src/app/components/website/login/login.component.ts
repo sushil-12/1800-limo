@@ -91,12 +91,12 @@ export class LoginComponent implements OnInit, AfterViewInit {
 			points: ['Airport, city and long-distance transfers', 'Bookings shared with your main agency', LoginComponent.phonePoint],
 		},
 		admin: {
-			eyebrow: 'Admin', headline: 'Sign in to manage 1-800-LIMO.COM.',
-			lead: 'Sign in to manage 1-800-LIMO.COM.', points: [LoginComponent.phonePoint],
+			eyebrow: 'Admin', headline: 'Sign in to manage\n 1-800-LIMO.COM.',
+			lead: 'Sign in to manage\n1-800-LIMO.COM.', points: [LoginComponent.phonePoint],
 		},
 		sub_admin: {
-			eyebrow: 'Sub admin', headline: 'Sign in to manage 1-800-LIMO.COM.',
-			lead: 'Sign in to manage 1-800-LIMO.COM.', points: [LoginComponent.phonePoint],
+			eyebrow: 'Sub admin', headline: 'Sign in to manage\n 1-800-LIMO.COM.',
+			lead: 'Sign in to manage\n1-800-LIMO.COM.', points: [LoginComponent.phonePoint],
 		},
 	};
 
@@ -374,13 +374,13 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	get subRoleToggle(): { role: string; label: string; hint: string; icon: string } | null {
 		switch (this.Role) {
 			case 'travel_agent':
-				return { role: 'sub_travel_agent', label: 'Sign in as Sub Advisor', hint: 'Booking under a main agency? Use this.', icon: 'bi-people' };
+				return { role: 'sub_travel_agent', label: 'Sign in as Sub Advisor', hint: 'Associated with a Travel Advisor? Use this.', icon: 'bi-people' };
 			case 'sub_travel_agent':
-				return { role: 'travel_agent', label: 'Sign in as Travel Agent', hint: 'Not under a main agency? Use this.', icon: 'bi-person' };
+				return { role: 'travel_agent', label: 'Sign in as Travel Advisor', hint: 'Sign in with your Travel Advisor account.', icon: 'bi-person' };
 			case 'driver':
-				return { role: 'sub_affiliate', label: 'Sign in as Sub Affiliate', hint: 'Working under a main affiliate? Use this.', icon: 'bi-people' };
+				return { role: 'sub_affiliate', label: 'Sign in as Sub Affiliate', hint: 'Associated with a main Affiliate? Use this', icon: 'bi-people' };
 			case 'sub_affiliate':
-				return { role: 'driver', label: 'Sign in as Affiliate', hint: 'Not under a main affiliate? Use this.', icon: 'bi-person' };
+				return { role: 'driver', label: 'Sign in as Affiliate', hint: 'Sign in with your main affiliate account', icon: 'bi-person' };
 			default:
 				return null;
 		}

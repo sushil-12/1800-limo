@@ -36,13 +36,29 @@
 	}
 }
 
+/* Close (X) of the driver's vehicles panel: larger and bolder than the edit icon. */
+.row-icon-btn.row-icon-btn--close {
+	width     : 40px;
+	height    : 40px;
+	color     : #b85f12;
+	font-size : 24px;
+
+	i {
+		-webkit-text-stroke: 1px currentColor;
+	}
+
+	&:hover {
+		color: #9a4a0b;
+	}
+}
+
 /* Icon + label button in the driver row (Edit Driver). */
 .row-text-btn {
 	display      : inline-flex;
 	align-items  : center;
 	gap          : 0.4rem;
 	padding      : 0.4rem 0.85rem;
-	border       : 1px solid var(--afr-accent);
+	border       : 1px solid var(--afr-accent-deep);
 	border-radius: 2rem;
 	background   : var(--afr-accent);
 	color        : #fff;
@@ -50,7 +66,8 @@
 	font-weight  : 600;
 	white-space  : nowrap;
 	cursor       : pointer;
-	transition   : background-color 0.15s ease, border-color 0.15s ease;
+	box-shadow   : 0 2px 5px rgba(217, 115, 22, .35), inset 0 -2px 0 rgba(0, 0, 0, .1);
+	transition   : background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 
 	i {
 		cursor: inherit;
@@ -58,7 +75,14 @@
 
 	&:hover {
 		background  : var(--afr-accent-deep);
-		border-color: var(--afr-accent-deep);
+		border-color: #b85f12;
+		box-shadow  : 0 4px 10px rgba(217, 115, 22, .4), inset 0 -2px 0 rgba(0, 0, 0, .12);
+		transform   : translateY(-1px);
+	}
+
+	&:active {
+		transform : translateY(0);
+		box-shadow: 0 1px 3px rgba(217, 115, 22, .35), inset 0 1px 2px rgba(0, 0, 0, .12);
 	}
 
 	&:focus-visible {
@@ -89,7 +113,8 @@
 
 	.dv-chip-toggle__chevron {
 		font-size : 12px;
-		transition: transform 0.2s ease;
+		// color     : #9a4a0b;
+		transition: transform 0.2s ease, color 0.15s ease;
 	}
 
 	&:hover {
@@ -107,6 +132,7 @@
 		color       : #fff;
 
 		.dv-chip-toggle__chevron {
+			// color    : #7a3605;
 			transform: rotate(180deg);
 		}
 	}

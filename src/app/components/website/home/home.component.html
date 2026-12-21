@@ -7,8 +7,19 @@
         <div>
           <!-- DESKTOP -->
           <div class="text_desktop">
-            <h2 [innerHTML]="formatBannerTitle(fetchPageData('Banner')?.subtitle)"></h2>
-            <h4 [innerHTML]="formatBannerContent(fetchPageData('Banner')?.content)"></h4>
+						<ng-container *ngIf="bannerData; else bannerShimmer">
+							<h2 [innerHTML]="formatBannerTitle(bannerData.subtitle)"></h2>
+							<h4 [innerHTML]="formatBannerContent(bannerData.content)"></h4>
+						</ng-container>
+						<ng-template #bannerShimmer>
+							<div class="banner-shimmer" *ngIf="isHomePageLoading" aria-hidden="true">
+								<span class="banner-shimmer__title"></span>
+								<span class="banner-shimmer__title banner-shimmer__title--short"></span>
+								<span class="banner-shimmer__line" *ngFor="let width of ['92%', '45%']" [style.width]="width"></span>
+								<span class="banner-shimmer__gap"></span>
+								<span class="banner-shimmer__line" *ngFor="let width of ['100%', '90%', '80%']" [style.width]="width"></span>
+							</div>
+						</ng-template>
             <!-- <h4 style="margin-top: 20px;">
               1-800-LIMO<sub>&bull;</sub>COM delivers the best driver / chauffeur anywhere your essential
               travel takes you. On-Demand service in now available in new york city and close suburbs for

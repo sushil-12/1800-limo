@@ -73,6 +73,58 @@ $panel-w: 460px;
 	height: 100%;
 }
 
+// ---------- Shimmer (loading placeholders) ----------
+
+.lm-shimmer {
+	background: linear-gradient(90deg, #E9EAEE 25%, #F6F7F9 50%, #E9EAEE 75%);
+	background-size: 200% 100%;
+	animation: lm-shimmer 1.5s infinite linear;
+
+	@media (prefers-reduced-motion: reduce) {
+		animation: none;
+	}
+}
+
+@keyframes lm-shimmer {
+	from {
+		background-position: 200% 0;
+	}
+
+	to {
+		background-position: -200% 0;
+	}
+}
+
+.lm-map-shimmer {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+}
+
+.lm-shimmer-line {
+	display: block;
+	height: 12px;
+	margin: 4px 0;
+	border-radius: 6px;
+}
+
+.lm-shimmer-pill {
+	flex: 0 0 auto;
+	width: 88px;
+	height: 32px;
+	border-radius: 999px;
+}
+
+.lm-classes-shimmer,
+.lm-list-shimmer {
+	overflow: hidden !important;
+	pointer-events: none;
+}
+
+.lm-classes-shimmer .lm-class-img {
+	border-radius: 8px;
+}
+
 .lm-map-status {
 	position: absolute;
 	top: 20px;

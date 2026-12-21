@@ -332,7 +332,11 @@ export class LoginComponent implements OnInit, AfterViewInit {
 	}
 
 	get pageTitle(): string {
-		return this.showRoleCards ? 'Sign in or create an account' : 'Sign in';
+		switch (this.Role) {
+			case 'admin': return 'Sign in as Admin';
+			case 'sub_admin': return 'Sign in as Sub-admin';
+			default: return 'Sign in or create an account';
+		}
 	}
 
 	// Title of the highlighted card (a sub role shows its parent card's title).

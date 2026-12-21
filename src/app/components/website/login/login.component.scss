@@ -568,8 +568,19 @@
 		}
 	}
 
+	// !important beats the global `input { font-size: 0.9rem !important }` in assets/css/style.css
+	.text-input,
+	.text-input::placeholder {
+		font-size: 20px !important;
+	}
+
 	.text-input {
-		height: 58px;
+		height: 55px;
+	}
+
+	// keep the dial code in proportion with the number
+	.phone-field ::ng-deep .iti__selected-dial-code {
+		font-size: 20px;
 	}
 
 	.lg-accounts {

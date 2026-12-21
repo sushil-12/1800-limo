@@ -191,6 +191,11 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 	locateError: string = '';
 
 	loading: boolean = false;
+	/** Shimmer states: map tiles, vehicle tiles, and the first pins response. */
+	mapLoading: boolean = true;
+	vehiclesLoading: boolean = true;
+	pinsLoaded: boolean = false;
+	private mapLoadingTimer: ReturnType<typeof setTimeout> | null = null;
 	/** Pins API failed: there's nothing to show but the phone number. */
 	dataError: boolean = false;
 	/** Google Maps failed to load or render: the list still works. */
@@ -239,6 +244,7 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 		document.body.classList.remove('limo-map-in-view');
 		this.pinsSub?.unsubscribe();
 		this.clearOverlays();
+		this.stopMapShimmer();
 	}
 
 	/**
@@ -262,14 +268,20 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 			return;
 		}
 		this.initialised = true;
+		this.mapLoading = true;
+		this.vehiclesLoading = !this.vehicles.length;
 
 		(this.vehiclesSource ? this.vehiclesSource() : this.websiteService.getOurVehicles())
 			.then((res: any) => {
 				this.vehicles = res?.data || [];
+				this.vehiclesLoading = false;
 				// Measure once the tiles have rendered.
 				setTimeout(() => this.updateClassScroll(), 0);
 			})
-			.catch((err) => console.error('Error loading vehicle types:', err));
+			.catch((err) => {
+				this.vehiclesLoading = false;
+				console.error('Error loading vehicle types:', err);
+			});
 
 		// Pins load independently of Google Maps so the list survives a map failure.
 		this.loadMarkers('all');
@@ -424,6 +436,17 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 			// Homepage: don't hijack page scroll. Admin: the map is the page, so zoom with the wheel.
 			gestureHandling: this.isAdmin ? 'greedy' : 'cooperative',
 		});
+		google.maps.event.addListenerOnce(this.map, 'tilesloaded', () => this.ngZone.run(() => this.stopMapShimmer()));
+		// Never leave the map covered if the tiles are slow or the event doesn't fire.
+		this.mapLoadingTimer = setTimeout(() => this.stopMapShimmer(), 6000);
+	}
+
+	private stopMapShimmer(): void {
+		this.mapLoading = false;
+		if (this.mapLoadingTimer) {
+			clearTimeout(this.mapLoadingTimer);
+			this.mapLoadingTimer = null;
+		}
 	}
 
 	retryMap(): void {
@@ -575,6 +598,7 @@ export class HomeAffiliateMapComponent implements AfterViewInit, OnDestroy {
 					return;
 				}
 				this.rawLocations = data;
+				this.pinsLoaded = true;
 				this.dropNext = true;
 				if (this.autoRadiusPending) {
 					this.pickAutoRadius();

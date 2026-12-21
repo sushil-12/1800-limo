@@ -4,6 +4,8 @@
 		<div class="lm-map" aria-label="Map of partner locations">
 			<div #mapEl class="lm-map-canvas" [hidden]="mapError"></div>
 
+			<div class="lm-map-shimmer lm-shimmer" *ngIf="mapLoading && !mapError" aria-hidden="true"></div>
+
 			<div class="lm-map-status" *ngIf="loading && !mapError" role="status">Finding partners&hellip;</div>
 
 			<div class="lm-map-failed" *ngIf="mapError" role="status">
@@ -26,7 +28,7 @@
 			<span class="lm-grabber" aria-hidden="true"></span>
 
 			<div class="lm-block">
-				<label class="lm-label" for="lmPickup">{{ isAdmin ? 'Near (state, city or address)' : 'Pickup' }}</label>
+				<label class="lm-label" for="lmPickup">{{ isAdmin ? 'Search by state, city or address' : 'Pickup' }}</label>
 				<div class="lm-field" [class.has-value]="geoPlace">
 					<div class="lm-field-input">
 						<input #geoNearInput id="lmPickup" type="text" placeholder="City, airport or address"
@@ -54,6 +56,18 @@
 				</div>
 				<p class="lm-field-note" *ngIf="geoPlace?.isCurrent">Showing {{ noun }}s around your current location.</p>
 				<p class="lm-field-note is-error" *ngIf="locateError" role="alert">{{ locateError }}</p>
+			</div>
+
+			<div class="lm-block" *ngIf="vehiclesLoading" aria-hidden="true">
+				<span class="lm-shimmer lm-shimmer-line" style="width: 96px"></span>
+				<div class="lm-classes-wrap">
+					<div class="lm-classes lm-classes-shimmer">
+						<div class="lm-class" *ngFor="let i of [1, 2, 3, 4, 5]">
+							<span class="lm-shimmer lm-class-img"></span>
+							<span class="lm-shimmer lm-shimmer-line" style="width: 70%"></span>
+						</div>
+					</div>
+				</div>
 			</div>
 
 			<div class="lm-block" *ngIf="vehicles.length">
@@ -110,7 +124,7 @@
 
 			<!-- Results area -->
 			<div class="lm-results" [class.is-fallback]="geoPlace && geoMeta?.fallback">
-				<ng-container *ngIf="dataError; else notDataError">
+				<ng-container *ngIf="dataError; else (pinsLoaded ? notDataError : pinsShimmer)">
 					<div class="lm-message">
 						<h3 class="lm-h3">We couldn't load our {{ noun }} list.</h3>
 						<p *ngIf="!isAdmin">That's on us. Call {{ phoneDisplay }} and a dispatcher will find a vehicle near your pickup.</p>
@@ -122,10 +136,31 @@
 					</div>
 				</ng-container>
 
+				<ng-template #summaryShimmer>
+					<div class="lm-summary" aria-hidden="true">
+						<span class="lm-shimmer lm-shimmer-line" style="width: 55%"></span>
+						<span class="lm-shimmer lm-shimmer-line" style="width: 85%"></span>
+					</div>
+				</ng-template>
+
+				<!-- First load: nothing to show yet -->
+				<ng-template #pinsShimmer>
+					<ng-container *ngTemplateOutlet="summaryShimmer"></ng-container>
+					<div class="lm-list lm-list-shimmer" *ngIf="geoPlace || mapError || isAdmin" aria-hidden="true">
+						<div class="lm-row" *ngFor="let i of [1, 2, 3, 4, 5]">
+							<div class="lm-row-main">
+								<span class="lm-shimmer lm-shimmer-line" style="width: 60%"></span>
+								<span class="lm-shimmer lm-shimmer-line" style="width: 40%"></span>
+							</div>
+							<span class="lm-shimmer lm-shimmer-pill"></span>
+						</div>
+					</div>
+				</ng-template>
+
 				<ng-template #notDataError>
 					<!-- No pickup yet -->
 					<ng-container *ngIf="!geoPlace">
-						<div class="lm-summary" *ngIf="!loading">
+						<div class="lm-summary" *ngIf="!loading; else summaryShimmer">
 							<p class="lm-strong">{{ totalPartners }} {{ selectedVehicleName ? selectedVehicleName + ' ' : '' }}{{ noun }}s on
 								the map</p>
 							<p class="lm-muted" *ngIf="!isAdmin">Enter a pickup, or use your location, to see how far each one is and who's

@@ -1,8 +1,8 @@
 export const environment = {
 	production: false,
 	environmentName: 'Development',
-	serverUrl: "http://10.20.10.137:8000/api/",
-	// serverUrl: "https://1800limoapi.infodevbox.com/api/",
+	// serverUrl: "http://10.20.10.137:8000/api/",
+	serverUrl: "https://1800limoapi.infodevbox.com/api/",
 	// limo-rt socket for signed share links (/live-ride-tracking/<token>). Empty = token links show "not available".
 	rtSocketUrl: 'wss://api.1800limo.com/rt/v1/ws',
 	mistralSecretKey: "WvrrM5g1bmpJZjb3Go4d8tnUfZkNogmP",

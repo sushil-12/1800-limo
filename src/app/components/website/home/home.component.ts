@@ -150,6 +150,9 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 
 
 	homePageData: any;
+	// Banner text: shown from the cache first, then refreshed by fetchHomePageData()
+	private readonly bannerCacheKey = 'home_banner_cache';
+	bannerData: { subtitle?: string; content?: string } | null = null;
 	checkdata: any;
 	clientImages: any[] = [];
 	isHomePageLoading: boolean = true;
@@ -2344,8 +2347,31 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 		return text;
 	}
 
+	private readBannerCache(): { subtitle?: string; content?: string } | null {
+		try {
+			return JSON.parse(localStorage.getItem(this.bannerCacheKey) || 'null');
+		} catch {
+			return null;
+		}
+	}
+
+	private updateBanner() {
+		const banner = this.fetchPageData('Banner');
+		this.bannerData = banner ? { subtitle: banner.subtitle, content: banner.content } : null;
+		try {
+			if (this.bannerData) {
+				localStorage.setItem(this.bannerCacheKey, JSON.stringify(this.bannerData));
+			} else {
+				localStorage.removeItem(this.bannerCacheKey);
+			}
+		} catch {
+			// Storage full or blocked: the banner still works, just without the cache
+		}
+	}
+
 	fetchHomePageData() {
 		this.isHomePageLoading = true;
+		this.bannerData = this.readBannerCache();
 		// this.spinner.show()
 
 		this._subscriptions.push(this.websiteService.fetchHomePageData()
@@ -2360,6 +2386,7 @@ export class HomeComponent implements OnInit, OnDestroy, AfterViewInit {
 				// this.spinner.hide()
 				console.log(data, "gsducgjsdgcfugsdu")
 				this.homePageData = data;
+				this.updateBanner();
 				this.clientImages = this.fetchPageData('SOME OF OUR CLIENTS')?.images || [];
 				// Initialize all carousels after data is loaded
 				setTimeout(() => {

@@ -2916,6 +2916,52 @@ div#google_translate_element_home_mobile {
 	}
 }
 
+// Banner text placeholder, translucent so it sits on the dark hero image
+.banner-shimmer {
+	width: 100%;
+	margin-bottom: 1.5rem;
+
+	&__title,
+	&__line {
+		display: block;
+		max-width: 100%;
+		border-radius: 6px;
+		background: linear-gradient(90deg, rgba(255, 255, 255, 0.12) 25%, rgba(255, 255, 255, 0.28) 50%, rgba(255, 255, 255, 0.12) 75%);
+		background-size: 200% 100%;
+		animation: shimmer 1.5s infinite linear;
+	}
+
+	// Same scale as the h2 / h4 it stands in for, to limit the layout jump
+	&__title {
+		width: 85%;
+		height: clamp(34px, 3.2vw, 50px);
+		margin-bottom: 14px;
+
+		&--short {
+			width: 75%;
+			margin-bottom: 1.75rem;
+		}
+	}
+
+	&__line {
+		height: clamp(15px, 1.2vw, 18px);
+		margin-bottom: 11px;
+	}
+
+	&__gap {
+		display: block;
+		height: 26px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+
+		&__title,
+		&__line {
+			animation: none;
+		}
+	}
+}
+
 .shimmer-img {
 	height: 180px;
 	width: 100%;

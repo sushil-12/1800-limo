@@ -88,26 +88,29 @@
 						Showing the bank fields used in <strong>{{ bankCountryName }}</strong>.
 					</small>
 				</div> -->
-				<div class="col-md-6">
+				<div class="col-md-6 quote-ui-dropdown-host">
 					<!-- <mat-label>Bank Name <span class="asterisk">*</span></mat-label> -->
 					<mat-form-field appearance="outline">
 						<mat-label>Bank Name </mat-label>
 						<input matInput placeholder="Search bank name" id="BankName" formControlName="BankName"
-							autocomplete="off" [matAutocomplete]="bankNameAuto"
+							autocomplete="off"
 							(input)="onBankNameInput($event.target.value)"
-							(focus)="$event.target.select()">
-						<mat-autocomplete #bankNameAuto="matAutocomplete" [displayWith]="displayBankName"
-							(optionSelected)="selectBankNameOption($event.option.value)">
-							<mat-option *ngIf="bankNameSearchLoading" disabled>Searching banks...</mat-option>
-							<mat-option *ngIf="!bankNameSearchLoading && !bankNameOptions.length && (addBankForm.get('BankName')?.value || '').trim().length >= 2" disabled>
-								No bank found
-							</mat-option>
-							<mat-option *ngFor="let option of bankNameOptions" [value]="option">
-								<strong>{{ option.name }}</strong>
-								<small *ngIf="option.secondaryText" class="text-muted"> — {{ option.secondaryText }}</small>
-							</mat-option>
-						</mat-autocomplete>
+							(focus)="$event.target.select(); bankNameDropdownOpen = true" (blur)="onBankNameBlur()">
 					</mat-form-field>
+					<div *ngIf="bankNameDropdownOpen && (bankNameOptions.length || bankNameSearchLoading || bankNameSearched)"
+						class="quote-ui-dropdown-panel">
+						<button type="button" class="quote-ui-dropdown-option" *ngFor="let option of bankNameOptions"
+							(mousedown)="$event.preventDefault()" (click)="selectBankNameOption(option)">
+							<i class="fas fa-university quote-ui-dropdown-option__icon"></i>
+							<span class="quote-ui-dropdown-option__content">
+								<span class="quote-ui-dropdown-option__label">{{ getAddressOptionLabel(option) }}</span>
+								<span class="quote-ui-dropdown-option__secondary">{{ getAddressOptionSecondary(option) }}</span>
+							</span>
+						</button>
+						<div *ngIf="bankNameSearchLoading" class="quote-ui-dropdown-empty">Loading Suggestions...</div>
+						<div *ngIf="bankNameSearched && !bankNameSearchLoading && !bankNameOptions.length"
+							class="quote-ui-dropdown-empty">No bank found</div>
+					</div>
 				</div>
 				<div class="col-md-6">
 					<mat-form-field appearance="outline">

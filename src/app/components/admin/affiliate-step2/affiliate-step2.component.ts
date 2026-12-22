@@ -87,6 +87,8 @@ export class AffiliateStep2Component implements OnInit {
 	private addressSearchVersion = 0;
 	bankNameOptions: any[] = [];
 	bankNameSearchLoading: boolean = false;
+	/** True once a search for the current text has finished; gates the "No bank found" message. */
+	bankNameSearched: boolean = false;
 	private bankNameSearchVersion = 0;
 	private bankNameSearchTimer: any = null;
 
@@ -668,12 +670,14 @@ export class AffiliateStep2Component implements OnInit {
 		clearTimeout(this.bankNameSearchTimer);
 		const searchText = String(value || '').trim();
 		const requestVersion = ++this.bankNameSearchVersion;
+		this.bankNameSearched = false;
 		if (searchText.length < 2) {
 			this.bankNameOptions = [];
 			this.bankNameSearchLoading = false;
 			return;
 		}
 		this.bankNameSearchLoading = true;
+		this.bankNameDropdownOpen = true;
 		this.bankNameSearchTimer = setTimeout(async () => {
 			const bankCountry = String(this.addBankForm?.get('country')?.value || '').toUpperCase();
 			const types = ['bank'];
@@ -692,17 +696,26 @@ export class AffiliateStep2Component implements OnInit {
 				if (requestVersion === this.bankNameSearchVersion) {
 					this.bankNameOptions = options;
 					this.bankNameSearchLoading = false;
+					this.bankNameSearched = true;
 				}
 			});
 		}, 300);
 	}
 
-	displayBankName = (value: any): string => typeof value === 'string' ? value : (value?.name || '');
+	bankNameDropdownOpen: boolean = false;
+
+	onBankNameBlur(): void {
+		setTimeout(() => {
+			this.bankNameDropdownOpen = false;
+		}, 150);
+	}
 
 	async selectBankNameOption(option: any): Promise<void> {
 		clearTimeout(this.bankNameSearchTimer);
 		++this.bankNameSearchVersion;
 		this.bankNameSearchLoading = false;
+		this.bankNameSearched = false;
+		this.bankNameDropdownOpen = false;
 		// Show the name at once; the address follows when the details arrive.
 		this.addBankForm.patchValue({ BankName: option?.name || '' });
 		const place = await this.fetchPlaceDetails(option?.placeId);
@@ -712,6 +725,7 @@ export class AffiliateStep2Component implements OnInit {
 				BankAddress: place?.formatted_address || option?.secondaryText || option?.description || '',
 			});
 			this.bankNameOptions = [];
+			this.bankNameSearched = false;
 		});
 	}
 

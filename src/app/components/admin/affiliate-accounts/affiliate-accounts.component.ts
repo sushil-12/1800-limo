@@ -89,6 +89,8 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 	affiliate_count: any;
 	loginAsUserResponse: any;
 	allSelected = false;
+	/** Ids of the rows ticked in the table's first column; Send Email / Send Sms open with them pre-selected. */
+	selectedIds: Set<any> = new Set();
 	audit_Trail: any = [];
 	fileUrl: String;
 	fileName: String;
@@ -469,6 +471,7 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 			this.affiliate_accounts = this.filterAffiliateAccounts(affiliateAccounts);
 			this.affiliate_accounts_emails = this.affiliate_accounts.filter(item => item.Email !== null)
 			this.affiliate_accounts_numbers = this.affiliate_accounts.filter(item => item.CellNumber !== null)
+			this.selectedIds.clear();
 			this.affiliate_count = result.data.account_counts;
 			this.geoMeta = this.geoPlace ? (result.data.geo_meta || null) : null;
 			this.firstPage = 1;
@@ -518,7 +521,11 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 			return;
 		}
 
-		for (const account of this.affiliate_accounts) {
+		for (const [rowIndex, account] of this.affiliate_accounts.entries()) {
+			// Selection key for the row checkbox: step-1 rows have no id yet but can still be ticked.
+			if (account._selectKey == null) {
+				account._selectKey = account?.id ?? ('row-' + rowIndex);
+			}
 			const cellCountry = account?.CellNumberCountry
 				? ' (' + account.CellNumberCountry.toUpperCase() + ')'
 				: '';
@@ -945,12 +952,72 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 		return this.sendEmailForm.controls;
 	}
 
+	toggleSelect(id: any) {
+		if (this.selectedIds.has(id)) {
+			this.selectedIds.delete(id);
+		} else {
+			this.selectedIds.add(id);
+		}
+	}
+
+	toggleSelectAll(event: Event) {
+		const checked = (event.target as HTMLInputElement).checked;
+		if (checked) {
+			(this.affiliate_accounts || []).forEach(item => {
+				this.selectedIds.add(item._selectKey);
+			});
+		} else {
+			this.selectedIds.clear();
+		}
+	}
+
+	isSelected(id: any): boolean {
+		return this.selectedIds.has(id);
+	}
+
+	isAllSelected(): boolean {
+		const rows = this.affiliate_accounts || [];
+		return rows.length > 0 && rows.every(item => this.selectedIds.has(item._selectKey));
+	}
+
+	/** Pre-selects the ticked rows in the Send Email / Send Sms dropdowns (rows without an email / number are left out). */
+	preselectRecipients() {
+		this.emails.setValue(
+			(this.affiliate_accounts_emails || []).filter(o => this.selectedIds.has(o._selectKey) && !!o.Email).map(o => this.stringifyOption(o))
+		);
+		this.phone_numbers.setValue(
+			(this.affiliate_accounts_numbers || []).filter(o => this.selectedIds.has(o._selectKey) && !!o.CellNumber).map(o => this.stringifyOptionNumber(o))
+		);
+	}
+
+	/** Ticked rows on this page. */
+	getSelectedAccounts(): any[] {
+		return (this.affiliate_accounts || []).filter(a => this.selectedIds.has(a?._selectKey));
+	}
+
+	/** Ticked rows with no email — listed as a warning in the Send Email dialog; they are skipped. */
+	getSelectedAccountsMissingEmail(): any[] {
+		return this.getSelectedAccounts().filter(a => !a?.Email);
+	}
+
+	/** Ticked rows with no phone number — listed as a warning in the Send Sms dialog; they are skipped. */
+	getSelectedAccountsMissingPhone(): any[] {
+		return this.getSelectedAccounts().filter(a => !a?.CellNumber);
+	}
+
+	/** How a ticked account is named in the "No email / phone number found for" warnings. */
+	accountLabel(a: any): string {
+		const name = [a?.FirstName, a?.LastName].filter(Boolean).join(' ').trim();
+		return name || a?.Email || (a?.CellNumber ? (a?.CellIsd || '') + a?.CellNumber : '') || 'Unnamed account';
+	}
+
 	//build email modal
 	buildSendEmailForm() {
 		this.sendEmailForm = this.$form.group({
 			subject: [''],
 			text_message: ['']
 		})
+		this.preselectRecipients();
 	}
 
 	//close email modal
@@ -984,6 +1051,12 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 
 	stringifyOption(option: any): string {
 		return JSON.stringify({ id: option.id, email: option.Email });
+	}
+
+	/** Select Emails dropdown label: the account's name, or its email when it has no name. */
+	emailOptionLabel(option: any): string {
+		const name = [option?.FirstName, option?.LastName].filter(Boolean).join(' ').trim();
+		return name || option?.Email || '';
 	}
 
 	selectAllNumbers() {
@@ -1089,6 +1162,7 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 			this.fileInput.nativeElement.value = ''; // Reset file input
 		}
 
+		this.selectedIds.clear();
 		$("#sendEmailModal").modal("hide");
 	}
 
@@ -1234,6 +1308,7 @@ export class AffiliateAccountsComponent implements OnInit, AfterViewInit, OnDest
 		})
 		this.phone_numbers.setValue('');
 
+		this.selectedIds.clear();
 		$("#sendsmsModal").modal("hide");
 	}
 }

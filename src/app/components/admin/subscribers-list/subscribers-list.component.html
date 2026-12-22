@@ -5,11 +5,11 @@
 		<h2 class="headinginfo"> Subscriber Accounts </h2>
 		<div class="containeredd">
 			<button class="custom-btn send-email-button" data-toggle="modal" data-target="#sendEmailModal"
-				(click)="buildSendEmailForm();">
+				(click)="buildSendEmailForm();" [disabled]="selectedIds.size === 0">
 				Send Email
 			</button>
 			<button class="custom-btn send-email-button" data-toggle="modal" data-target="#sendsmsModal"
-				(click)="buildSendEmailForm();">
+				(click)="buildSendEmailForm();" [disabled]="selectedIds.size === 0">
 				Send Sms
 			</button>
 			<div class="row">
@@ -53,6 +53,10 @@
 							id="dataTable" role="grid" aria-describedby="dataTable_info" cellspacing="0">
 							<thead>
 								<tr role="row">
+									<th>
+										<input type="checkbox" (change)="toggleSelectAll($event)"
+											[checked]="isAllSelected()" />
+									</th>
 									<th>Actions</th>
 									<!-- <th>Status</th> -->
 									<th>Company Name</th>
@@ -74,6 +78,10 @@
 							</thead>
 							<tbody>
 								<tr role="row" class="odd" *ngFor="let individual of individuals">
+									<td>
+										<input type="checkbox" [checked]="isSelected(individual?.id)"
+											(change)="toggleSelect(individual?.id)" />
+									</td>
 									<td>
 										<a class="user-profileded btn btn-icon btn-transparent-dark dropdown-toggle"
 											id="navbarDropdownUserImage" href="javascript:void(0);" role="button"
@@ -376,16 +384,29 @@
 							</quill-editor>
 						</div>
 						<div class="col-md-12">
-							<mat-form-field appearance="outline">
-								<mat-label>Select Emails <span class="asterisk">*</span></mat-label>
-								<mat-select [formControl]="emails" multiple panelClass="custom-select-panel">
-									<!-- Add Select All option -->
-									<mat-option (click)="selectAll()">Select All</mat-option>
-									<mat-option *ngFor="let option of subs_emails"
-										[value]="stringifyOption(option)">{{option.FirstName + " " +
-										option.LastName}}</mat-option>
-								</mat-select>
-							</mat-form-field>
+							<div class="email-field-wrapper">
+								<span *ngIf="getSelectedAccountsMissingEmail().length > 0" class="field-warning-icon"
+									title="Some selected accounts have no email">
+									<i class="bi bi-exclamation-circle-fill"></i>
+								</span>
+								<mat-form-field appearance="outline">
+									<mat-label>Select Emails <span class="asterisk">*</span></mat-label>
+									<mat-select [formControl]="emails" multiple panelClass="custom-select-panel">
+										<!-- Add Select All option -->
+										<mat-option (click)="selectAll()">Select All</mat-option>
+										<mat-option *ngFor="let option of subs_emails"
+											[value]="stringifyOption(option)">{{ emailOptionLabel(option) }}</mat-option>
+									</mat-select>
+								</mat-form-field>
+								<div *ngIf="getSelectedAccountsMissingEmail().length > 0" class="email-warning-hint">
+									<i class="bi bi-exclamation-circle"></i>
+									No email found for {{ getSelectedAccountsMissingEmail().length }} {{ getSelectedAccountsMissingEmail().length === 1 ? "account" : "accounts" }}:
+									<span *ngFor="let acc of getSelectedAccountsMissingEmail(); let last = last">
+										<strong>{{ accountLabel(acc) }}</strong><span *ngIf="!last">, </span>
+									</span>
+									— these will be skipped.
+								</div>
+							</div>
 						</div>
 						<div class="col-md-12 mt-3">
 							<input type="file" (change)="myUploader($event)" #fileInput multiple />
@@ -428,16 +449,30 @@
 							</mat-form-field>
 						</div>
 						<div class="col-md-12">
-							<mat-form-field appearance="outline">
-								<mat-label>Select Numbers <span class="asterisk">*</span></mat-label>
-								<mat-select [formControl]="phone_numbers" multiple panelClass="custom-select-panel">
-									<!-- Add Select All option -->
-									<mat-option (click)="selectAllNumbers()">Select All</mat-option>
-									<mat-option *ngFor="let option of subs_emails"
-										[value]="stringifyOptionNumber(option)">{{option.FirstName + " " +
-										option.LastName}}</mat-option>
-								</mat-select>
-							</mat-form-field>
+							<div class="email-field-wrapper">
+								<span *ngIf="getSelectedAccountsMissingPhone().length > 0" class="field-warning-icon"
+									title="Some selected accounts have no phone number">
+									<i class="bi bi-exclamation-circle-fill"></i>
+								</span>
+								<mat-form-field appearance="outline">
+									<mat-label>Select Numbers <span class="asterisk">*</span></mat-label>
+									<mat-select [formControl]="phone_numbers" multiple panelClass="custom-select-panel">
+										<!-- Add Select All option -->
+										<mat-option (click)="selectAllNumbers()">Select All</mat-option>
+										<mat-option *ngFor="let option of subs_numbers"
+											[value]="stringifyOptionNumber(option)">{{option.FirstName + " " +
+											option.LastName}}</mat-option>
+									</mat-select>
+								</mat-form-field>
+								<div *ngIf="getSelectedAccountsMissingPhone().length > 0" class="email-warning-hint">
+									<i class="bi bi-exclamation-circle"></i>
+									No phone number found for {{ getSelectedAccountsMissingPhone().length }} {{ getSelectedAccountsMissingPhone().length === 1 ? "account" : "accounts" }}:
+									<span *ngFor="let acc of getSelectedAccountsMissingPhone(); let last = last">
+										<strong>{{ accountLabel(acc) }}</strong><span *ngIf="!last">, </span>
+									</span>
+									— these will be skipped.
+								</div>
+							</div>
 						</div>
 					</div>
 				</form>

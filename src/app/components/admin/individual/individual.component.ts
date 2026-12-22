@@ -53,6 +53,8 @@ export class IndividualComponent implements OnInit {
 	sendEmailForm: FormGroup;
 	show: boolean;
 	allSelected = false;
+	/** Ids of the rows ticked in the table's first column; Send Email / Send Sms open with them pre-selected. */
+	selectedIds: Set<any> = new Set();
 	emails = new FormControl('');
 	phone_numbers = new FormControl('');
 	audit_Trail: any = [];
@@ -138,6 +140,7 @@ export class IndividualComponent implements OnInit {
 			this.spinner.hide();//hide spinner
 			this.individualsRes = result;
 			this.individuals = this.individualsRes?.data?.data;
+			this.selectedIds.clear();
 			this.indvaccountacount = this.individualsRes?.data?.count
 			this.firstPage = 1;
 			this.lastPage = this.individualsRes.data.last_page;
@@ -162,12 +165,72 @@ export class IndividualComponent implements OnInit {
 	}
 
 
+	toggleSelect(id: any) {
+		if (this.selectedIds.has(id)) {
+			this.selectedIds.delete(id);
+		} else {
+			this.selectedIds.add(id);
+		}
+	}
+
+	toggleSelectAll(event: Event) {
+		const checked = (event.target as HTMLInputElement).checked;
+		if (checked) {
+			(this.individuals || []).forEach(item => {
+				if (item?.id) { this.selectedIds.add(item.id); }
+			});
+		} else {
+			this.selectedIds.clear();
+		}
+	}
+
+	isSelected(id: any): boolean {
+		return this.selectedIds.has(id);
+	}
+
+	isAllSelected(): boolean {
+		const rows = (this.individuals || []).filter(item => item?.id);
+		return rows.length > 0 && rows.every(item => this.selectedIds.has(item.id));
+	}
+
+	/** Pre-selects the ticked rows in the Send Email / Send Sms dropdowns (rows without an email / number are left out). */
+	preselectRecipients() {
+		this.emails.setValue(
+			(this.individuals || []).filter(o => this.selectedIds.has(o.id) && !!o.email).map(o => this.stringifyOption(o))
+		);
+		this.phone_numbers.setValue(
+			(this.individuals || []).filter(o => this.selectedIds.has(o.id) && !!o.mobile).map(o => this.stringifyOptionNumber(o))
+		);
+	}
+
+	/** Ticked rows on this page. */
+	getSelectedAccounts(): any[] {
+		return (this.individuals || []).filter(a => this.selectedIds.has(a?.id));
+	}
+
+	/** Ticked rows with no email — listed as a warning in the Send Email dialog; they are skipped. */
+	getSelectedAccountsMissingEmail(): any[] {
+		return this.getSelectedAccounts().filter(a => !a?.email);
+	}
+
+	/** Ticked rows with no phone number — listed as a warning in the Send Sms dialog; they are skipped. */
+	getSelectedAccountsMissingPhone(): any[] {
+		return this.getSelectedAccounts().filter(a => !a?.mobile);
+	}
+
+	/** How a ticked account is named in the "No email / phone number found for" warnings. */
+	accountLabel(a: any): string {
+		const name = [a?.first_name, a?.last_name].filter(Boolean).join(' ').trim();
+		return name || a?.email || (a?.mobile ? (a?.mobileIsd || '') + a?.mobile : '') || 'Unnamed account';
+	}
+
 	//build email modal
 	buildSendEmailForm() {
 		this.sendEmailForm = this.$form.group({
 			subject: [''],
 			text_message: ['']
 		})
+		this.preselectRecipients();
 	}
 
 
@@ -203,6 +266,12 @@ export class IndividualComponent implements OnInit {
 
 	stringifyOption(option: any): string {
 		return JSON.stringify({ id: option.id, email: option.email });
+	}
+
+	/** Select Emails dropdown label: the account's name, or its email when it has no name. */
+	emailOptionLabel(option: any): string {
+		const name = [option?.first_name, option?.last_name].filter(Boolean).join(' ').trim();
+		return name || option?.email || '';
 	}
 
 	//submit email modal
@@ -250,6 +319,7 @@ export class IndividualComponent implements OnInit {
 			this.fileInput.nativeElement.value = ''; // Reset file input
 		}
 
+		this.selectedIds.clear();
 		$("#sendEmailModal").modal("hide");
 	}
 
@@ -292,6 +362,7 @@ export class IndividualComponent implements OnInit {
 		})
 		this.phone_numbers.setValue('');
 
+		this.selectedIds.clear();
 		$("#sendsmsModal").modal("hide");
 	}
 

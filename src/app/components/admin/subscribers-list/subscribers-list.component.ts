@@ -55,6 +55,8 @@ export class SubscribersListComponent implements OnInit {
 	sendEmailForm: FormGroup;
 	show: boolean;
 	allSelected = false;
+	/** Ids of the rows ticked in the table's first column; Send Email / Send Sms open with them pre-selected. */
+	selectedIds: Set<any> = new Set();
 	emails = new FormControl('');
 	phone_numbers = new FormControl('');
 	audit_Trail: any = [];
@@ -63,6 +65,7 @@ export class SubscribersListComponent implements OnInit {
 	fileType: String;
 	uploadedFile: any;
 	public subs_emails: any = [];
+	public subs_numbers: any = [];
 	successMessage: any;
 
 	constructor(
@@ -135,6 +138,8 @@ export class SubscribersListComponent implements OnInit {
 			this.individualsRes = result;
 			this.individuals = this.individualsRes?.data?.data;
 			this.subs_emails = this.individuals.filter(item => item.Email !== null)
+			this.subs_numbers = this.individuals.filter(item => !!item.CellNumber)
+			this.selectedIds.clear();
 			this.firstPage = 1;
 			this.lastPage = this.individualsRes.data.last_page;
 			this.totalPage = this.individualsRes.data.last_page;
@@ -193,12 +198,18 @@ export class SubscribersListComponent implements OnInit {
 		return JSON.stringify({ id: option.id, email: option.Email });
 	}
 
+	/** Select Emails dropdown label: the account's name, or its email when it has no name. */
+	emailOptionLabel(option: any): string {
+		const name = [option?.FirstName, option?.LastName].filter(Boolean).join(' ').trim();
+		return name || option?.Email || '';
+	}
+
 
 	selectAllNumbers() {
 		if (this.allSelected) {
 			this.phone_numbers.patchValue('');
 		} else {
-			const allValues = this.subs_emails.map(option => this.stringifyOptionNumber(option));
+			const allValues = this.subs_numbers.map(option => this.stringifyOptionNumber(option));
 			this.phone_numbers.setValue(allValues);
 		}
 		this.allSelected = !this.allSelected;
@@ -233,6 +244,7 @@ export class SubscribersListComponent implements OnInit {
 		})
 		this.phone_numbers.setValue('');
 
+		this.selectedIds.clear();
 		$("#sendsmsModal").modal("hide");
 
 	}
@@ -298,6 +310,7 @@ export class SubscribersListComponent implements OnInit {
 			this.fileInput.nativeElement.value = ''; // Reset file input
 		}
 
+		this.selectedIds.clear();
 		$("#sendEmailModal").modal("hide");
 	}
 
@@ -329,12 +342,72 @@ export class SubscribersListComponent implements OnInit {
 		this.router.navigate(['/admin/add-individual-account'], { queryParams: { individualId: individualId } });
 	}
 
+	toggleSelect(id: any) {
+		if (this.selectedIds.has(id)) {
+			this.selectedIds.delete(id);
+		} else {
+			this.selectedIds.add(id);
+		}
+	}
+
+	toggleSelectAll(event: Event) {
+		const checked = (event.target as HTMLInputElement).checked;
+		if (checked) {
+			(this.individuals || []).forEach(item => {
+				if (item?.id) { this.selectedIds.add(item.id); }
+			});
+		} else {
+			this.selectedIds.clear();
+		}
+	}
+
+	isSelected(id: any): boolean {
+		return this.selectedIds.has(id);
+	}
+
+	isAllSelected(): boolean {
+		const rows = (this.individuals || []).filter(item => item?.id);
+		return rows.length > 0 && rows.every(item => this.selectedIds.has(item.id));
+	}
+
+	/** Pre-selects the ticked rows in the Send Email / Send Sms dropdowns (rows without an email / number are left out). */
+	preselectRecipients() {
+		this.emails.setValue(
+			(this.subs_emails || []).filter(o => this.selectedIds.has(o.id) && !!o.Email).map(o => this.stringifyOption(o))
+		);
+		this.phone_numbers.setValue(
+			(this.subs_numbers || []).filter(o => this.selectedIds.has(o.id) && !!o.CellNumber).map(o => this.stringifyOptionNumber(o))
+		);
+	}
+
+	/** Ticked rows on this page. */
+	getSelectedAccounts(): any[] {
+		return (this.individuals || []).filter(a => this.selectedIds.has(a?.id));
+	}
+
+	/** Ticked rows with no email — listed as a warning in the Send Email dialog; they are skipped. */
+	getSelectedAccountsMissingEmail(): any[] {
+		return this.getSelectedAccounts().filter(a => !a?.Email);
+	}
+
+	/** Ticked rows with no phone number — listed as a warning in the Send Sms dialog; they are skipped. */
+	getSelectedAccountsMissingPhone(): any[] {
+		return this.getSelectedAccounts().filter(a => !a?.CellNumber);
+	}
+
+	/** How a ticked account is named in the "No email / phone number found for" warnings. */
+	accountLabel(a: any): string {
+		const name = [a?.FirstName, a?.LastName].filter(Boolean).join(' ').trim();
+		return name || a?.Email || (a?.CellNumber ? (a?.CellIsd || '') + a?.CellNumber : '') || 'Unnamed account';
+	}
+
 	//build email modal
 	buildSendEmailForm() {
 		this.sendEmailForm = this.$form.group({
 			subject: [''],
 			text_message: ['']
 		})
+		this.preselectRecipients();
 	}
 
 	teset(args: any) {

@@ -288,6 +288,12 @@ export class LooseAffiliateAccountsComponent implements OnInit {
     return JSON.stringify({ id: option.id, email: option.email });
   }
 
+  /** Select Emails dropdown label: the account's name, or its email when it has no name. */
+  emailOptionLabel(option: any): string {
+    const name = [option?.name].filter(Boolean).join(' ').trim();
+    return name || option?.email || '';
+  }
+
 
   selectAllNumbers() {
     if (this.allSelected) {
@@ -336,6 +342,17 @@ export class LooseAffiliateAccountsComponent implements OnInit {
 
   getSelectedAccountsMissingEmail(): any[] {
     return this.getSelectedAccounts().filter(item => !item?.email);
+  }
+
+  /** Ticked rows with no phone number — listed as a warning in the Send Sms dialog; they are skipped. */
+  getSelectedAccountsMissingPhone(): any[] {
+    return this.getSelectedAccounts().filter(a => !a?.phone);
+  }
+
+  /** How a ticked account is named in the "No email / phone number found for" warnings. */
+  accountLabel(a: any): string {
+    const name = [a?.name].filter(Boolean).join(' ').trim();
+    return name || a?.email || (a?.phone ? (a?.phone_isd || '') + a?.phone : '') || 'Unnamed account';
   }
 
 

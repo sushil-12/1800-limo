@@ -85,6 +85,10 @@ export class AffiliateStep2Component implements OnInit {
 	addressSearchLoading: boolean = false;
 	private customPlacesService: google.maps.places.PlacesService | null = null;
 	private addressSearchVersion = 0;
+	bankNameOptions: any[] = [];
+	bankNameSearchLoading: boolean = false;
+	private bankNameSearchVersion = 0;
+	private bankNameSearchTimer: any = null;
 
 	// License OCR scan (limortservice) - reads the uploaded ID photo and prefills the business address.
 	private readonly scanLicenseUrl = "https://limortservice.1800limo.com/api/scan-license";
@@ -434,7 +438,7 @@ export class AffiliateStep2Component implements OnInit {
 		return [...first, ...others].slice(0, 8);
 	}
 
-	private searchGooglePredictions(searchText: string, regionCode?: string): Promise<Array<any>> {
+	private searchGooglePredictions(searchText: string, regionCode?: string, includedPrimaryTypes?: string[]): Promise<Array<any>> {
 		const apiKey = this.getGoogleMapsApiKey();
 		if (!apiKey || !String(searchText || '').trim()) {
 			return Promise.resolve([]);
@@ -451,7 +455,8 @@ export class AffiliateStep2Component implements OnInit {
 				input: searchText,
 				includeQueryPredictions: false,
 				languageCode: 'en-US',
-				...(regionCode ? { includedRegionCodes: [regionCode.toLowerCase()], regionCode: regionCode.toLowerCase() } : {})
+				...(regionCode ? { includedRegionCodes: [regionCode.toLowerCase()], regionCode: regionCode.toLowerCase() } : {}),
+				...(includedPrimaryTypes?.length ? { includedPrimaryTypes } : {})
 			})
 		})
 			.then((response) => response.ok ? response.json() : Promise.resolve({ suggestions: [] }))
@@ -658,6 +663,58 @@ export class AffiliateStep2Component implements OnInit {
 			this.activeAddressDropdown = false;
 		});
 	}
+	/** Bank Name typeahead: Google Places limited to banks, the bank country's first. */
+	onBankNameInput(value: string): void {
+		clearTimeout(this.bankNameSearchTimer);
+		const searchText = String(value || '').trim();
+		const requestVersion = ++this.bankNameSearchVersion;
+		if (searchText.length < 2) {
+			this.bankNameOptions = [];
+			this.bankNameSearchLoading = false;
+			return;
+		}
+		this.bankNameSearchLoading = true;
+		this.bankNameSearchTimer = setTimeout(async () => {
+			const bankCountry = String(this.addBankForm?.get('country')?.value || '').toUpperCase();
+			const types = ['bank'];
+			let options: any[];
+			if (/^[A-Z]{2}$/.test(bankCountry)) {
+				const [inCountry, anywhere] = await Promise.all([
+					this.searchGooglePredictions(searchText, bankCountry, types),
+					this.searchGooglePredictions(searchText, undefined, types),
+				]);
+				const others = anywhere.filter((o: any) => !inCountry.some((c: any) => c.placeId === o.placeId));
+				options = [...inCountry, ...others].slice(0, 8);
+			} else {
+				options = await this.searchGooglePredictions(searchText, undefined, types);
+			}
+			this.ngZone.run(() => {
+				if (requestVersion === this.bankNameSearchVersion) {
+					this.bankNameOptions = options;
+					this.bankNameSearchLoading = false;
+				}
+			});
+		}, 300);
+	}
+
+	displayBankName = (value: any): string => typeof value === 'string' ? value : (value?.name || '');
+
+	async selectBankNameOption(option: any): Promise<void> {
+		clearTimeout(this.bankNameSearchTimer);
+		++this.bankNameSearchVersion;
+		this.bankNameSearchLoading = false;
+		// Show the name at once; the address follows when the details arrive.
+		this.addBankForm.patchValue({ BankName: option?.name || '' });
+		const place = await this.fetchPlaceDetails(option?.placeId);
+		this.ngZone.run(() => {
+			this.addBankForm.patchValue({
+				BankName: place?.name || option?.name || '',
+				BankAddress: place?.formatted_address || option?.secondaryText || option?.description || '',
+			});
+			this.bankNameOptions = [];
+		});
+	}
+
 	haveEin(haveEinNo) {
 		switch (haveEinNo) {
 			case 'noEin': {

@@ -92,8 +92,21 @@
 					<!-- <mat-label>Bank Name <span class="asterisk">*</span></mat-label> -->
 					<mat-form-field appearance="outline">
 						<mat-label>Bank Name </mat-label>
-						<input matInput placeholder="Bank Name" id="BankName" formControlName="BankName"
+						<input matInput placeholder="Search bank name" id="BankName" formControlName="BankName"
+							autocomplete="off" [matAutocomplete]="bankNameAuto"
+							(input)="onBankNameInput($event.target.value)"
 							(focus)="$event.target.select()">
+						<mat-autocomplete #bankNameAuto="matAutocomplete" [displayWith]="displayBankName"
+							(optionSelected)="selectBankNameOption($event.option.value)">
+							<mat-option *ngIf="bankNameSearchLoading" disabled>Searching banks...</mat-option>
+							<mat-option *ngIf="!bankNameSearchLoading && !bankNameOptions.length && (addBankForm.get('BankName')?.value || '').trim().length >= 2" disabled>
+								No bank found
+							</mat-option>
+							<mat-option *ngFor="let option of bankNameOptions" [value]="option">
+								<strong>{{ option.name }}</strong>
+								<small *ngIf="option.secondaryText" class="text-muted"> — {{ option.secondaryText }}</small>
+							</mat-option>
+						</mat-autocomplete>
 					</mat-form-field>
 				</div>
 				<div class="col-md-6">

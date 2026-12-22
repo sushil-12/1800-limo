@@ -98,6 +98,8 @@ export class CcoAccountsComponent {
   sendEmailForm: FormGroup;
   emails = new FormControl();
   allSelected = false;
+  /** Ids of the rows ticked in the table's first column; Send Email / Send Sms open with them pre-selected. */
+  selectedIds: Set<any> = new Set();
   account_emails: any;
   accounts_count:any;
 
@@ -179,6 +181,7 @@ export class CcoAccountsComponent {
       let response = result
       this.accounts = result?.data?.data;
       this.account_emails = this.accounts.filter(item => item.email !== null)
+      this.selectedIds.clear();
       this.accounts_count = result?.data?.total_count
 
       this.firstPage = 1;
@@ -286,12 +289,67 @@ export class CcoAccountsComponent {
   }
 
 
+  toggleSelect(id: any) {
+    if (this.selectedIds.has(id)) {
+      this.selectedIds.delete(id);
+    } else {
+      this.selectedIds.add(id);
+    }
+  }
+
+  toggleSelectAll(event: Event) {
+    const checked = (event.target as HTMLInputElement).checked;
+    if (checked) {
+      (this.accounts || []).forEach(item => {
+        if (item?.id) { this.selectedIds.add(item.id); }
+      });
+    } else {
+      this.selectedIds.clear();
+    }
+  }
+
+  isSelected(id: any): boolean {
+    return this.selectedIds.has(id);
+  }
+
+  isAllSelected(): boolean {
+    const rows = (this.accounts || []).filter(item => item?.id);
+    return rows.length > 0 && rows.every(item => this.selectedIds.has(item.id));
+  }
+
+  /** Pre-selects the ticked rows in the Send Email / Send Sms dropdowns (rows without an email / number are left out). */
+  preselectRecipients() {
+    this.emails.setValue(
+      (this.account_emails || []).filter(o => this.selectedIds.has(o.id) && !!o.email).map(o => this.stringifyOption(o))
+    );
+  }
+
+  /** Ticked rows on this page. */
+  getSelectedAccounts(): any[] {
+    return (this.accounts || []).filter(a => this.selectedIds.has(a?.id));
+  }
+
+  /** Ticked rows with no email — listed as a warning in the Send Email dialog; they are skipped. */
+  getSelectedAccountsMissingEmail(): any[] {
+    return this.getSelectedAccounts().filter(a => !a?.email);
+  }
+
+  /** How a ticked account is named in the "No email / phone number found for" warnings. */
+  accountLabel(a: any): string {
+    const parts = this.accountType == 'affiliate' ? [a?.name]
+      : this.accountType == 'individual' ? [a?.firstname, a?.lastname]
+      : [a?.agency_name];
+    const name = parts.filter(Boolean).join(' ').trim();
+    return name || a?.email || a?.phone_number || a?.mobilephone || 'Unnamed account';
+  }
+
   //build email modal
   buildSendEmailForm() {
     this.sendEmailForm = this.formBuilder.group({
       subject: [''],
       text_message: ['']
     })
+    this.preselectRecipients();
   }
 
   messagetype: Record<string, any>
@@ -430,6 +488,15 @@ export class CcoAccountsComponent {
     return JSON.stringify({ id: option.id, email: option.email });
   }
 
+  /** Select Emails dropdown label: the account's name, or its email when it has no name. */
+  emailOptionLabel(option: any): string {
+    const parts = this.accountType == 'affiliate' ? [option?.name]
+      : this.accountType == 'individual' ? [option?.firstname, option?.lastname]
+      : [option?.agency_name];
+    const name = parts.filter(Boolean).join(' ').trim();
+    return name || option?.email || '';
+  }
+
   convertTextToHtml(text: string): string {
     // Basic conversion of text to HTML
     // Replace newlines with <br> tags
@@ -493,6 +560,7 @@ export class CcoAccountsComponent {
       this.fileInput1.nativeElement.value = ''; // Reset file input
     }
 
+    this.selectedIds.clear();
     $("#sendEmailModal").modal("hide");
   }
 }

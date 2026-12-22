@@ -378,6 +378,12 @@ agm-map {
 	margin-top: 22px !important;
 }
 
+/* Bank Name typeahead: anchors the dropdown panel; no top margin so it lines up with Bank Address. */
+.bank-name-dropdown-host {
+	position: relative;
+	min-width: 0;
+}
+
 .quote-ui-dropdown-panel {
 	position: absolute;
 	left: 14px;
